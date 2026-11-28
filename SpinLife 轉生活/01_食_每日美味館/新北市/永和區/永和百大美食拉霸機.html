@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpinLife 轉生活｜新北市永和區・百大美食拉霸機</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
+  body { margin: 0; padding: 12px 6px; background: linear-gradient(135deg, #141424 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+  .top-bar { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 6px; gap: 4px; }
+  .home-btn { background: #ffd700; color: #1a1a2e; font-size: 12px; font-weight: 900; padding: 4px 10px; border-radius: 20px; text-decoration: none; white-space: nowrap; }
+  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; }
+  .snd-btn { background: rgba(255,255,255,0.15); border: 1px solid #ffd700; color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+  .header { text-align: center; margin-bottom: 10px; }
+  .header h1 { margin: 0; font-size: 20px; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.4); }
+  .header p { margin: 3px 0 0; font-size: 11px; color: #b0b8d1; }
+  .main-arena { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 6px; width: 100%; max-width: 960px; }
+  .ad-column { flex: 0 0 21%; max-width: 175px; min-width: 72px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .ad-card { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.4); border-radius: 10px; padding: 6px 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-decoration: none; color: #fff; min-height: 72px; }
+  .ad-card.vacant { border: 1px dashed rgba(255,255,255,0.3); background: rgba(255,255,255,0.03); cursor: pointer; }
+  .ad-tag { font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 6px; margin-bottom: 3px; background: #ffd700; color: #1a1a2e; }
+  .ad-card.vacant .ad-tag { background: rgba(255,255,255,0.15); color: #bbb; }
+  .ad-title { font-size: 11px; font-weight: bold; line-height: 1.2; margin-bottom: 2px; }
+  .ad-sub { font-size: 9px; color: #ffe066; }
+  .center-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .filter-panel { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 10px; width: 100%; margin-bottom: 10px; }
+  select { width: 100%; padding: 8px; border-radius: 8px; border: none; background: #fff; color: #1a1a2e; font-size: 13px; font-weight: bold; outline: none; }
+  .open-row { margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .machine { background: #e94560; padding: 14px 8px; border-radius: 18px; width: 100%; border: 3px solid #ffd700; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+  .machine.win-glow { animation: winPulse 0.6s ease-in-out 3; }
+  @keyframes winPulse { 0%, 100% { box-shadow: 0 0 15px #ffd700; } 50% { box-shadow: 0 0 38px #fff, 0 0 55px #ffd700; } }
+  .slots { display: flex; gap: 5px; background: #0f3460; padding: 10px 6px; border-radius: 10px; }
+  .slot-win { flex: 1; background: #fff; color: #1a1a2e; border-radius: 8px; height: 106px; position: relative; overflow: hidden; box-shadow: inset 0 8px 10px -6px rgba(0,0,0,0.4), inset 0 -8px 10px -6px rgba(0,0,0,0.4); }
+  .slot-label { font-size: 9px; color: #fff; background: rgba(15,52,96,0.9); padding: 1px 6px; border-radius: 6px; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-weight: bold; z-index: 5; white-space: nowrap; }
+  .reel-strip { position: absolute; top: 0; left: 0; width: 100%; will-change: transform; }
+  .reel-item { height: 106px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16px 3px 4px; font-size: 13px; font-weight: 900; line-height: 1.2; color: #1a1a2e; }
+  .btn-spin { width: 100%; margin-top: 14px; padding: 14px; font-size: 16px; font-weight: bold; color: #1a1a2e; background: #ffd700; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 0 #b39700; }
+  .btn-spin:disabled { background: #888; box-shadow: none; color: #ccc; }
+  .result-card { display: none; margin-top: 12px; background: rgba(255,255,255,0.12); border: 1.5px solid #ffd700; border-radius: 12px; padding: 12px; width: 100%; text-align: center; }
+  .result-card.closed { border-color: #ff6b6b; background: rgba(255,75,75,0.15); }
+  .dish-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 8px 0; }
+  .dtag { background: rgba(255,255,255,0.15); padding: 2px 7px; border-radius: 10px; font-size: 11px; }
+  .dtag.hit { background: #ffd700; color: #1a1a2e; font-weight: bold; }
+  .act-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .btn-map { display: inline-block; background: #00b894; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+  .btn-share { background: #0984e3; color: #fff; border: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .footer-biz { margin-top: 16px; text-align: center; font-size: 11px; color: #8c96b5; }
+  .footer-biz a { color: #ffd700; text-decoration: underline; font-weight: bold; }
+  #confettiCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="top-bar">
+  <a class="home-btn" href="../../../../index.html">🏠 回總部大廳</a>
+  <span class="clock-badge" id="liveClock">🕒 --:--</span>
+  <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
+</div>
+<div class="header">
+  <h1>🎰 新北市永和區・百大美食拉霸機</h1>
+  <p>5 大精選分類 × 每類限量 20 席 × 嚴選 500 道招牌菜</p>
+</div>
+<div class="main-arena">
+  <div class="ad-column">
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">永和創始席位</div><div class="ad-sub">點擊加LINE洽談</div></a>
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">樂華夜市席位</div><div class="ad-sub">在地美食首選</div></a>
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">頂溪捷運席位</div><div class="ad-sub">一鍵導航吸客</div></a>
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">永安市場席位</div><div class="ad-sub">歡迎名店進駐</div></a>
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">中興韓國街席位</div><div class="ad-sub">限量10席VIP</div></a>
+  </div>
+  <div class="center-stage">
+    <div class="filter-panel">
+      <select id="catSelect" onchange="updateCount()">
+        <option value="all">🎲 1. 美食隨機抽（全區 100 家總池）</option>
+        <option value="人氣小吃">🥢 2. 人氣小吃（限量 20 家）</option>
+        <option value="台味合菜">🇹🇼 3. 台味合菜（限量 20 家）</option>
+        <option value="鍋物燒烤">🍲 4. 鍋物燒烤（限量 20 家）</option>
+        <option value="異國美饌">🌍 5. 異國美饌（限量 20 家）</option>
+        <option value="咖啡午茶">☕ 6. 咖啡午茶（限量 20 家）</option>
+      </select>
+      <div class="open-row">
+        <label style="display:flex; align-items:center; gap:5px; font-size:12px; color:#ffe066; font-weight:bold; cursor:pointer;"><input type="checkbox" id="openCheck" onchange="updateCount()" style="width:15px;height:15px;"> 🟢 僅抽目前營業中</label>
+        <span id="countText" style="font-size:11px; color:#b0b8d1; align-self:flex-end;">統計中...</span>
+      </div>
+    </div>
+    <div class="machine" id="machineBox">
+      <div class="slots">
+        <div class="slot-win"><span class="slot-label">第一軸・菜色</span><div class="reel-strip" id="st1"><div class="reel-item">🍽️<br>準備開轉</div></div></div>
+        <div class="slot-win"><span class="slot-label">第二軸・店家</span><div class="reel-strip" id="st2"><div class="reel-item">🏪<br>永和好店</div></div></div>
+        <div class="slot-win"><span class="slot-label">第三軸・狀態</span><div class="reel-strip" id="st3"><div class="reel-item">⏰<br>即時對時</div></div></div>
+      </div>
+      <button class="btn-spin" id="spinBtn" onclick="spinV6()">永和美食，開轉！</button>
+    </div>
+    <div class="result-card" id="resBox">
+      <div id="resText" style="font-weight:bold;font-size:14px;"></div>
+      <div id="resHours" style="font-size:12px;color:#ccc;margin-top:4px;"></div>
+      <div class="dish-tags" id="resTags"></div>
+      <div class="act-row" id="resAction"></div>
+    </div>
+  </div>
+  <div class="ad-column">
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">竹林路席位</div><div class="ad-sub">點擊加LINE洽談</div></a>
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">得和路席位</div><div class="ad-sub">高精準在地導流</div></a>
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">福和路席位</div><div class="ad-sub">一鍵導航吸客</div></a>
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">限量廣告席位</div><div class="ad-sub">每類僅限20席</div></a>
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">特約合作席位</div><div class="ad-sub">歡迎名店進駐</div></a>
+  </div>
+</div>
+<div class="footer-biz">營運示範站：新北市永和區｜<a href="javascript:void(0)" onclick="location.href=encodeURI('../../../99_公司總部與招商資料/轉生活創業與招商簡報.html')">📊 查看創始商家招商簡報</a></div>
+<script>
+const shopsV6 = [
+  { shop: "樂華夜市官記純手工脆皮肉圓", cat: "人氣小吃", area: "樂華夜市", open: 15.5, close: 24.0, vip: false, w: 1, dishes: ["純手工脆皮肉圓", "香菇肉羹", "蝦仁肉羹", "魚丸湯", "特製蒜蓉醬"] },
+  { shop: "樂華夜市下港米糕排骨酥", cat: "人氣小吃", area: "樂華夜市", open: 16.0, close: 24.5, vip: false, w: 1, dishes: ["古早味筒仔米糕", "香酥排骨酥湯", "滷大腸頭", "滷蛋", "小黃瓜"] },
+  { shop: "樂華夜市三鮮羹油飯", cat: "人氣小吃", area: "樂華夜市", open: 16.0, close: 24.0, vip: false, w: 1, dishes: ["三鮮羹", "古早味油飯", "花枝羹", "肉羹", "魷魚羹"] },
+  { shop: "樂華夜市肥豬的店", cat: "人氣小吃", area: "樂華夜市", open: 16.0, close: 24.5, vip: false, w: 1, dishes: ["生炒花枝", "椒鹽排骨", "炒青菜", "滷肉飯", "蛤蜊湯"] },
+  { shop: "永和世界豆漿大王", cat: "人氣小吃", area: "永和路二段", open: 0.0, close: 24.0, vip: false, w: 1, dishes: ["現磨熱豆漿", "厚燒餅夾蛋", "蘿蔔絲餅", "小籠湯包", "冰米漿"] },
+  { shop: "中興街韓國街韓式小菜炸雞", cat: "人氣小吃", area: "頂溪中興街", open: 11.0, close: 21.5, vip: false, w: 1, dishes: ["韓式辣炒年糕", "洋釀炸雞", "韓式魚板串", "紫菜包飯", "辣炒豬肉"] },
+  { shop: "竹林路古早味大腸麵線", cat: "人氣小吃", area: "竹林路", open: 7.0, close: 21.0, vip: false, w: 1, dishes: ["大腸蚵仔麵線", "滷大腸", "飽滿鮮蚵", "清麵線", "特製辣椒醬"] },
+  { shop: "得和路無名手工蛋餅", cat: "人氣小吃", area: "得和路", open: 6.0, close: 11.5, vip: false, w: 1, dishes: ["古早味粉漿蛋餅", "蔥抓餅加蛋", "熱鹹豆漿", "紫米飯糰", "冰豆漿"] },
+  { shop: "福和路老牌牛肉麵", cat: "人氣小吃", area: "福和路", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["紅燒半筋半肉麵", "清燉牛肉麵", "手工高麗菜水餃", "滷味拼盤", "酸菜"] },
+  { shop: "永安市場乾拌麵與餛飩湯", cat: "人氣小吃", area: "永安市場", open: 11.0, close: 21.5, vip: false, w: 1, dishes: ["招牌麻醬乾麵", "鮮肉大餛飩湯", "紅油抄手", "嘴邊肉", "燙青菜"] },
+  { shop: "保平路傳統潤餅捲", cat: "人氣小吃", area: "樂華夜市", open: 11.5, close: 21.0, vip: false, w: 1, dishes: ["傳統紅燒肉潤餅", "花生糖粉蔬菜捲", "芥末潤餅", "辣味潤餅", "魚丸湯"] },
+  { shop: "秀朗路古早味滷肉飯", cat: "人氣小吃", area: "秀朗路", open: 10.5, close: 21.0, vip: false, w: 1, dishes: ["肥瘦適中滷肉飯", "雞肉飯", "滷白菜", "油豆腐", "苦瓜排骨湯"] },
+  { shop: "文化路無名排骨便當", cat: "人氣小吃", area: "頂溪捷運", open: 11.0, close: 20.5, vip: false, w: 1, dishes: ["古早味炸排骨飯", "香酥雞腿飯", "滷筍絲", "酸菜", "例湯"] },
+  { shop: "仁愛路手工水餃鍋貼館", cat: "人氣小吃", area: "仁愛公園", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["韭菜鮮肉水餃", "高麗菜豬肉水餃", "脆皮鍋貼", "酸辣湯", "玉米濃湯"] },
+  { shop: "豫溪街炭烤胡椒餅", cat: "人氣小吃", area: "頂溪捷運", open: 14.5, close: 21.5, vip: false, w: 1, dishes: ["炭烤赤肉胡椒餅", "紅豆酥餅", "芝麻餅", "甜燒餅", "冬瓜茶"] },
+  { shop: "永貞路古早味甜不辣", cat: "人氣小吃", area: "永貞路", open: 11.5, close: 21.0, vip: false, w: 1, dishes: ["綜合甜不辣", "手工豬血糕", "白蘿蔔", "油豆腐", "柴魚清湯"] },
+  { shop: "成功路深夜鹽酥雞", cat: "人氣小吃", area: "頂溪捷運", open: 16.5, close: 25.0, vip: false, w: 1, dishes: ["無骨香酥鹹酥雞", "深海魷魚圈", "手工甜不辣", "百頁豆腐", "炸四季豆"] },
+  { shop: "環河東路現切黑白切", cat: "人氣小吃", area: "環河路", open: 11.0, close: 21.5, vip: false, w: 1, dishes: ["嘴邊肉切盤", "豬心切盤", "粗米粉湯", "滷大腸頭", "燙地瓜葉"] },
+  { shop: "中和路傳統芋粿巧與油粿", cat: "人氣小吃", area: "中和路", open: 7.0, close: 13.5, vip: false, w: 1, dishes: ["古早味芋粿巧", "傳統油粿", "四神湯", "貢丸湯", "特製甜辣醬"] },
+  { shop: "永和圓環刈包四神湯", cat: "人氣小吃", area: "永和圓環", open: 15.0, close: 23.5, vip: false, w: 1, dishes: ["虎咬豬刈包", "四神湯", "滷大腸", "花生粉香菜", "酸菜"] },
+  { shop: "頂溪站家常台菜海產樓", cat: "台味合菜", area: "頂溪捷運", open: 11.0, close: 21.5, vip: false, w: 1, dishes: ["白斬放山雞", "紅蟳米糕", "清蒸龍虎斑", "三杯中卷", "蛤蜊薑絲湯"] },
+  { shop: "竹林路古早味辦桌菜館", cat: "台味合菜", area: "竹林路", open: 11.5, close: 21.5, vip: false, w: 1, dishes: ["魷魚螺肉蒜", "炸排骨酥", "烏魚子拼盤", "煎豬肝", "佛跳牆"] },
+  { shop: "樂華夜市周邊熱炒100", cat: "台味合菜", area: "樂華夜市", open: 17.0, close: 25.5, vip: false, w: 1, dishes: ["宮保雞丁", "鳳梨蝦球", "金沙軟絲", "炒水蓮", "鮮魚味噌湯"] },
+  { shop: "永安市場客家小炒家常館", cat: "台味合菜", area: "永安市場", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["正宗客家小炒", "薑絲炒大腸", "梅干扣肉", "客家鹹湯圓", "福菜肉片湯"] },
+  { shop: "福和路鵝肉海鮮快炒館", cat: "台味合菜", area: "福和路", open: 11.5, close: 22.0, vip: false, w: 1, dishes: ["鹽水鵝肉切盤", "鵝油拌飯", "炒海瓜子", "三杯雞腿", "桂竹筍"] },
+  { shop: "得和路川湘合菜小館", cat: "台味合菜", area: "得和路", open: 11.5, close: 21.5, vip: false, w: 1, dishes: ["水煮牛肉", "五更腸旺", "蒼蠅頭", "老皮嫩肉", "酸菜魚片鍋"] },
+  { shop: "中興街緬甸與台味家常菜", cat: "台味合菜", area: "頂溪中興街", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["椒麻雞", "檸檬魚", "蝦醬空心菜", "打拋豬肉", "椰汁雞"] },
+  { shop: "仁愛路江浙點心與合菜坊", cat: "台味合菜", area: "仁愛公園", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["無錫排骨", "寧式鱔糊", "蔥油餅", "砂鍋獅子頭", "酸辣湯"] },
+  { shop: "永貞路港式燒臘三寶館", cat: "台味合菜", area: "永貞路", open: 11.0, close: 20.5, vip: false, w: 1, dishes: ["油雞叉燒燒鴨三寶飯", "脆皮燒肉飯", "化皮乳豬拼盤", "廣式例湯", "油蔥醬"] },
+  { shop: "秀朗路砂鍋魚頭台菜館", cat: "台味合菜", area: "秀朗路", open: 11.5, close: 21.5, vip: false, w: 1, dishes: ["招牌砂鍋大魚頭", "炸蝦捲", "滷大腸頭", "炒山蘇", "冬瓜檸檬"] },
+  { shop: "永和路粵式飲茶合菜館", cat: "台味合菜", area: "永和路二段", open: 11.0, close: 21.5, vip: false, w: 1, dishes: ["鮮蝦雲吞撈麵", "冰火菠蘿油", "臘味蘿蔔糕", "蜜汁叉燒包", "絲襪奶茶"] },
+  { shop: "環河路生猛活海產快炒", cat: "台味合菜", area: "環河路", open: 16.5, close: 25.0, vip: false, w: 1, dishes: ["鹽烤泰國蝦", "塔香海瓜子", "蔥爆牛肉", "椒鹽龍珠", "蛤蜊湯"] },
+  { shop: "文化路古早味封肉控肉館", cat: "台味合菜", area: "頂溪捷運", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["古早味封肉", "紅燒虱目魚", "炒花枝", "清炒水蓮", "冬瓜蛤蜊湯"] },
+  { shop: "永和圓環懷舊台菜樓", cat: "台味合菜", area: "永和圓環", open: 11.0, close: 21.5, vip: false, w: 1, dishes: ["菜脯烘蛋", "蔭豉鮮蚵", "蒜泥白肉", "竹筍排骨湯", "白斬雞"] },
+  { shop: "保福路家常台菜快炒", cat: "台味合菜", area: "保福路", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["糖醋排骨", "金沙軟絲", "炒高麗菜", "香菇雞湯", "滷肉飯"] },
+  { shop: "中正路古早味雞肉飯合菜", cat: "台味合菜", area: "中正路", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["白斬土雞切盤", "雞油拌飯", "滷大腸頭", "炒山蘇", "剝皮辣椒雞"] },
+  { shop: "自由街台味家常小館", cat: "台味合菜", area: "自由街", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["三杯中卷", "鳳梨蝦球", "炒水蓮", "五更腸旺", "菜頭排骨湯"] },
+  { shop: "民生路活海鮮快炒王", cat: "台味合菜", area: "民生路", open: 16.5, close: 25.0, vip: false, w: 1, dishes: ["避風塘炒蟹", "蒜蓉蒸扇貝", "宮保雞丁", "鐵板豆腐", "鮮魚味噌湯"] },
+  { shop: "大新街懷舊辦桌料理", cat: "台味合菜", area: "頂溪捷運", open: 11.5, close: 21.5, vip: false, w: 1, dishes: ["紅蟳米糕", "干貝海鮮羹", "糖醋黃魚", "烏魚子拼盤", "芋泥八寶甜湯"] },
+  { shop: "永和比漾廣場主題台菜館", cat: "台味合菜", area: "比漾廣場", open: 11.0, close: 21.5, vip: false, w: 1, dishes: ["三杯豬腳", "蛋煎干貝絲瓜", "正宗煎豬肝", "白斬放山雞", "手沖高山茶"] },
+  { shop: "永和麒麟閣沙茶火鍋", cat: "鍋物燒烤", area: "頂溪捷運", open: 17.0, close: 24.0, vip: false, w: 1, dishes: ["扁魚沙茶火鍋", "現炸旗魚塊", "炸雞翅", "手切溫體牛肉", "手工魚餃"] },
+  { shop: "永和比漾Mo-Mo-Paradise壽喜燒", cat: "鍋物燒烤", area: "比漾廣場", open: 11.0, close: 21.5, vip: false, w: 1, dishes: ["正宗日式壽喜燒", "涮涮鍋雙湯底", "美國Prime牛肩胛", "梅花豬肉", "自助蔬菜車"] },
+  { shop: "築間幸福鍋物新北永和店", cat: "鍋物燒烤", area: "永和路一段", open: 11.0, close: 28.0, vip: false, w: 1, dishes: ["招牌石頭湯底", "霜降牛肉鍋", "海鮮總匯鍋", "松阪豬肉鍋", "自助蔬菜吧"] },
+  { shop: "石二鍋新北永和頂溪店", cat: "鍋物燒烤", area: "頂溪捷運", open: 11.5, close: 22.0, vip: false, w: 1, dishes: ["爆香石頭鍋", "雪花牛肉鍋", "愛呷肉拼盤", "檸檬冬瓜冰沙", "滷肉飯"] },
+  { shop: "錢都日式涮涮鍋永和竹林店", cat: "鍋物燒烤", area: "竹林路", open: 11.0, close: 26.0, vip: false, w: 1, dishes: ["招牌昆布湯底", "培根牛肉鍋", "梅花豬肉鍋", "海鮮總匯鍋", "自助飲料霜淇淋"] },
+  { shop: "錢都日式涮涮鍋永和得和店", cat: "鍋物燒烤", area: "得和路", open: 11.0, close: 26.0, vip: false, w: 1, dishes: ["招牌昆布湯底", "霜降牛肉鍋", "松阪豬肉鍋", "滷肉飯無限吃", "古早味霜淇淋"] },
+  { shop: "樂華夜市平價石頭小火鍋", cat: "鍋物燒烤", area: "樂華夜市", open: 11.5, close: 24.5, vip: false, w: 1, dishes: ["現炒麻油石頭鍋", "沙茶牛肉鍋", "海鮮豆腐鍋", "滷鴨血豆腐", "冬瓜檸檬"] },
+  { shop: "頂溪站麻辣鴛鴦火鍋城", cat: "鍋物燒烤", area: "頂溪捷運", open: 11.5, close: 26.0, vip: false, w: 1, dishes: ["招牌麻辣鴨血豆腐", "老油條", "無骨牛小排", "手工花枝滑", "烏梅汁"] },
+  { shop: "永安市場酸菜白肉鍋圍爐館", cat: "鍋物燒烤", area: "永安市場", open: 11.5, close: 22.5, vip: false, w: 1, dishes: ["炭火酸菜白肉鍋", "五花白肉片", "手工川丸子", "蔥油餅", "炸排骨酥"] },
+  { shop: "肉多多火鍋新北永和店", cat: "鍋物燒烤", area: "民權路", open: 11.5, close: 25.0, vip: false, w: 1, dishes: ["爆炒川府麻辣鍋", "浮誇肉蛋糕", "美國霜降牛", "自助蔬菜吧", "霜淇淋"] },
+  { shop: "永和日式炭火和牛燒肉屋", cat: "鍋物燒烤", area: "永貞路", open: 17.0, close: 24.5, vip: false, w: 1, dishes: ["A5和牛拼盤", "厚切鹽蔥牛舌", "伊比利豬肋條", "明太子山藥", "海鹽牛肋條"] },
+  { shop: "燒肉眾精緻炭火燒肉永和店", cat: "鍋物燒烤", area: "文化路", open: 12.0, close: 24.0, vip: false, w: 1, dishes: ["鹿兒島A5和牛", "波士頓龍蝦", "厚切牛小排", "炭烤麻糬", "飲品暢飲"] },
+  { shop: "樂華夜市深夜串燒居酒屋", cat: "鍋物燒烤", area: "樂華夜市", open: 18.0, close: 25.5, vip: false, w: 1, dishes: ["明太子雞肉串", "鹽烤松阪豬", "培根捲干貝", "午仔魚一夜干", "生啤酒"] },
+  { shop: "頂溪站炭烤串燒酒場", cat: "鍋物燒烤", area: "頂溪捷運", open: 17.5, close: 25.0, vip: false, w: 1, dishes: ["帶皮雞腿肉串", "鹽烤牛肋條", "烤杏鮑菇", "烤麻糬", "柚子沙瓦"] },
+  { shop: "得和路日式燒鳥專門屋", cat: "鍋物燒烤", area: "得和路", open: 17.5, close: 24.5, vip: false, w: 1, dishes: ["炭烤雞頸肉", "鹽蔥牛舌", "明太子玉子燒", "烤甜不辣", "生啤酒"] },
+  { shop: "福和路韓式銅盤炭火烤肉", cat: "鍋物燒烤", area: "福和路", open: 11.5, close: 23.0, vip: false, w: 1, dishes: ["厚切豬五花", "秘製牛五花", "海鮮煎餅", "辣炒年糕", "大醬豆腐鍋"] },
+  { shop: "永貞路鐵板燒牛排館", cat: "鍋物燒烤", area: "永貞路", open: 11.0, close: 22.0, vip: false, w: 1, dishes: ["菲力牛排", "香煎雞腿排", "黑胡椒醬", "玉米濃湯", "蒜香麵包"] },
+  { shop: "霸味薑母鴨永和福和店", cat: "鍋物燒烤", area: "福和路", open: 16.0, close: 25.5, vip: false, w: 1, dishes: ["古法炭火薑母鴨", "鴨肉丸", "凍豆腐", "高山高麗菜", "麻油麵線"] },
+  { shop: "帝王食補紅面薑母鴨永和店", cat: "鍋物燒烤", area: "中山路一段", open: 16.0, close: 25.0, vip: false, w: 1, dishes: ["正宗紅面薑母鴨", "烏蔘雞湯鍋", "鴨肉小丸子", "黃金麵線", "陳年豆腐乳"] },
+  { shop: "永和環河路正宗炭火羊肉爐", cat: "鍋物燒烤", area: "環河路", open: 16.5, close: 24.5, vip: false, w: 1, dishes: ["當歸帶皮羊肉爐", "手抓羊大骨", "涮羊肉片", "羊油麵線", "腐乳醬"] },
+  { shop: "永和辰拉麵", cat: "異國美饌", area: "頂溪捷運", open: 11.5, close: 21.0, vip: false, w: 1, dishes: ["濃厚豚骨叉燒拉麵", "鹽味雞白湯拉麵", "豪華叉燒拼盤", "溏心蛋", "日式叉燒飯"] },
+  { shop: "樂華夜市濃厚魚介沾麵屋", cat: "異國美饌", area: "樂華夜市", open: 11.5, close: 21.5, vip: false, w: 1, dishes: ["濃厚魚介豚骨沾麵", "辛味噌拉麵", "溏心蛋", "日式煎餃", "唐揚炸雞"] },
+  { shop: "永和比漾爭鮮迴轉壽司", cat: "異國美饌", area: "比漾廣場", open: 11.0, close: 21.5, vip: false, w: 1, dishes: ["極鮮鮭魚生魚片", "炙燒比目魚鰭邊", "鮮蝦手捲", "茶碗蒸", "味噌湯"] },
+  { shop: "頂溪站日式厚切炸豬排定食", cat: "異國美饌", area: "頂溪捷運", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["厚切里肌豬排套餐", "腰內豬排套餐", "起司豬排鍋膳", "高麗菜絲", "抹茶冰淇淋"] },
+  { shop: "永安市場義式窯烤披薩餐館", cat: "異國美饌", area: "永安市場", open: 11.5, close: 21.5, vip: false, w: 1, dishes: ["瑪格麗特皇后披薩", "松露野菇燉飯", "青醬海鮮義大利麵", "水牛城辣雞翅", "提拉米蘇"] },
+  { shop: "頂溪站美式手作漢堡餐廳", cat: "異國美饌", area: "頂溪捷運", open: 11.0, close: 21.5, vip: false, w: 1, dishes: ["花生醬培根牛肉堡", "雙層起司牛肉堡", "帶皮脆薯", "洋蔥圈", "香草奶昔"] },
+  { shop: "中興街韓式石鍋拌飯與部隊鍋", cat: "異國美饌", area: "頂溪中興街", open: 11.0, close: 21.5, vip: false, w: 1, dishes: ["石鍋拌飯", "韓式洋釀炸雞", "海鮮嫩豆腐煲", "海鮮煎餅", "辣炒年糕"] },
+  { shop: "竹林路平價義大利麵燉飯坊", cat: "異國美饌", area: "竹林路", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["奶油培根蛋黃麵", "茄汁肉醬義大利麵", "焗烤海鮮斜管麵", "玉米濃湯", "蒜香麵包"] },
+  { shop: "得和路越式生牛肉河粉專賣", cat: "異國美饌", area: "得和路", open: 10.5, close: 20.5, vip: false, w: 1, dishes: ["生牛肉河粉", "越式炸春捲", "烤肉法國麵包", "涼拌木瓜絲", "越南滴漏咖啡"] },
+  { shop: "福和路泰式打拋與綠咖哩小館", cat: "異國美饌", area: "福和路", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["泰式打拋豬肉飯", "綠咖哩椰汁雞", "月亮蝦餅", "酸辣海鮮湯", "泰式手標奶茶"] },
+  { shop: "永和比漾古拉爵義式屋", cat: "異國美饌", area: "比漾廣場", open: 11.0, close: 22.0, vip: false, w: 1, dishes: ["明太子透抽義大利麵", "瑪格麗特比薩", "起司焗烤斜管麵", "酥皮濃湯", "提拉米蘇"] },
+  { shop: "永貞路港式茶餐廳點心坊", cat: "異國美饌", area: "永貞路", open: 11.0, close: 21.5, vip: false, w: 1, dishes: ["臘味煲仔飯", "冰火菠蘿油", "黃金流沙包", "干炒牛肉河粉", "絲襪凍奶茶"] },
+  { shop: "仁愛公園旁早午餐歐姆蛋館", cat: "異國美饌", area: "仁愛公園", open: 8.5, close: 16.5, vip: false, w: 1, dishes: ["班尼迪克蛋拼盤", "楓糖鬆餅", "起司歐姆蕾蛋捲", "帶皮脆薯", "美式黑咖啡"] },
+  { shop: "保平路印度咖哩與坦都里烤餅", cat: "異國美饌", area: "樂華夜市", open: 11.5, close: 21.5, vip: false, w: 1, dishes: ["奶油雞肉咖哩", "蒜味烤餅 Naan", "坦都里烤雞", "香料羊肉咖哩", "印度拉茶"] },
+  { shop: "秀朗路日式炸豬排歐姆蛋咖哩", cat: "異國美饌", area: "秀朗路", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["炸豬排歐姆蛋咖哩", "唐揚炸雞咖哩飯", "起司可樂餅", "炸廣島牡蠣", "味噌湯"] },
+  { shop: "文化路墨西哥捲餅塔可吧", cat: "異國美饌", area: "頂溪捷運", open: 11.5, close: 21.0, vip: false, w: 1, dishes: ["手撕豬肉塔可餅", "起司牛肉捲餅", "莎莎醬玉米片", "酪梨醬", "墨西哥汽水"] },
+  { shop: "永和比漾北村豆腐家", cat: "異國美饌", area: "比漾廣場", open: 11.0, close: 21.5, vip: false, w: 1, dishes: ["北村嫩豆腐煲", "韓式炸雞年糕", "鑄鐵拌飯", "香蕉牛奶霜淇淋", "海鮮煎餅"] },
+  { shop: "中和路南洋新加坡叻沙麵館", cat: "異國美饌", area: "中和路", open: 11.0, close: 20.5, vip: false, w: 1, dishes: ["新加坡海鮮叻沙", "海南雞腿飯", "沙嗲雞肉串", "咖椰吐司", "拉茶"] },
+  { shop: "自由街日式丼飯烏龍麵屋", cat: "異國美饌", area: "自由街", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["蔥鹽牛舌丼", "炙燒鮭魚親子丼", "讚岐牛肉烏龍麵", "日式冷豆腐", "味噌湯"] },
+  { shop: "大新街德式豬腳餐酒小館", cat: "異國美饌", area: "頂溪捷運", open: 17.0, close: 24.0, vip: false, w: 1, dishes: ["脆皮德國豬腳", "綜合德式香腸", "松露薯條", "凱撒沙拉", "黑麥啤酒"] },
+  { shop: "樂華夜市阿爸の芋圓", cat: "咖啡午茶", area: "樂華夜市", open: 14.5, close: 23.0, vip: false, w: 1, dishes: ["招牌芋見泥蔗片冰", "嫩仙草蔗片冰", "白玉湯圓", "紅豆薏仁", "芋泥球"] },
+  { shop: "頂溪站巷弄老宅手沖咖啡館", cat: "咖啡午茶", area: "頂溪捷運", open: 10.0, close: 19.5, vip: false, w: 1, dishes: ["耶加雪菲手沖咖啡", "巴斯克乳酪蛋糕", "拿鐵咖啡", "肉桂捲", "提拉米蘇"] },
+  { shop: "永安市場昭和焦糖布丁甜點屋", cat: "咖啡午茶", area: "永安市場", open: 12.0, close: 20.5, vip: false, w: 1, dishes: ["日式昭和焦糖布丁", "宇治抹茶生乳捲", "伯爵紅茶戚風", "拿鐵咖啡", "花果茶"] },
+  { shop: "仁愛公園旁自家烘焙咖啡廳", cat: "咖啡午茶", area: "仁愛公園", open: 9.0, close: 18.5, vip: false, w: 1, dishes: ["衣索比亞冰滴咖啡", "海鹽焦糖拿鐵", "檸檬塔", "卡布奇諾", "西西里檸檬咖啡"] },
+  { shop: "竹林路舒芙蕾厚鬆餅午茶店", cat: "咖啡午茶", area: "竹林路", open: 11.5, close: 20.5, vip: false, w: 1, dishes: ["原味舒芙蕾厚鬆餅", "草莓冰淇淋鬆餅", "拿鐵咖啡", "水果茶", "法式可麗露"] },
+  { shop: "永和比漾星巴克門市", cat: "咖啡午茶", area: "比漾廣場", open: 8.0, close: 22.0, vip: false, w: 1, dishes: ["焦糖瑪奇朵", "那堤咖啡", "星冰樂", "肉桂捲", "起司牛肉可頌"] },
+  { shop: "頂溪捷運站路易莎咖啡", cat: "咖啡午茶", area: "頂溪捷運", open: 7.0, close: 21.0, vip: false, w: 1, dishes: ["莊園級美式咖啡", "小農雪點鮮奶茶", "磚壓三明治", "拿鐵咖啡", "培根起司貝果"] },
+  { shop: "樂華夜市古早味豆花粉圓冰", cat: "咖啡午茶", area: "樂華夜市", open: 15.0, close: 24.5, vip: false, w: 1, dishes: ["招牌粉圓花生豆花", "黑糖綜合剉冰", "紅豆湯圓", "燒仙草", "芋頭牛奶冰"] },
+  { shop: "得和路手作千層蛋糕工作室", cat: "咖啡午茶", area: "得和路", open: 12.0, close: 20.0, vip: false, w: 1, dishes: ["經典原味千層蛋糕", "芋泥千層蛋糕", "伯爵茶千層", "拿鐵咖啡", "大吉嶺紅茶"] },
+  { shop: "福和路職人手沖單品咖啡館", cat: "咖啡午茶", area: "福和路", open: 9.0, close: 18.5, vip: false, w: 1, dishes: ["藝伎手沖單品", "肉桂捲", "榛果拿鐵", "巧克力布朗尼", "檸檬氣泡美式"] },
+  { shop: "永貞路古早味黑糖剉冰豆花", cat: "咖啡午茶", area: "永貞路", open: 12.0, close: 22.0, vip: false, w: 1, dishes: ["黑糖粉圓豆花", "芋圓嫩仙草", "紅豆牛奶冰", "綠豆薏仁湯", "冬瓜檸檬"] },
+  { shop: "秀朗路連鎖烘焙蛋糕咖啡", cat: "咖啡午茶", area: "秀朗路", open: 7.5, close: 22.0, vip: false, w: 1, dishes: ["招牌拿鐵咖啡", "法式千層蛋糕", "現烤可頌", "提拉米蘇", "水果茶"] },
+  { shop: "保平路手工車輪餅紅豆餅", cat: "咖啡午茶", area: "樂華夜市", open: 13.0, close: 19.5, vip: false, w: 1, dishes: ["爆漿奶油車輪餅", "萬丹紅豆餅", "芋頭車輪餅", "菜脯米餅", "起司玉米餅"] },
+  { shop: "永和路人氣手搖飲50嵐", cat: "咖啡午茶", area: "頂溪捷運", open: 10.0, close: 22.5, vip: false, w: 1, dishes: ["四季春珍波椰", "波霸紅茶拿鐵", "8冰綠", "冰淇淋紅茶", "黃金烏龍奶茶"] },
+  { shop: "頂溪站得正烏龍茶專賣", cat: "咖啡午茶", area: "頂溪捷運", open: 10.0, close: 22.0, vip: false, w: 1, dishes: ["芝士奶蓋春烏龍", "檸檬春烏龍", "焙烏龍奶茶", "輕烏龍鮮奶", "黃金珍珠烏龍"] },
+  { shop: "永安市場龜記茗品手搖飲", cat: "咖啡午茶", area: "永安市場", open: 10.0, close: 22.0, vip: false, w: 1, dishes: ["紅柚翡翠", "蘋果紅萱", "三十三茶王", "阿源楊桃紅", "冬瓜鮮乳"] },
+  { shop: "竹林路約翰紅茶公司門市", cat: "咖啡午茶", area: "竹林路", open: 10.0, close: 21.0, vip: false, w: 1, dishes: ["煮濃那堤", "生乳紅茶", "雨果那堤", "曼非紅茶", "珍珠那堤"] },
+  { shop: "中興街傳統青草茶與綠豆沙", cat: "咖啡午茶", area: "頂溪中興街", open: 9.5, close: 22.0, vip: false, w: 1, dishes: ["百年古早味青草茶", "綠豆沙牛奶", "退火苦茶", "冬瓜檸檬", "仙草茶"] },
+  { shop: "文化路深夜文青咖啡甜點吧", cat: "咖啡午茶", area: "頂溪捷運", open: 14.0, close: 24.5, vip: false, w: 1, dishes: ["深夜特調拿鐵", "威士忌布朗尼", "單品熱咖啡", "起司蛋糕", "柚子茶"] },
+  { shop: "民權路靜謐老宅午茶空間", cat: "咖啡午茶", area: "民權路", open: 11.0, close: 19.0, vip: false, w: 1, dishes: ["桂花釀拿鐵", "抹茶紅豆戚風", "手沖單品咖啡", "巴斯克蛋糕", "台灣烏龍茶"] }
+];
+let snd = true, ac = null;
+function togSnd() { snd = !snd; document.getElementById("sndBtn").innerText = snd ? "🔊 音效開" : "🔇 靜音"; }
+function getAC() {
+  if (!snd) return null;
+  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (A) ac = new A(); }
+  if (ac && ac.state === "suspended") ac.resume();
+  return ac;
+}
+function playBeep(f, type, dur, delay, vol) {
+  const ctx = getAC(); if (!ctx) return;
+  try {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, ctx.currentTime + delay);
+    g.gain.setValueAtTime(vol || 0.14, ctx.currentTime + delay);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(ctx.currentTime + delay); o.stop(ctx.currentTime + delay + dur);
+  } catch (e) {}
+}
+function playJackpotSound() {
+  const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+  const times = [0, 0.09, 0.18, 0.27, 0.42, 0.54];
+  for (let i = 0; i < notes.length; i++) playBeep(notes[i], "square", 0.22, times[i], 0.13);
+  for (let k = 0; k < 10; k++) playBeep(1800 + (k % 3) * 450, "sine", 0.08, 0.65 + k * 0.06, 0.11);
+}
+function playWahLose() {
+  const ctx = getAC(); if (!ctx) return;
+  try {
+    const tones = [349.23, 329.63, 311.13, 293.66];
+    for (let i = 0; i < tones.length; i++) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sawtooth";
+      const t0 = ctx.currentTime + i * 0.24;
+      o.frequency.setValueAtTime(tones[i], t0);
+      if (i === 3) o.frequency.linearRampToValueAtTime(220, t0 + 0.55);
+      g.gain.setValueAtTime(0.12, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + (i === 3 ? 0.6 : 0.22));
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t0); o.stop(t0 + (i === 3 ? 0.6 : 0.22));
+    }
+  } catch (e) {}
+}
+function isOpenNow(s) {
+  const now = new Date(), cur = now.getHours() + now.getMinutes() / 60;
+  return s.close > 24 ? (cur >= s.open || cur < (s.close - 24)) : (cur >= s.open && cur < s.close);
+}
+function updateClock() {
+  const n = new Date();
+  const hh = n.getHours() < 10 ? "0" + n.getHours() : "" + n.getHours();
+  const mm = n.getMinutes() < 10 ? "0" + n.getMinutes() : "" + n.getMinutes();
+  document.getElementById("liveClock").innerText = "🕒 " + hh + ":" + mm;
+}
+setInterval(updateClock, 10000); updateClock();
+function getList() {
+  const c = document.getElementById("catSelect").value, only = document.getElementById("openCheck").checked, res = [];
+  for (let i = 0; i < shopsV6.length; i++) if ((c === "all" || shopsV6[i].cat === c) && (!only || isOpenNow(shopsV6[i]))) res.push(shopsV6[i]);
+  return res;
+}
+function updateCount() {
+  const list = getList();
+  document.getElementById("countText").innerText = "符合：" + list.length + " 家店・" + (list.length * 5) + " 道菜";
+}
+updateCount();
+function pickWeighted(list) {
+  const pool = [];
+  for (let i = 0; i < list.length; i++) { const w = list[i].w || 1; for (let k = 0; k < w; k++) pool.push(list[i]); }
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function rollStrip(el, arr, finText, ms, stopFreq, cb) {
+  let h = "";
+  for (let i = 0; i < arr.length; i++) h += '<div class="reel-item">' + arr[i] + '</div>';
+  h += '<div class="reel-item">' + finText + '</div>';
+  el.innerHTML = h; el.style.transition = "none"; el.style.transform = "translateY(0px)";
+  let cnt = 0, max = Math.floor(ms / 110);
+  const iv = setInterval(function() { playBeep(440 + (cnt % 4) * 110, "triangle", 0.05, 0, 0.09); if (++cnt >= max) clearInterval(iv); }, 110);
+  setTimeout(function() { el.style.transition = "transform " + ms + "ms cubic-bezier(0.14, 0.86, 0.24, 1.02)"; el.style.transform = "translateY(" + (-(arr.length * 106)) + "px)"; }, 30);
+  setTimeout(function() { clearInterval(iv); playBeep(stopFreq, "sine", 0.16, 0, 0.16); if (cb) cb(); }, ms + 40);
+}
+function fireConfetti() {
+  const c = document.getElementById("confettiCanvas"), ctx = c.getContext("2d"); c.width = window.innerWidth; c.height = window.innerHeight;
+  const cols = ["#ffd700", "#ff4757", "#2ed573", "#1e90ff", "#ffa502"], pts = [];
+  for (let i = 0; i < 75; i++) pts.push({ x: c.width/2, y: c.height/2, vx: (Math.random()-0.5)*14, vy: (Math.random()-0.7)*14, s: 6, col: cols[i%5], a: 1 });
+  function loop() {
+    ctx.clearRect(0, 0, c.width, c.height); let ok = false;
+    for (let i = 0; i < pts.length; i++) { const p = pts[i]; if (p.a > 0) { ok = true; p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.a -= 0.02; ctx.globalAlpha = Math.max(0, p.a); ctx.fillStyle = p.col; ctx.fillRect(p.x, p.y, p.s, p.s); } }
+    if (ok) requestAnimationFrame(loop); else ctx.clearRect(0, 0, c.width, c.height);
+  }
+  loop();
+}
+function shareResult(shop, area, dish) {
+  const txt = "🎰 我剛在【SpinLife 轉生活・永和美食拉霸機】抽中了：【" + area + "】" + shop + "（必點：" + dish + "）！一起來吃吧👉 " + location.href;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function() { alert("✅ 已複製戰果文字！快貼到 LINE 群組揪朋友一起吃吧！"); }); else alert(txt);
+}
+function spinV6() {
+  const list = getList();
+  if (list.length === 0) { alert("目前該分類都在休息中喔！請取消勾選「僅抽營業中」試試！"); return; }
+  const item = pickWeighted(list), hitDish = item.dishes[Math.floor(Math.random() * 5)], open = isOpenNow(item);
+  const btn = document.getElementById("spinBtn"), box = document.getElementById("resBox"), m = document.getElementById("machineBox");
+  btn.disabled = true; btn.innerText = "轉輪高速滾動中..."; box.style.display = "none"; m.classList.remove("win-glow");
+  const a1 = [], a2 = [], a3 = [];
+  for (let i = 0; i < 12; i++) { const r = shopsV6[Math.floor(Math.random() * shopsV6.length)]; a1.push("🍽️<br>" + r.dishes[Math.floor(Math.random() * 5)]); }
+  for (let i = 0; i < 18; i++) { const r = shopsV6[Math.floor(Math.random() * shopsV6.length)]; a2.push("🏪<br>" + r.shop); }
+  for (let i = 0; i < 24; i++) a3.push(i % 2 === 0 ? "🟢<br>營業中" : "🔴<br>休息中");
+  rollStrip(document.getElementById("st1"), a1, "🍽️<br>" + hitDish, 1300, 392, null);
+  rollStrip(document.getElementById("st2"), a2, "🏪<br>" + item.shop, 1950, 494, null);
+  rollStrip(document.getElementById("st3"), a3, open ? "🟢<br>營業中！" : "🔴<br>休息中", 2600, 587, function() {
+    btn.disabled = false; btn.innerText = open ? "手氣超旺，再轉一次！" : "殘念休息中，再轉一次！";
+    box.className = open ? "result-card" : "result-card closed";
+    let tags = "";
+    for (let j = 0; j < 5; j++) { const d = item.dishes[j]; tags += (d === hitDish) ? '<span class="dtag hit">★ ' + d + '</span>' : '<span class="dtag">' + d + '</span>'; }
+    document.getElementById("resTags").innerHTML = tags;
+    if (open) {
+      playJackpotSound();
+      m.classList.add("win-glow"); fireConfetti();
+      document.getElementById("resText").innerText = (item.vip ? "👑 創始VIP推薦！【" : "🎉 中獎！【") + item.area + "】" + item.shop;
+      document.getElementById("resAction").innerHTML = '<a class="btn-map" href="https://google.com' + encodeURIComponent("新北市永和區 " + item.shop) + '" target="_blank">📍 Google 地圖導航</a><button class="btn-share" onclick="shareResult(\'' + item.shop + '\',\'' + item.area + '\',\'' + hitDish + '\')">📲 複製戰果揪友</button>';
+    } else {
+      playWahLose();
+      document.getElementById("resText").innerText = "🔴 殘念休息中！【" + item.area + "】" + item.shop;
+      document.getElementById("resAction").innerHTML = '<div style="margin-top:6px;color:#ff7675;font-size:12px;">沒開門不算，再轉一次吧！</div>';
+    }
+    document.getElementById("resHours").innerText = "收錄 5 道招牌菜色（★為本次抽中）：";
+    box.style.display = "block";
+  });
+}
+</script>
+</body>
+</html>
