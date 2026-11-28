@@ -52,15 +52,15 @@
 </div>
 
 <div class="milestone-bar">
-  🏆 台北市 × 台中市 雙核心大滿貫！收錄超過 2,400 家名店 × 12,000 道招牌菜
+  🏆 台北 12 區 × 台中 14 區 × 新北 9 區｜35 區 3,500 家名店・17,500 道招牌菜全開轉！
 </div>
 
 <div class="life-grid">
   <div class="life-card active">
-    <span class="life-tag tag-live">🟢 雙城全開</span>
+    <span class="life-tag tag-live">🟢 35區開轉</span>
     <div class="life-icon">🍽️</div>
     <div class="life-title">01. 食・每日美味館</div>
-    <div class="life-desc">台北 12 區 × 台中全區<br>即時營業過濾・一鍵導航</div>
+    <div class="life-desc">台北・新北・台中三城聯動<br>即時營業過濾・一鍵導航</div>
   </div>
   <div class="life-card soon" onclick="alert('【02. 喝・手搖咖啡館】即將上線，敬請期待！')">
     <span class="life-tag tag-soon">🔒 籌備中</span>
@@ -85,8 +85,8 @@
   <div class="panel-title">📍 選擇縣市與行政區（開啟專屬百大美食拉霸機）</div>
   <div class="city-tabs" id="cityTabs">
     <button class="city-btn active" onclick="selectCity('台北市', this)">🏆 台北市 (12區)</button>
+    <button class="city-btn" onclick="selectCity('新北市', this)">🔥 新北市 (9區)</button>
     <button class="city-btn" onclick="selectCity('台中市', this)">🏆 台中市 (14區)</button>
-    <button class="city-btn" onclick="selectCity('新北市', this)">新北市</button>
     <button class="city-btn" onclick="selectCity('桃園市', this)">桃園市</button>
     <button class="city-btn" onclick="selectCity('台南市', this)">台南市</button>
     <button class="city-btn" onclick="selectCity('高雄市', this)">高雄市</button>
@@ -126,6 +126,20 @@ const cityDistricts = {
     { name: "🔥 南港區", url: "SpinLife 轉生活/01_食_每日美味館/台北市/南港區/南港百大美食拉霸機.html", live: true },
     { name: "🔥 文山區", url: "SpinLife 轉生活/01_食_每日美味館/台北市/文山區/文山百大美食拉霸機.html", live: true }
   ],
+  "新北市": [
+    { name: "🔥 板橋區", url: "SpinLife 轉生活/01_食_每日美味館/新北市/板橋區/板橋百大美食拉霸機.html", live: true },
+    { name: "🔥 三重區", url: "SpinLife 轉生活/01_食_每日美味館/新北市/三重區/三重百大美食拉霸機.html", live: true },
+    { name: "🔥 中和區", url: "SpinLife 轉生活/01_食_每日美味館/新北市/中和區/中和百大美食拉霸機.html", live: true },
+    { name: "🔥 永和區", url: "SpinLife 轉生活/01_食_每日美味館/新北市/永和區/永和百大美食拉霸機.html", live: true },
+    { name: "🔥 新莊區", url: "SpinLife 轉生活/01_食_每日美味館/新北市/新莊區/新莊百大美食拉霸機.html", live: true },
+    { name: "🔥 新店區", url: "SpinLife 轉生活/01_食_每日美味館/新北市/新店區/新店百大美食拉霸機.html", live: true },
+    { name: "🔥 土城區", url: "SpinLife 轉生活/01_食_每日美味館/新北市/土城區/土城百大美食拉霸機.html", live: true },
+    { name: "🔥 蘆洲區", url: "SpinLife 轉生活/01_食_每日美味館/新北市/蘆洲區/蘆洲百大美食拉霸機.html", live: true },
+    { name: "🔥 汐止區", url: "SpinLife 轉生活/01_食_每日美味館/新北市/汐止區/汐止百大美食拉霸機.html", live: true },
+    { name: "淡水區（籌備中）", live: false },
+    { name: "林口區（籌備中）", live: false },
+    { name: "樹林區（籌備中）", live: false }
+  ],
   "台中市": [
     { name: "🔥 北屯區", url: "SpinLife 轉生活/01_食_每日美味館/台中市/北屯區/北屯百大美食拉霸機.html", live: true },
     { name: "🔥 西屯區", url: "SpinLife 轉生活/01_食_每日美味館/台中市/西屯區/西屯百大美食拉霸機.html", live: true },
@@ -141,17 +155,6 @@ const cityDistricts = {
     { name: "🔥 烏日區", url: "SpinLife 轉生活/01_食_每日美味館/台中市/烏日區/烏日百大美食拉霸機.html", live: true },
     { name: "🔥 潭子區", url: "SpinLife 轉生活/01_食_每日美味館/台中市/潭子區/潭子百大美食拉霸機.html", live: true },
     { name: "🔥 大雅區", url: "SpinLife 轉生活/01_食_每日美味館/台中市/大雅區/大雅百大美食拉霸機.html", live: true }
-  ],
-  "新北市": [
-    { name: "板橋區（籌備中）", live: false },
-    { name: "三重區（籌備中）", live: false },
-    { name: "中和區（籌備中）", live: false },
-    { name: "永和區（籌備中）", live: false },
-    { name: "新莊區（籌備中）", live: false },
-    { name: "新店區（籌備中）", live: false },
-    { name: "土城區（籌備中）", live: false },
-    { name: "蘆洲區（籌備中）", live: false },
-    { name: "汐止區（籌備中）", live: false }
   ],
   "桃園市": [
     { name: "桃園區（籌備中）", live: false },
@@ -185,8 +188,9 @@ function selectCity(city, btnEl) {
   if (btnEl) btnEl.classList.add("active");
 
   const list = cityDistricts[city] || [];
-  document.getElementById("distHeader").innerText = (city === "台北市" || city === "台中市")
-    ? "🏆 " + city + "・已正式開城（點擊直接進入開轉）："
+  const hasLive = list.some(function(item) { return item.live; });
+  document.getElementById("distHeader").innerText = hasLive
+    ? "🏆 " + city + "・已開城戰區（點擊直接進入開轉）："
     : city + "・選擇行政區（籌備中區域可加 LINE 搶先卡位創始席）：";
 
   let html = "";
