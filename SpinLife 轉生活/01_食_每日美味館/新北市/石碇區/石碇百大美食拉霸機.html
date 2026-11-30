@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpinLife 轉生活｜新北市石碇區・百大美食拉霸機</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
+  body { margin: 0; padding: 12px 6px; background: linear-gradient(135deg, #141424 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+  .top-bar { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 6px; gap: 4px; }
+  .home-btn { background: #ffd700; color: #1a1a2e; font-size: 12px; font-weight: 900; padding: 4px 10px; border-radius: 20px; text-decoration: none; white-space: nowrap; }
+  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; }
+  .snd-btn { background: rgba(255,255,255,0.15); border: 1px solid #ffd700; color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+  .header { text-align: center; margin-bottom: 10px; }
+  .header h1 { margin: 0; font-size: 20px; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.4); }
+  .header p { margin: 3px 0 0; font-size: 11px; color: #b0b8d1; }
+  .main-arena { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 6px; width: 100%; max-width: 960px; }
+  .ad-column { flex: 0 0 21%; max-width: 175px; min-width: 72px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .ad-card { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.4); border-radius: 10px; padding: 6px 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-decoration: none; color: #fff; min-height: 72px; }
+  .ad-card.vacant { border: 1px dashed rgba(255,255,255,0.3); background: rgba(255,255,255,0.03); cursor: pointer; }
+  .ad-tag { font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 6px; margin-bottom: 3px; background: #ffd700; color: #1a1a2e; }
+  .ad-card.vacant .ad-tag { background: rgba(255,255,255,0.15); color: #bbb; }
+  .ad-title { font-size: 11px; font-weight: bold; line-height: 1.2; margin-bottom: 2px; }
+  .ad-sub { font-size: 9px; color: #ffe066; }
+  .center-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .filter-panel { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 10px; width: 100%; margin-bottom: 10px; }
+  select { width: 100%; padding: 8px; border-radius: 8px; border: none; background: #fff; color: #1a1a2e; font-size: 13px; font-weight: bold; outline: none; }
+  .open-row { margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .machine { background: #e94560; padding: 14px 8px; border-radius: 18px; width: 100%; border: 3px solid #ffd700; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+  .machine.win-glow { animation: winPulse 0.6s ease-in-out 3; }
+  @keyframes winPulse { 0%, 100% { box-shadow: 0 0 15px #ffd700; } 50% { box-shadow: 0 0 38px #fff, 0 0 55px #ffd700; } }
+  .slots { display: flex; gap: 5px; background: #0f3460; padding: 10px 6px; border-radius: 10px; }
+  .slot-win { flex: 1; background: #fff; color: #1a1a2e; border-radius: 8px; height: 106px; position: relative; overflow: hidden; box-shadow: inset 0 8px 10px -6px rgba(0,0,0,0.4), inset 0 -8px 10px -6px rgba(0,0,0,0.4); }
+  .slot-label { font-size: 9px; color: #fff; background: rgba(15,52,96,0.9); padding: 1px 6px; border-radius: 6px; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-weight: bold; z-index: 5; white-space: nowrap; }
+  .reel-strip { position: absolute; top: 0; left: 0; width: 100%; will-change: transform; }
+  .reel-item { height: 106px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16px 3px 4px; font-size: 13px; font-weight: 900; line-height: 1.2; color: #1a1a2e; }
+  .btn-spin { width: 100%; margin-top: 14px; padding: 14px; font-size: 16px; font-weight: bold; color: #1a1a2e; background: #ffd700; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 0 #b39700; }
+  .btn-spin:disabled { background: #888; box-shadow: none; color: #ccc; }
+  .result-card { display: none; margin-top: 12px; background: rgba(255,255,255,0.12); border: 1.5px solid #ffd700; border-radius: 12px; padding: 12px; width: 100%; text-align: center; }
+  .result-card.closed { border-color: #ff6b6b; background: rgba(255,75,75,0.15); }
+  .dish-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 8px 0; }
+  .dtag { background: rgba(255,255,255,0.15); padding: 2px 7px; border-radius: 10px; font-size: 11px; }
+  .dtag.hit { background: #ffd700; color: #1a1a2e; font-weight: bold; }
+  .act-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .btn-map { display: inline-block; background: #00b894; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+  .btn-share { background: #0984e3; color: #fff; border: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .footer-biz { margin-top: 16px; text-align: center; font-size: 11px; color: #8c96b5; }
+  .footer-biz a { color: #ffd700; text-decoration: underline; font-weight: bold; }
+  #confettiCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="top-bar">
+  <a class="home-btn" href="../../../../index.html">🏠 回總部大廳</a>
+  <span class="clock-badge" id="liveClock">🕒 --:--</span>
+  <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
+</div>
+<div class="header">
+  <h1>🎰 新北市石碇區・百大美食拉霸機</h1>
+  <p>5 大精選分類 × 每類限量 20 席 × 嚴選 500 道招牌菜</p>
+</div>
+<div class="main-arena">
+  <div class="ad-column">
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">石碇創始席位</div><div class="ad-sub">點擊加LINE洽談</div></a>
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">不見天街席位</div><div class="ad-sub">在地觀光首選</div></a>
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">石碇千島湖席位</div><div class="ad-sub">一鍵導航吸客</div></a>
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">八卦茶園席位</div><div class="ad-sub">歡迎名店進駐</div></a>
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">皇帝殿席位</div><div class="ad-sub">限量10席VIP</div></a>
+  </div>
+  <div class="center-stage">
+    <div class="filter-panel">
+      <select id="catSelect" onchange="updateCount()">
+        <option value="all">🎲 1. 美食隨機抽（全區 100 家總池）</option>
+        <option value="人氣小吃">🥢 2. 人氣小吃（限量 20 家）</option>
+        <option value="台味合菜">🇹🇼 3. 台味合菜（限量 20 家）</option>
+        <option value="鍋物燒烤">🍲 4. 鍋物燒烤（限量 20 家）</option>
+        <option value="異國美饌">🌍 5. 異國美饌（限量 20 家）</option>
+        <option value="咖啡午茶">☕ 6. 咖啡午茶（限量 20 家）</option>
+      </select>
+      <div class="open-row">
+        <label style="display:flex; align-items:center; gap:5px; font-size:12px; color:#ffe066; font-weight:bold; cursor:pointer;"><input type="checkbox" id="openCheck" onchange="updateCount()" style="width:15px;height:15px;"> 🟢 僅抽目前營業中</label>
+        <span id="countText" style="font-size:11px; color:#b0b8d1; align-self:flex-end;">統計中...</span>
+      </div>
+    </div>
+    <div class="machine" id="machineBox">
+      <div class="slots">
+        <div class="slot-win"><span class="slot-label">第一軸・菜色</span><div class="reel-strip" id="st1"><div class="reel-item">🍽️<br>準備開轉</div></div></div>
+        <div class="slot-win"><span class="slot-label">第二軸・店家</span><div class="reel-strip" id="st2"><div class="reel-item">🏪<br>石碇好店</div></div></div>
+        <div class="slot-win"><span class="slot-label">第三軸・狀態</span><div class="reel-strip" id="st3"><div class="reel-item">⏰<br>即時對時</div></div></div>
+      </div>
+      <button class="btn-spin" id="spinBtn" onclick="spinV6()">石碇美食，開轉！</button>
+    </div>
+    <div class="result-card" id="resBox">
+      <div id="resText" style="font-weight:bold;font-size:14px;"></div>
+      <div id="resHours" style="font-size:12px;color:#ccc;margin-top:4px;"></div>
+      <div class="dish-tags" id="resTags"></div>
+      <div class="act-row" id="resAction"></div>
+    </div>
+  </div>
+  <div class="ad-column">
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">碇坪路商圈席位</div><div class="ad-sub">點擊加LINE洽談</div></a>
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">雙溪口山林席位</div><div class="ad-sub">高精準觀光導流</div></a>
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">淡蘭古道席位</div><div class="ad-sub">一鍵導航吸客</div></a>
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">限量廣告席位</div><div class="ad-sub">每類僅限20席</div></a>
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">特約合作席位</div><div class="ad-sub">歡迎名店進駐</div></a>
+  </div>
+</div>
+<div class="footer-biz">營運示範站：新北市石碇區｜<a href="javascript:void(0)" onclick="location.href=encodeURI('../../../99_公司總部與招商資料/轉生活創業與招商簡報.html')">📊 查看創始商家招商簡報</a></div>
+<script>
+const shopsV6 = [
+  { shop: "石碇東街王氏豆腐百年手工老店", cat: "人氣小吃", area: "石碇老街圈", open: 7.0, close: 17.5, vip: false, w: 1, dishes: ["焦香手工豆腐卷", "花生豆花", "紅燒麻辣豆腐", "現磨無糖黑豆漿", "手工板豆腐"] },
+  { shop: "石碇不見天街陳記豆腐味冰淇淋", cat: "人氣小吃", area: "石碇老街圈", open: 10.0, close: 18.0, vip: false, w: 1, dishes: ["招牌深坑石碇豆腐冰", "文山包種茶冰淇淋", "黑芝麻豆腐冰", "桂花釀豆腐冰", "無糖豆漿"] },
+  { shop: "石碇西街阿嬤麻糬手工草仔粿", cat: "人氣小吃", area: "石碇老街圈", open: 9.0, close: 17.5, vip: false, w: 1, dishes: ["古早味菜脯米草仔粿", "紅豆花生手工麻糬", "芋粿巧", "包種茶麻糬", "綠豆糕"] },
+  { shop: "石碇碇坪路一粒粽桂花粽創始店", cat: "人氣小吃", area: "碇坪路商圈", open: 9.0, close: 18.0, vip: false, w: 1, dishes: ["招牌桂花香菇肉粽", "北部蛋黃肉粽", "野薑花粽", "藥膳四神湯", "魚丸湯"] },
+  { shop: "石碇雙溪口無名古早味乾意麵老攤", cat: "人氣小吃", area: "雙溪口山林圈", open: 6.5, close: 14.5, vip: false, w: 1, dishes: ["古早味油蔥乾麵", "大骨餛飩湯", "嘴邊肉切盤", "滷海帶豆干", "燙地瓜葉"] },
+  { shop: "石碇淡蘭古道口手工麵線茶油麵", cat: "人氣小吃", area: "石碇老街圈", open: 9.0, close: 18.0, vip: false, w: 1, dishes: ["苦茶油手工麵線", "包種茶香麵線", "紅燒豆腐湯", "滷肉飯", "燙青菜"] },
+  { shop: "石碇碇坪路手工蛋餅豆漿早餐店", cat: "人氣小吃", area: "碇坪路商圈", open: 5.5, close: 11.5, vip: false, w: 1, dishes: ["酥皮九層塔蛋餅", "雙蛋蔥花餅", "紫米飯糰加蛋", "熱鹹豆漿", "冰米漿"] },
+  { shop: "石碇東街古早味大腸蚵仔麵線", cat: "人氣小吃", area: "石碇老街圈", open: 7.5, close: 18.0, vip: false, w: 1, dishes: ["大腸蚵仔綜合麵線", "加量滷大腸", "清麵線", "特製蒜泥辣醬", "古早味紅茶"] },
+  { shop: "石碇皇帝殿登山口古早味赤肉羹", cat: "人氣小吃", area: "碇坪路商圈", open: 7.5, close: 17.5, vip: false, w: 1, dishes: ["古早味赤肉羹", "肉羹米粉湯", "香菇滷肉飯", "滷油豆腐", "燙青菜"] },
+  { shop: "石碇碇坪路老牌紅燒牛肉麵館", cat: "人氣小吃", area: "碇坪路商圈", open: 11.0, close: 19.5, vip: false, w: 1, dishes: ["紅燒半筋半肉麵", "清燉牛肉麵", "手工高麗菜水餃", "滷牛腱切盤", "蛋花湯"] },
+  { shop: "石碇千島湖觀景台旁茶香香腸攤", cat: "人氣小吃", area: "千島湖茶園圈", open: 10.0, close: 17.5, vip: false, w: 1, dishes: ["文山包種茶香腸", "石板烤山豬肉", "馬告香腸", "烤甜不辣", "冷泡包種茶"] },
+  { shop: "石碇楓子林交流道口控肉飯滷肉飯", cat: "人氣小吃", area: "雙溪口山林圈", open: 10.0, close: 19.5, vip: false, w: 1, dishes: ["腿庫控肉飯", "香菇滷肉飯", "滷蛋豆干", "白菜滷", "蘿蔔排骨湯"] },
+  { shop: "石碇碇坪路冰花脆皮鍋貼水餃", cat: "人氣小吃", area: "碇坪路商圈", open: 11.0, close: 19.5, vip: false, w: 1, dishes: ["冰花脆皮鍋貼", "高麗菜豬肉水餃", "招牌酸辣湯", "玉米濃湯", "無糖豆漿"] },
+  { shop: "石碇老街現炸甘梅地瓜與豆腐薯條", cat: "人氣小吃", area: "石碇老街圈", open: 10.0, close: 18.0, vip: false, w: 1, dishes: ["酥炸百頁豆腐薯條", "甘梅地瓜薯條", "雙色包種茶地瓜球", "現炸花枝丸", "冬瓜檸檬"] },
+  { shop: "石碇碇坪路夜間香酥鹽酥雞攤", cat: "人氣小吃", area: "碇坪路商圈", open: 16.0, close: 22.0, vip: false, w: 1, dishes: ["無骨香酥鹹酥雞", "深海魷魚圈", "手工甜不辣", "百頁豆腐", "炸四季豆"] },
+  { shop: "石碇烏塗窟步道口手工蔥油餅餡餅", cat: "人氣小吃", area: "石碇老街圈", open: 10.5, close: 18.0, vip: false, w: 1, dishes: ["現煎九層塔蔥油餅", "鮮肉牛肉餡餅", "蘿蔔絲餅", "酸辣湯", "古早味紅茶"] },
+  { shop: "石碇八卦茶園入口茶香肉粽與碗粿", cat: "人氣小吃", area: "千島湖茶園圈", open: 9.0, close: 17.5, vip: false, w: 1, dishes: ["包種茶香肉粽", "桂花蛋黃粽", "古早味碗粿", "蘿蔔貢丸湯", "冷泡包種茶"] },
+  { shop: "石碇老街古早味甜不辣與關東煮", cat: "人氣小吃", area: "石碇老街圈", open: 10.5, close: 18.5, vip: false, w: 1, dishes: ["古早味綜合甜不辣", "手工豬血糕", "白蘿蔔", "油豆腐", "免費柴魚高湯"] },
+  { shop: "石碇文山路一段古早味筒仔米糕", cat: "人氣小吃", area: "雙溪口山林圈", open: 10.0, close: 19.0, vip: false, w: 1, dishes: ["古早味筒仔米糕", "排骨酥湯", "苦瓜封肉湯", "滷蛋豆干", "燙青菜"] },
+  { shop: "石碇西街百年老宅手工麵茶與杏仁茶", cat: "人氣小吃", area: "石碇老街圈", open: 9.5, close: 18.0, vip: false, w: 1, dishes: ["熱沖古早味麵茶", "現磨杏仁茶油條", "黑糖太白粉", "麵茶冰沙", "芝麻糊"] },
+  { shop: "石碇福寶飲食老店招牌白斬土雞", cat: "台味合菜", area: "石碇老街圈", open: 11.0, close: 19.0, vip: false, w: 1, dishes: ["白斬放山土雞", "紅燒手工豆腐", "炸溪蝦溪哥", "炒山蘇", "竹筍排骨湯"] },
+  { shop: "石碇美美飲食店百年不見天街台菜", cat: "台味合菜", area: "石碇老街圈", open: 11.0, close: 19.0, vip: false, w: 1, dishes: ["茶油放山雞", "清蒸山泉鱸魚", "紅燒鹽滷豆腐", "梅干扣肉", "山藥排骨湯"] },
+  { shop: "石碇碇坪路山產野菜放山土雞城", cat: "台味合菜", area: "碇坪路商圈", open: 11.0, close: 19.5, vip: false, w: 1, dishes: ["脆皮桶仔雞", "茶油拌麵線", "炒野蓮", "炸香菇", "竹筍雞湯"] },
+  { shop: "石碇千島湖永安景觀茶園台菜館", cat: "台味合菜", area: "千島湖茶園圈", open: 11.0, close: 18.5, vip: false, w: 1, dishes: ["文山包種茶香蝦", "白斬放山土雞", "茶油烘蛋", "炒桂竹筍", "茶香排骨湯"] },
+  { shop: "石碇楓子林山林放山土雞合菜餐廳", cat: "台味合菜", area: "雙溪口山林圈", open: 11.0, close: 19.5, vip: false, w: 1, dishes: ["放山白斬雞", "三杯中卷", "炒山蘇", "菜脯烘蛋", "剝皮辣椒雞湯"] },
+  { shop: "石碇碇坪路生猛海鮮熱炒100", cat: "台味合菜", area: "碇坪路商圈", open: 16.5, close: 22.5, vip: false, w: 1, dishes: ["宮保雞丁", "鳳梨蝦球", "金沙軟絲", "蔥爆牛肉", "炒水蓮"] },
+  { shop: "石碇皇帝殿山腳私房豆腐宴合菜館", cat: "台味合菜", area: "碇坪路商圈", open: 11.0, close: 19.0, vip: false, w: 1, dishes: ["三杯石碇豆腐", "麻辣鴨血豆腐煲", "白斬放山雞", "炒山茼蒿", "冬瓜蛤蜊湯"] },
+  { shop: "石碇老街客家小炒家常菜館", cat: "台味合菜", area: "石碇老街圈", open: 11.0, close: 19.5, vip: false, w: 1, dishes: ["正宗客家小炒", "薑絲炒大腸", "梅干扣肉", "客家鹹湯圓", "福菜肉片湯"] },
+  { shop: "石碇烏塗溪畔山泉活魚土雞餐廳", cat: "台味合菜", area: "石碇老街圈", open: 11.0, close: 19.0, vip: false, w: 1, dishes: ["清蒸山泉鱒魚", "鹽烤爆卵香魚", "白斬放山雞", "炒山蘇", "茶油麵線"] },
+  { shop: "石碇八卦茶園山林野菜土雞城", cat: "台味合菜", area: "千島湖茶園圈", open: 11.0, close: 18.5, vip: false, w: 1, dishes: ["白斬放山土雞", "山苦瓜炒鹹蛋", "炒龍鬚菜", "茶油麵線", "竹筍雞湯"] },
+  { shop: "石碇雙溪口鵝肉切盤家常快炒", cat: "台味合菜", area: "雙溪口山林圈", open: 11.0, close: 20.0, vip: false, w: 1, dishes: ["鹽水鵝肉切盤", "招牌鵝油拌飯", "炒海瓜子", "三杯雞腿", "桂竹筍"] },
+  { shop: "石碇碇坪路砂鍋魚頭台菜餐廳", cat: "台味合菜", area: "碇坪路商圈", open: 11.5, close: 20.0, vip: false, w: 1, dishes: ["招牌砂鍋大魚頭", "炸蝦捲", "滷大腸頭", "炒山蘇", "冬瓜檸檬"] },
+  { shop: "石碇隆盛里田園風味台菜小館", cat: "台味合菜", area: "雙溪口山林圈", open: 11.0, close: 19.0, vip: false, w: 1, dishes: ["茶香烘蛋", "蒜泥白肉", "蔭豉鮮蚵", "竹筍排骨湯", "白斬雞"] },
+  { shop: "石碇老街古早味雞肉飯合菜", cat: "台味合菜", area: "石碇老街圈", open: 11.0, close: 19.0, vip: false, w: 1, dishes: ["白斬土雞切盤", "雞油拌飯", "滷大腸頭", "炒高麗菜", "剝皮辣椒雞"] },
+  { shop: "石碇潭邊里山產野味熱炒餐廳", cat: "台味合菜", area: "石碇老街圈", open: 11.0, close: 19.0, vip: false, w: 1, dishes: ["三杯中卷", "糖醋排骨", "炒山蘇", "炸溪蝦", "香菇雞湯"] },
+  { shop: "石碇西街懷舊酒家菜樓", cat: "台味合菜", area: "石碇老街圈", open: 11.0, close: 19.0, vip: false, w: 1, dishes: ["魷魚螺肉蒜", "炸排骨酥", "白斬放山雞", "烏魚子拼盤", "紅蟳米糕"] },
+  { shop: "石碇碇坪路一段家常合菜快炒鋪", cat: "台味合菜", area: "碇坪路商圈", open: 11.0, close: 20.0, vip: false, w: 1, dishes: ["菜脯烘蛋", "三杯豆腐", "蔥爆豬肉", "炒空心菜", "蘿蔔排骨湯"] },
+  { shop: "石碇格頭里山產野菜土雞合菜", cat: "台味合菜", area: "千島湖茶園圈", open: 11.0, close: 18.5, vip: false, w: 1, dishes: ["白斬放山土雞", "炒野蓮", "香煎菜脯蛋", "竹筍排骨湯", "手工地瓜圓"] },
+  { shop: "石碇雙溪口辦桌台菜海鮮樓", cat: "台味合菜", area: "雙溪口山林圈", open: 11.0, close: 19.5, vip: false, w: 1, dishes: ["紅蟳米糕", "干貝海鮮羹", "白斬放山雞", "烏魚子拼盤", "芋泥甜湯"] },
+  { shop: "石碇中民里山泉風味台菜館", cat: "台味合菜", area: "碇坪路商圈", open: 11.0, close: 19.0, vip: false, w: 1, dishes: ["清蒸鮮魚", "白斬放山土雞", "炒山蘇", "炸溪蝦", "鮮魚味噌湯"] },
+  { shop: "石碇老街手工鹽滷豆腐涮涮鍋", cat: "鍋物燒烤", area: "石碇老街圈", open: 11.0, close: 20.5, vip: false, w: 1, dishes: ["石碇鹽滷豆腐豆漿鍋", "放山土雞腿肉盤", "特選牛五花盤", "山藥時蔬拼盤", "無糖黑豆漿"] },
+  { shop: "石碇碇坪路幸福石頭涮涮鍋", cat: "鍋物燒烤", area: "碇坪路商圈", open: 11.0, close: 21.5, vip: false, w: 1, dishes: ["爆香麻油石頭鍋", "霜降牛肉鍋", "梅花豬肉鍋", "海鮮總匯盤", "自助蔬菜冰淇淋吧"] },
+  { shop: "石碇雙溪口平價小火鍋專門店", cat: "鍋物燒烤", area: "雙溪口山林圈", open: 11.0, close: 21.5, vip: false, w: 1, dishes: ["大腸臭臭鍋", "起司牛奶鍋", "泡菜豬肉鍋", "滷鴨血豆腐", "冰淇淋飲料吧"] },
+  { shop: "石碇皇帝殿登山口養生藥膳小火鍋", cat: "鍋物燒烤", area: "碇坪路商圈", open: 11.0, close: 20.5, vip: false, w: 1, dishes: ["十全藥膳排骨鍋", "蒙古回味白湯鍋", "鮮蝦蛤蜊雙拼", "手工蛋餃", "白飯冬粉"] },
+  { shop: "石碇千島湖茶園炭火酸菜白肉鍋", cat: "鍋物燒烤", area: "千島湖茶園圈", open: 11.5, close: 20.0, vip: false, w: 1, dishes: ["炭火酸菜白肉鍋", "五花白肉片", "手工川丸子", "蔥油餅", "炸排骨酥"] },
+  { shop: "石碇碇坪路日式壽喜燒鍋物館", cat: "鍋物燒烤", area: "碇坪路商圈", open: 11.0, close: 20.5, vip: false, w: 1, dishes: ["正宗日式壽喜燒", "涮涮鍋雙湯底", "美國Prime牛肩胛", "梅花豬肉", "自助蔬菜車"] },
+  { shop: "石碇文山路一段麻辣鴛鴦火鍋城", cat: "鍋物燒烤", area: "雙溪口山林圈", open: 11.5, close: 22.0, vip: false, w: 1, dishes: ["招牌麻辣鴨血豆腐", "老油條", "無骨牛小排", "手工花枝滑", "烏梅汁"] },
+  { shop: "石碇老街爆炒麻油石頭火鍋館", cat: "鍋物燒烤", area: "石碇老街圈", open: 11.5, close: 21.0, vip: false, w: 1, dishes: ["爆香石頭鍋", "雪花牛肉鍋", "愛呷肉拼盤", "檸檬冬瓜冰沙", "滷肉飯"] },
+  { shop: "石碇碇坪路古早味剝皮辣椒雞鍋", cat: "鍋物燒烤", area: "碇坪路商圈", open: 11.0, close: 20.5, vip: false, w: 1, dishes: ["山林剝皮辣椒雞鍋", "放山土雞腿肉", "手工豆腐丸", "高山高麗菜", "茶油麵線"] },
+  { shop: "石碇烏塗窟山林露營風庭園BBQ", cat: "鍋物燒烤", area: "石碇老街圈", open: 11.5, close: 20.0, vip: false, w: 1, dishes: ["炭烤戰斧豬排", "鹽烤放山土雞翅", "烤山泉鱒魚", "烤香菇杏鮑菇", "冷泡包種茶"] },
+  { shop: "石碇碇坪路夜間日式串燒居酒屋", cat: "鍋物燒烤", area: "碇坪路商圈", open: 17.0, close: 22.5, vip: false, w: 1, dishes: ["明太子雞肉串", "鹽烤松阪豬", "培根捲干貝", "午仔魚一夜干", "生啤酒"] },
+  { shop: "石碇雙溪口炭烤串燒酒場", cat: "鍋物燒烤", area: "雙溪口山林圈", open: 16.5, close: 22.0, vip: false, w: 1, dishes: ["帶皮雞腿肉串", "鹽烤牛肋條", "烤杏鮑菇", "烤麻糬", "柚子沙瓦"] },
+  { shop: "石碇八卦茶園星空炭火燒肉屋", cat: "鍋物燒烤", area: "千島湖茶園圈", open: 12.0, close: 20.5, vip: false, w: 1, dishes: ["鹿兒島A5和牛", "厚切牛小排", "伊比利豬肋條", "炭烤麻糬", "包種茶氣泡飲"] },
+  { shop: "石碇老街日式燒鳥專門屋", cat: "鍋物燒烤", area: "石碇老街圈", open: 17.0, close: 22.0, vip: false, w: 1, dishes: ["炭烤雞頸肉", "鹽蔥牛舌", "明太子玉子燒", "烤甜不辣", "生啤酒"] },
+  { shop: "石碇淡蘭古道炭烤豆腐與山產燒烤", cat: "鍋物燒烤", area: "石碇老街圈", open: 11.0, close: 19.5, vip: false, w: 1, dishes: ["炭烤鹽滷豆腐串", "炭烤山豬肉", "烤包種茶香腸", "烤甜不辣", "冰涼青草茶"] },
+  { shop: "石碇碇坪路原塊牛排館", cat: "鍋物燒烤", area: "碇坪路商圈", open: 11.5, close: 21.0, vip: false, w: 1, dishes: ["原塊沙朗牛排", "香煎雞腿排", "酥皮玉米濃湯", "蒜香麵包", "紅茶暢飲"] },
+  { shop: "石碇雙溪口鐵板燒牛排館", cat: "鍋物燒烤", area: "雙溪口山林圈", open: 11.0, close: 20.5, vip: false, w: 1, dishes: ["菲力牛排", "香煎雞腿排", "黑胡椒醬", "玉米濃湯", "蒜香麵包"] },
+  { shop: "石碇碇坪路古法炭火薑母鴨", cat: "鍋物燒烤", area: "碇坪路商圈", open: 16.0, close: 22.5, vip: false, w: 1, dishes: ["古法炭火薑母鴨", "鴨肉丸", "凍豆腐", "高山高麗菜", "麻油麵線"] },
+  { shop: "石碇文山路紅面薑母鴨山城圍爐店", cat: "鍋物燒烤", area: "雙溪口山林圈", open: 16.0, close: 22.0, vip: false, w: 1, dishes: ["正宗紅面薑母鴨", "烏蔘雞湯鍋", "鴨肉小丸子", "黃金麵線", "陳年豆腐乳"] },
+  { shop: "石碇老街正宗炭火羊肉爐", cat: "鍋物燒烤", area: "石碇老街圈", open: 16.5, close: 22.0, vip: false, w: 1, dishes: ["當歸帶皮羊肉爐", "手抓羊大骨", "涮羊肉片", "羊油麵線", "腐乳醬"] },
+  { shop: "石碇LOFT17森活休閒園區景觀料理", cat: "異國美饌", area: "碇坪路商圈", open: 11.5, close: 19.5, vip: false, w: 1, dishes: ["碳烤無骨牛小排", "法式香煎櫻桃鴨胸", "松露野菇燉飯", "季節時蔬沙拉", "桂花釀氣泡飲"] },
+  { shop: "石碇茶園山林窯烤柴燒披薩餐館", cat: "異國美饌", area: "千島湖茶園圈", open: 11.0, close: 19.0, vip: false, w: 1, dishes: ["瑪格麗特皇后披薩", "包種茶燻雞披薩", "松露野菇燉飯", "水牛城辣雞翅", "提拉米蘇"] },
+  { shop: "石碇碇坪路濃厚豚骨叉燒拉麵", cat: "異國美饌", area: "碇坪路商圈", open: 11.0, close: 20.0, vip: false, w: 1, dishes: ["濃厚豚骨叉燒拉麵", "魚介沾麵", "溏心蛋", "日式煎餃", "唐揚炸雞"] },
+  { shop: "石碇雙溪口山城美式手作漢堡餐館", cat: "異國美饌", area: "雙溪口山林圈", open: 10.5, close: 19.5, vip: false, w: 1, dishes: ["花生醬培根牛肉堡", "雙層起司牛肉堡", "帶皮脆薯", "洋蔥圈", "香草奶昔"] },
+  { shop: "石碇碇坪路平價義大利麵燉飯坊", cat: "異國美饌", area: "碇坪路商圈", open: 11.0, close: 20.0, vip: false, w: 1, dishes: ["奶油培根蛋黃麵", "茄汁肉醬義大利麵", "焗烤海鮮斜管麵", "玉米濃湯", "蒜香麵包"] },
+  { shop: "石碇老街韓式嫩豆腐煲與炸雞", cat: "異國美饌", area: "石碇老街圈", open: 11.0, close: 20.0, vip: false, w: 1, dishes: ["海陸綜合嫩豆腐煲", "韓式洋釀炸雞", "石鍋拌飯", "海鮮煎餅", "黑糖香柚豆花"] },
+  { shop: "石碇文山路越式生牛肉河粉專賣", cat: "異國美饌", area: "雙溪口山林圈", open: 10.5, close: 19.5, vip: false, w: 1, dishes: ["生牛肉河粉", "越式炸春捲", "烤肉法國麵包", "涼拌木瓜絲", "越南滴漏咖啡"] },
+  { shop: "石碇碇坪路泰式打拋與綠咖哩餐館", cat: "異國美饌", area: "碇坪路商圈", open: 11.0, close: 20.0, vip: false, w: 1, dishes: ["泰式打拋豬肉飯", "綠咖哩椰汁雞", "月亮蝦餅", "酸辣海鮮湯", "泰式手標奶茶"] },
+  { shop: "石碇老街日式咖哩歐姆蛋專賣", cat: "異國美饌", area: "石碇老街圈", open: 11.0, close: 19.0, vip: false, w: 1, dishes: ["炸豬排歐姆蛋咖哩", "唐揚炸雞咖哩飯", "起司可樂餅", "炸廣島牡蠣", "味噌湯"] },
+  { shop: "石碇千島湖早午餐歐姆蛋鬆餅館", cat: "異國美饌", area: "千島湖茶園圈", open: 9.0, close: 16.5, vip: false, w: 1, dishes: ["班尼迪克蛋拼盤", "楓糖鬆餅", "起司歐姆蕾蛋捲", "帶皮脆薯", "美式黑咖啡"] },
+  { shop: "石碇老街港式茶餐廳點心坊", cat: "異國美饌", area: "石碇老街圈", open: 11.0, close: 20.0, vip: false, w: 1, dishes: ["臘味煲仔飯", "冰火菠蘿油", "黃金流沙包", "干炒牛肉河粉", "絲襪凍奶茶"] },
+  { shop: "石碇碇坪路印度咖哩與坦都里烤餅", cat: "異國美饌", area: "碇坪路商圈", open: 11.0, close: 20.0, vip: false, w: 1, dishes: ["奶油雞肉咖哩", "蒜味烤餅 Naan", "坦都里烤雞", "香料羊肉咖哩", "印度拉茶"] },
+  { shop: "石碇雙溪口日式丼飯烏龍麵屋", cat: "異國美饌", area: "雙溪口山林圈", open: 11.0, close: 20.0, vip: false, w: 1, dishes: ["蔥鹽牛舌丼", "炙燒鮭魚親子丼", "讚岐牛肉烏龍麵", "日式冷豆腐", "味噌湯"] },
+  { shop: "石碇老街墨西哥捲餅塔可吧", cat: "異國美饌", area: "石碇老街圈", open: 11.0, close: 19.5, vip: false, w: 1, dishes: ["手撕豬肉塔可餅", "起司牛肉捲餅", "莎莎醬玉米片", "酪梨醬", "墨西哥汽水"] },
+  { shop: "石碇烏塗溪畔德式豬腳餐酒小館", cat: "異國美饌", area: "石碇老街圈", open: 11.5, close: 19.5, vip: false, w: 1, dishes: ["脆皮德國豬腳", "綜合德式香腸", "松露薯條", "凱撒沙拉", "黑麥啤酒"] },
+  { shop: "石碇碇坪路韓式銅盤烤肉部隊鍋", cat: "異國美饌", area: "碇坪路商圈", open: 11.0, close: 20.0, vip: false, w: 1, dishes: ["秘製牛五花烤肉", "部隊鍋", "辣炒年糕", "海鮮煎餅", "石鍋拌飯"] },
+  { shop: "石碇文山路南洋新加坡叻沙麵館", cat: "異國美饌", area: "雙溪口山林圈", open: 11.0, close: 19.5, vip: false, w: 1, dishes: ["新加坡海鮮叻沙", "海南雞腿飯", "沙嗲雞肉串", "咖椰吐司", "拉茶"] },
+  { shop: "石碇八卦茶園旁懷舊洋食焗烤燉飯", cat: "異國美饌", area: "千島湖茶園圈", open: 11.0, close: 19.0, vip: false, w: 1, dishes: ["紅酒燉牛肉飯", "奶油白醬焗烤", "南瓜濃湯", "法式烤布蕾", "手工紅茶"] },
+  { shop: "石碇碇坪路日式炸豬排定食屋", cat: "異國美饌", area: "碇坪路商圈", open: 11.0, close: 20.0, vip: false, w: 1, dishes: ["黑豚里肌豬排套餐", "腰內豬排套餐", "起司豬排卷", "高麗菜絲", "抹茶冰淇淋"] },
+  { shop: "石碇格頭里山林手工薄脆披薩屋", cat: "異國美饌", area: "千島湖茶園圈", open: 11.5, close: 19.0, vip: false, w: 1, dishes: ["夏威夷鳳梨披薩", "四重起司披薩", "煙燻鮭魚披薩", "凱撒沙拉", "可爾必思"] },
+  { shop: "石碇八卦茶園茶香景觀品茗午茶", cat: "咖啡午茶", area: "千島湖茶園圈", open: 9.5, close: 17.5, vip: false, w: 1, dishes: ["特等文山包種茶席", "包種茶霜淇淋", "茶香巴斯克蛋糕", "冷泡東方美人茶", "茶梅點心盤"] },
+  { shop: "石碇千島湖景觀平台湖畔手沖咖啡", cat: "咖啡午茶", area: "千島湖茶園圈", open: 9.5, close: 17.5, vip: false, w: 1, dishes: ["千島湖特調冰拿鐵", "手沖單品黑咖啡", "現烤蜂蜜鬆餅", "法式檸檬塔", "水果茶"] },
+  { shop: "石碇老街HAUSINC CAFE山林老宅咖啡", cat: "咖啡午茶", area: "石碇老街圈", open: 10.5, close: 18.0, vip: false, w: 1, dishes: ["耶加雪菲手沖咖啡", "肉桂捲", "海鹽焦糖拿鐵", "提拉米蘇", "西西里檸檬咖啡"] },
+  { shop: "石碇許家麵線旁茶香甜點午茶屋", cat: "咖啡午茶", area: "石碇老街圈", open: 10.0, close: 17.5, vip: false, w: 1, dishes: ["包種茶戚風蛋糕", "日式昭和焦糖布丁", "冰滴黑咖啡", "現烤司康組", "台灣高山烏龍"] },
+  { shop: "石碇不見天街古早味豆腐豆花冰", cat: "咖啡午茶", area: "石碇老街圈", open: 9.5, close: 18.0, vip: false, w: 1, dishes: ["招牌鹽滷花生豆花", "黑糖綜合剉冰", "無糖黑豆漿豆花", "紅豆湯圓", "燒仙草"] },
+  { shop: "石碇皇帝殿山腳森林玻璃屋咖啡廳", cat: "咖啡午茶", area: "碇坪路商圈", open: 10.0, close: 18.0, vip: false, w: 1, dishes: ["山泉水手沖單品", "原味千層蛋糕", "桂花釀拿鐵", "巧克力布朗尼", "柚子茶"] },
+  { shop: "石碇雙溪口重機驛站精品手沖咖啡", cat: "咖啡午茶", area: "雙溪口山林圈", open: 8.5, close: 18.5, vip: false, w: 1, dishes: ["莊園級冰滴咖啡", "現烤可頌", "卡布奇諾", "原味生乳捲", "檸檬氣泡美式"] },
+  { shop: "石碇永安景觀步道茶園午茶茶席", cat: "咖啡午茶", area: "千島湖茶園圈", open: 10.0, close: 17.5, vip: false, w: 1, dishes: ["炭焙烏龍茶席", "手工包種茶綠豆糕", "黑糖茶香麻糬", "蜜香紅茶拿鐵", "冷泡包種茶"] },
+  { shop: "石碇老街昭和焦糖布丁甜點工作室", cat: "咖啡午茶", area: "石碇老街圈", open: 11.0, close: 18.5, vip: false, w: 1, dishes: ["豆腐焦糖布丁", "宇治抹茶生乳捲", "伯爵紅茶戚風", "拿鐵咖啡", "花果茶"] },
+  { shop: "石碇碇坪路人氣手搖飲與包種茶飲", cat: "咖啡午茶", area: "碇坪路商圈", open: 9.5, close: 20.5, vip: false, w: 1, dishes: ["現萃文山包種青茶", "四季春珍波椰", "波霸紅茶拿鐵", "檸檬愛玉冰", "黃金烏龍奶茶"] },
+  { shop: "石碇東街傳統青草茶與黑豆漿老鋪", cat: "咖啡午茶", area: "石碇老街圈", open: 9.0, close: 18.0, vip: false, w: 1, dishes: ["百年古早味青草茶", "現磨無糖黑豆漿", "桂花酸梅湯", "退火苦茶", "仙草茶"] },
+  { shop: "石碇碇坪路手工車輪餅紅豆餅攤", cat: "咖啡午茶", area: "碇坪路商圈", open: 12.5, close: 18.5, vip: false, w: 1, dishes: ["包種茶奶油車輪餅", "萬丹紅豆餅", "芋頭車輪餅", "菜脯米餅", "起司玉米餅"] },
+  { shop: "石碇烏塗溪畔舒芙蕾厚鬆餅午茶店", cat: "咖啡午茶", area: "石碇老街圈", open: 11.0, close: 18.5, vip: false, w: 1, dishes: ["包種茶舒芙蕾鬆餅", "草莓冰淇淋鬆餅", "拿鐵咖啡", "水果茶", "法式可麗露"] },
+  { shop: "石碇雙溪口手作千層蛋糕工作室", cat: "咖啡午茶", area: "雙溪口山林圈", open: 11.5, close: 18.5, vip: false, w: 1, dishes: ["文山包種茶千層", "經典原味千層蛋糕", "芋泥千層蛋糕", "拿鐵咖啡", "大吉嶺紅茶"] },
+  { shop: "石碇西街職人手沖單品咖啡館", cat: "咖啡午茶", area: "石碇老街圈", open: 9.5, close: 18.0, vip: false, w: 1, dishes: ["藝伎手沖單品", "肉桂捲", "榛果拿鐵", "巧克力布朗尼", "檸檬氣泡美式"] },
+  { shop: "石碇淡蘭古道口手洗愛玉與石花凍", cat: "咖啡午茶", area: "石碇老街圈", open: 9.5, close: 18.0, vip: false, w: 1, dishes: ["手洗阿里山愛玉冰", "檸檬冬瓜石花凍", "黑糖粉圓冰", "綠豆湯", "仙草凍"] },
+  { shop: "石碇碇坪路連鎖烘焙蛋糕咖啡門市", cat: "咖啡午茶", area: "碇坪路商圈", open: 7.5, close: 20.5, vip: false, w: 1, dishes: ["招牌拿鐵咖啡", "法式千層蛋糕", "現烤可頌", "提拉米蘇", "水果茶"] },
+  { shop: "石碇楓子林山林雞蛋糕與冰沙吧", cat: "咖啡午茶", area: "雙溪口山林圈", open: 10.0, close: 18.0, vip: false, w: 1, dishes: ["茶葉造型雞蛋糕", "芒果冰沙", "百香果氣泡飲", "冰拿鐵", "巧克力脆皮雪糕"] },
+  { shop: "石碇碇坪路夜間文青咖啡甜點吧", cat: "咖啡午茶", area: "碇坪路商圈", open: 14.0, close: 22.0, vip: false, w: 1, dishes: ["夜間特調拿鐵", "威士忌布朗尼", "單品熱咖啡", "起司蛋糕", "柚子茶"] },
+  { shop: "石碇格頭里靜謐茶園茶席午茶空間", cat: "咖啡午茶", area: "千島湖茶園圈", open: 10.5, close: 17.5, vip: false, w: 1, dishes: ["桂花釀拿鐵", "抹茶紅豆戚風", "手沖單品咖啡", "巴斯克蛋糕", "台灣文山包種茶"] }
+];
+let sndOn = true;
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+function togSnd() {
+  sndOn = !sndOn;
+  document.getElementById("sndBtn").innerText = sndOn ? "🔊 音效開" : "🔇 音效關";
+  if (sndOn) initAudio();
+}
+function playTone(freq, type, dur, vol, delay = 0) {
+  if (!sndOn) return;
+  initAudio();
+  if (!audioCtx) return;
+  try {
+    const now = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  } catch (e) {}
+}
+function playTickSound(pitch = 780) { playTone(pitch, "triangle", 0.035, 0.08, 0); }
+function playStopSound(reelIdx) {
+  const freqs = [523.25, 659.25, 783.99];
+  playTone(freqs[reelIdx] || 600, "sine", 0.14, 0.14, 0);
+}
+function playJackpotSound() {
+  const notes = [523.25, 659.25, 783.99, 1046.5];
+  notes.forEach((n, idx) => {
+    playTone(n, "triangle", 0.25, 0.16, idx * 0.08);
+    playTone(n * 1.5, "sine", 0.3, 0.08, idx * 0.08 + 0.04);
+  });
+}
+function playWahLose() {
+  [392.0, 349.23, 311.13, 261.63].forEach((n, i) => playTone(n, "sawtooth", 0.18, 0.07, i * 0.13));
+}
+
+const confettiCanvas = document.getElementById("confettiCanvas");
+const cCtx = confettiCanvas.getContext("2d");
+let confettiList = [];
+let confettiTimer = null;
+function resizeConfetti() { confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; }
+window.addEventListener("resize", resizeConfetti);
+resizeConfetti();
+function fireConfetti() {
+  confettiList = [];
+  const colors = ["#ffd700", "#ff5252", "#00e676", "#40c4ff", "#ffab40", "#ea80fc"];
+  for (let i = 0; i < 85; i++) {
+    confettiList.push({
+      x: Math.random() * confettiCanvas.width,
+      y: -20 - Math.random() * 140,
+      w: 6 + Math.random() * 7,
+      h: 4 + Math.random() * 5,
+      vx: (Math.random() - 0.5) * 4,
+      vy: 2.5 + Math.random() * 4.5,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.2,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    });
+  }
+  if (confettiTimer) cancelAnimationFrame(confettiTimer);
+  function step() {
+    cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    let alive = 0;
+    confettiList.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.rot += p.vRot; p.vy += 0.05;
+      if (p.y < confettiCanvas.height + 30) {
+        alive++;
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+      }
+    });
+    if (alive > 0) confettiTimer = requestAnimationFrame(step);
+    else cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  }
+  step();
+}
+
+function nowH() { const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+function fmtH(h) {
+  let hr = Math.floor(h) % 24;
+  let mn = Math.round((h - Math.floor(h)) * 60);
+  if (mn === 60) { hr = (hr + 1) % 24; mn = 0; }
+  return String(hr).padStart(2, "0") + ":" + String(mn).padStart(2, "0");
+}
+function isOpenNow(s) {
+  const h = nowH();
+  if (s.close > 24) return h >= s.open || h < (s.close - 24);
+  return h >= s.open && h < s.close;
+}
+function fmtHours(s) {
+  let cStr = s.close > 24 ? "翌日 " + fmtH(s.close - 24) : fmtH(s.close);
+  return fmtH(s.open) + " ～ " + cStr;
+}
+function updateClock() {
+  const d = new Date();
+  const w = ["日", "一", "二", "三", "四", "五", "六"][d.getDay()];
+  document.getElementById("liveClock").innerText = "🕒 週" + w + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+function getPool() {
+  const cat = document.getElementById("catSelect").value;
+  const onlyOpen = document.getElementById("openCheck").checked;
+  return shopsV6.filter(s => (cat === "all" || s.cat === cat) && (!onlyOpen || isOpenNow(s)));
+}
+function updateCount() {
+  const pool = getPool();
+  const openCnt = pool.filter(isOpenNow).length;
+  document.getElementById("countText").innerText = "符合條件：" + pool.length + " 家（目前營業中：" + openCnt + " 家）";
+}
+updateCount();
+
+function pickWeighted(list) {
+  const totalW = list.reduce((sum, item) => sum + (item.w || 1), 0);
+  let r = Math.random() * totalW;
+  for (let i = 0; i < list.length; i++) {
+    r -= (list[i].w || 1);
+    if (r <= 0) return list[i];
+  }
+  return list[list.length - 1];
+}
+
+let spinning = false;
+const ITEM_H = 106;
+
+function buildReel(stripEl, items, finalHtml) {
+  const list = [];
+  for (let i = 0; i < 14; i++) list.push(items[Math.floor(Math.random() * items.length)]);
+  list.push(finalHtml);
+  stripEl.innerHTML = list.map(txt => `<div class="reel-item">${txt}</div>`).join("");
+  stripEl.style.transition = "none";
+  stripEl.style.transform = "translateY(0px)";
+  stripEl.getBoundingClientRect();
+  return (list.length - 1) * ITEM_H;
+}
+
+function animateReel(stripEl, targetY, duration, reelIdx, onDone) {
+  const start = performance.now();
+  let lastStep = 0;
+  function frame(now) {
+    const elapsed = now - start;
+    const t = Math.min(1, elapsed / duration);
+    const ease = 1 - Math.pow(1 - t, 3);
+    const curY = targetY * ease;
+    stripEl.style.transform = `translateY(-${curY.toFixed(1)}px)`;
+    const stepIdx = Math.floor(curY / (ITEM_H * 0.7));
+    if (stepIdx > lastStep && t < 0.92) {
+      lastStep = stepIdx;
+      playTickSound(720 + (reelIdx * 90) + (t * 180));
+    }
+    if (t < 1) requestAnimationFrame(frame);
+    else {
+      stripEl.style.transform = `translateY(-${targetY}px)`;
+      playStopSound(reelIdx);
+      if (onDone) onDone();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+function spinV6() {
+  if (spinning) return;
+  const pool = getPool();
+  if (pool.length === 0) {
+    alert("目前沒有符合條件的石碇店家，請取消「僅抽目前營業中」或更換分類！");
+    return;
+  }
+  initAudio();
+  spinning = true;
+  const btn = document.getElementById("spinBtn");
+  const box = document.getElementById("resBox");
+  const machine = document.getElementById("machineBox");
+  btn.disabled = true;
+  box.style.display = "none";
+  machine.classList.remove("win-glow");
+
+  const chosenShop = pickWeighted(pool);
+  const chosenDish = chosenShop.dishes[Math.floor(Math.random() * chosenShop.dishes.length)];
+  const openNow = isOpenNow(chosenShop);
+
+  const dishPool = [];
+  shopsV6.forEach(s => s.dishes.forEach(d => dishPool.push(d)));
+  const shopPool = shopsV6.map(s => (s.vip ? "👑 " : "") + s.shop);
+  const stPool = ["🟢 營業中", "🔴 休息中", "🔥 熱門必吃", "📍 石碇精選"];
+
+  const st1 = document.getElementById("st1");
+  const st2 = document.getElementById("st2");
+  const st3 = document.getElementById("st3");
+
+  const y1 = buildReel(st1, dishPool, `🍽️<br>${chosenDish}`);
+  const y2 = buildReel(st2, shopPool, `${chosenShop.vip ? "👑 " : "🏪 "}<br>${chosenShop.shop}`);
+  const y3 = buildReel(st3, stPool, openNow ? "🟢<br>營業中" : "🔴<br>休息中");
+
+  let doneCount = 0;
+  function checkAllDone() {
+    doneCount++;
+    if (doneCount < 3) return;
+    spinning = false;
+    btn.disabled = false;
+
+    box.style.display = "block";
+    const vipBadge = chosenShop.vip ? " 👑【創始VIP】" : "";
+    const statusBadge = openNow ? "🟢【營業中】" : "🔴【目前休息中】";
+    document.getElementById("resText").innerHTML = `${statusBadge}${vipBadge} <b>${chosenShop.shop}</b>（${chosenShop.area}・${chosenShop.cat}）<br>👉 抽中必點招牌：<b><span style="color:#ffd700;">${chosenDish}</span></b>`;
+    document.getElementById("resHours").innerText = "本日營業時間：" + fmtHours(chosenShop);
+
+    let tagsHtml = "";
+    chosenShop.dishes.forEach(d => {
+      tagsHtml += `<span class="dtag ${d === chosenDish ? "hit" : ""}">${d === chosenDish ? "★ " : ""}${d}</span>`;
+    });
+    document.getElementById("resTags").innerHTML = tagsHtml;
+
+    const q = encodeURIComponent(chosenShop.shop + " 新北市石碇區");
+    const shareTxt = `🎰【SpinLife 轉生活・新北市石碇區】\n我抽中了「${chosenShop.shop}」（${chosenShop.area}）的招牌菜【${chosenDish}】！\n${statusBadge} 營業時間：${fmtHours(chosenShop)}\n📍 一起來轉出下一餐！`;
+
+    document.getElementById("resAction").innerHTML =
+      `<a class="btn-map" href="https://google.com{q}" target="_blank">🗺️ 開啟 Google 地圖導航</a>` +
+      `<button class="btn-share" onclick="copyShareText(\`${shareTxt.replace(/`/g, "\\`")}\`)">📋 複製戰果揪友</button>`;
+
+    if (openNow) {
+      box.classList.remove("closed");
+      machine.classList.add("win-glow");
+      playJackpotSound();
+      fireConfetti();
+    } else {
+      box.classList.add("closed");
+      playWahLose();
+    }
+  }
+
+  animateReel(st1, y1, 950, 0, checkAllDone);
+  animateReel(st2, y2, 1350, 1, checkAllDone);
+  animateReel(st3, y3, 1750, 2, checkAllDone);
+}
+
+function copyShareText(txt) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      alert("✅ 已複製戰果文字！快貼到 LINE 群組揪朋友一起吃！");
+    }).catch(() => fallbackCopy(txt));
+  } else {
+    fallbackCopy(txt);
+  }
+}
+function fallbackCopy(txt) {
+  const ta = document.createElement("textarea");
+  ta.value = txt;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); alert("✅ 已複製戰果文字！快貼到 LINE 群組揪朋友一起吃！"); }
+  catch (e) { alert("請手動複製以下文字：\n\n" + txt); }
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>
