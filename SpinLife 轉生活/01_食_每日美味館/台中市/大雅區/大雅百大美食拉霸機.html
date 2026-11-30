@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🎰 台中市大雅區・百大美食拉霸機 | SpinLife 轉生活</title>
+<style>
+  :root { --bg: #0b0c10; --card: #161822; --gold: #ffd700; --gold-dark: #b8860b; --accent: #ff4757; --cyan: #00e5ff; --green: #2ed573; --text: #f1f2f6; --muted: #a4b0be; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; }
+  body { background: radial-gradient(circle at top, #1b1e2e 0%, var(--bg) 75%); color: var(--text); min-height: 100vh; overflow-x: hidden; padding-bottom: 40px; }
+  #confettiCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+  .top-nav { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: rgba(11, 12, 16, 0.88); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 215, 0, 0.2); position: sticky; top: 0; z-index: 100; }
+  .top-nav a { color: var(--gold); text-decoration: none; font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 6px; transition: 0.2s; }
+  .top-nav a:hover { color: #fff; transform: translateX(-2px); }
+  .sound-btn { background: rgba(255, 215, 0, 0.15); border: 1px solid var(--gold); color: var(--gold); padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 0.85rem; font-weight: 700; transition: 0.2s; }
+  .sound-btn.muted { border-color: var(--muted); color: var(--muted); background: rgba(255, 255, 255, 0.05); }
+  .header { text-align: center; padding: 24px 16px 14px; }
+  .header h1 { font-size: clamp(1.55rem, 4vw, 2.35rem); background: linear-gradient(135deg, #fff6b3 0%, var(--gold) 50%, #ff9f1a 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 4px 20px rgba(255, 215, 0, 0.25); letter-spacing: 1px; }
+  .header p { color: var(--muted); font-size: 0.92rem; margin-top: 8px; letter-spacing: 0.5px; }
+  .main-arena { max-width: 1280px; margin: 10px auto; padding: 0 16px; display: grid; grid-template-columns: 220px 1fr 220px; gap: 18px; align-items: start; }
+  .vip-sidebar { display: flex; flex-direction: column; gap: 10px; }
+  .vip-title { text-align: center; font-size: 0.82rem; font-weight: 800; color: var(--gold); letter-spacing: 1px; padding: 6px; background: rgba(255, 215, 0, 0.1); border-radius: 8px; border: 1px dashed rgba(255, 215, 0, 0.4); }
+  .vip-slot { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 12px 10px; background: linear-gradient(145deg, #191c29, #12141d); border: 1px solid rgba(255, 215, 0, 0.28); border-radius: 12px; text-decoration: none; color: var(--text); transition: all 0.25s ease; min-height: 76px; position: relative; overflow: hidden; }
+  .vip-slot:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(255, 215, 0, 0.2); }
+  .vip-badge { font-size: 0.7rem; background: linear-gradient(90deg, var(--gold), #ff9f1a); color: #000; font-weight: 900; padding: 2px 8px; border-radius: 10px; margin-bottom: 4px; }
+  .vip-slot strong { font-size: 0.88rem; color: #fff; }
+  .vip-slot span { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+  .machine-box { background: linear-gradient(180deg, #1d2133 0%, #121521 100%); border: 2px solid var(--gold); border-radius: 24px; padding: 22px 18px; box-shadow: 0 15px 45px rgba(0, 0, 0, 0.75), inset 0 0 25px rgba(255, 215, 0, 0.12); position: relative; }
+  .controls-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin-bottom: 18px; }
+  .cat-select { flex: 1; min-width: 190px; padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(255, 215, 0, 0.5); background: #0f111a; color: #fff; font-size: 0.95rem; font-weight: 700; cursor: pointer; outline: none; }
+  .open-toggle { display: flex; align-items: center; gap: 6px; background: rgba(46, 213, 115, 0.12); border: 1px solid rgba(46, 213, 115, 0.45); padding: 10px 14px; border-radius: 12px; font-size: 0.88rem; font-weight: 700; color: var(--green); cursor: pointer; user-select: none; }
+  .open-toggle input { accent-color: var(--green); width: 16px; height: 16px; cursor: pointer; }
+  .reels-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; background: #090a0f; padding: 14px; border-radius: 16px; border: 2px solid #2f3542; box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.9); }
+  .reel { background: linear-gradient(180deg, #171a26 0%, #222738 50%, #171a26 100%); border: 1px solid rgba(255, 215, 0, 0.35); border-radius: 12px; height: 118px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 8px; text-align: center; position: relative; overflow: hidden; }
+  .reel-label { position: absolute; top: 6px; font-size: 0.68rem; color: var(--gold); letter-spacing: 1px; font-weight: 800; opacity: 0.85; }
+  .reel-val { font-size: clamp(0.95rem, 2.2vw, 1.25rem); font-weight: 900; color: #fff; line-height: 1.3; margin-top: 10px; word-break: break-word; }
+  .reel.spinning .reel-val { color: var(--cyan); filter: blur(0.6px); transform: scale(1.04); }
+  .spin-btn { width: 100%; margin-top: 18px; padding: 16px; border: none; border-radius: 16px; background: linear-gradient(135deg, #ff4757 0%, #ff6b81 50%, #ff4757 100%); color: #fff; font-size: 1.25rem; font-weight: 900; letter-spacing: 2px; cursor: pointer; box-shadow: 0 8px 25px rgba(255, 71, 87, 0.45); transition: all 0.2s; }
+  .spin-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(255, 71, 87, 0.65); }
+  .spin-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .result-card { margin-top: 18px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 215, 0, 0.3); border-radius: 16px; padding: 16px; display: none; animation: fadeIn 0.35s ease; }
+  .result-card.show { display: block; }
+  .res-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 10px; }
+  .res-shop { font-size: 1.3rem; font-weight: 900; color: var(--gold); }
+  .status-pill { font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 20px; }
+  .status-open { background: rgba(46, 213, 115, 0.2); color: var(--green); border: 1px solid var(--green); }
+  .status-closed { background: rgba(255, 71, 87, 0.2); color: #ff6b81; border: 1px solid #ff6b81; }
+  .res-meta { font-size: 0.86rem; color: var(--muted); margin-top: 8px; }
+  .res-dish-box { margin-top: 12px; background: rgba(255, 215, 0, 0.08); border-left: 4px solid var(--gold); padding: 10px 12px; border-radius: 8px; }
+  .res-dish-title { font-size: 0.78rem; color: var(--gold); font-weight: 700; }
+  .res-dish-name { font-size: 1.12rem; font-weight: 900; color: #fff; margin-top: 2px; }
+  .all-dishes { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+  .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .act-btn { padding: 11px; border-radius: 10px; border: none; font-weight: 800; font-size: 0.9rem; cursor: pointer; text-align: center; text-decoration: none; display: inline-flex; justify-content: center; align-items: center; gap: 6px; transition: 0.2s; }
+  .btn-map { background: #1e90ff; color: #fff; }
+  .btn-share { background: rgba(255, 215, 0, 0.18); border: 1px solid var(--gold); color: var(--gold); }
+  .footer-promo { max-width: 820px; margin: 26px auto 0; padding: 0 16px; text-align: center; }
+  .promo-link { display: inline-block; padding: 12px 24px; background: linear-gradient(90deg, rgba(255, 215, 0, 0.15), rgba(255, 159, 26, 0.25)); border: 1px solid var(--gold); border-radius: 30px; color: var(--gold); text-decoration: none; font-weight: 800; font-size: 0.92rem; transition: 0.25s; }
+  .promo-link:hover { background: var(--gold); color: #000; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  @media (max-width: 960px) { .main-arena { grid-template-columns: 1fr; } .vip-sidebar { display: grid; grid-template-columns: repeat(2, 1fr); } .vip-title { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<nav class="top-nav">
+  <a href="../../../../index.html">⬅ 返回 SpinLife 轉生活總部</a>
+  <button id="soundToggle" class="sound-btn">🔊 音效：開啟</button>
+</nav>
+<div class="header"><h1>🎰 台中市大雅區・百大美食拉霸機</h1><p>5 大精選分類 × 每類限量 20 席 × 嚴選 500 道招牌菜</p></div>
+<div class="main-arena">
+  <aside class="vip-sidebar">
+    <div class="vip-title">👑 大雅區・黃金 VIP 席位 (1~5)</div>
+    <a href="https://lin.ee" target="_blank" class="vip-slot"><span class="vip-badge">VIP 01 虛位以待</span><strong>大雅人氣名店招募中</strong><span>點擊洽詢官方 LINE 置頂曝光</span></a>
+    <a href="https://lin.ee" target="_blank" class="vip-slot"><span class="vip-badge">VIP 02 虛位以待</span><strong>學府商圈精選席位</strong><span>拉霸加權 × 專屬招牌菜推薦</span></a>
+    <a href="https://lin.ee" target="_blank" class="vip-slot"><span class="vip-badge">VIP 03 虛位以待</span><strong>中清雅潭特約席位</strong><span>鎖定大雅與中科消費人潮</span></a>
+    <a href="https://lin.ee" target="_blank" class="vip-slot"><span class="vip-badge">VIP 04 虛位以待</span><strong>民生神林黃金席位</strong><span>高轉換率美食導客引擎</span></a>
+    <a href="https://lin.ee" target="_blank" class="vip-slot"><span class="vip-badge">VIP 05 虛位以待</span><strong>大雅百大品牌合作</strong><span>立即預約進駐搶占先機</span></a>
+  </aside>
+  <main class="machine-box">
+    <div class="controls-bar">
+      <select id="catSelect" class="cat-select">
+        <option value="ALL">🎰 全部分類隨機抽（100 家名店）</option>
+        <option value="人氣小吃">🍜 人氣小吃（20 家）</option>
+        <option value="台味合菜">🍲 台味合菜（20 家）</option>
+        <option value="鍋物燒烤">🔥 鍋物燒烤（20 家）</option>
+        <option value="異國美饌">🌎 異國美饌（20 家）</option>
+        <option value="咖啡午茶">☕ 咖啡午茶（20 家）</option>
+      </select>
+      <label class="open-toggle"><input type="checkbox" id="openOnly" checked> 僅抽目前營業中</label>
+    </div>
+    <div class="reels-grid">
+      <div class="reel" id="reel1"><span class="reel-label">分類 / 商圈</span><div class="reel-val" id="val1">準備就緒</div></div>
+      <div class="reel" id="reel2"><span class="reel-label">嚴選名店</span><div class="reel-val" id="val2">大雅百大</div></div>
+      <div class="reel" id="reel3"><span class="reel-label">必點招牌</span><div class="reel-val" id="val3">按下開轉</div></div>
+    </div>
+    <button id="spinBtn" class="spin-btn">🎰 啟動大雅美食拉霸！</button>
+    <div id="resultCard" class="result-card">
+      <div class="res-head"><span class="res-shop" id="resShop">店名</span><span class="status-pill" id="resStatus">營業中</span></div>
+      <div class="res-meta" id="resMeta">分類 ｜ 商圈 ｜ 營業時間</div>
+      <div class="res-dish-box"><div class="res-dish-title">🎯 本局拉霸指定必吃招牌菜</div><div class="res-dish-name" id="resDish">招牌菜</div><div class="all-dishes" id="resAllDishes">完整 5 道推薦：</div></div>
+      <div class="action-row">
+        <a id="mapLink" href="#" target="_blank" class="act-btn btn-map">📍 Google 地圖導航</a>
+        <button id="shareBtn" class="act-btn btn-share">📋 一鍵複製揪友吃飯</button>
+      </div>
+    </div>
+  </main>
+  <aside class="vip-sidebar">
+    <div class="vip-title">👑 大雅區・黃金 VIP 席位 (6~10)</div>
+    <a href="https://lin.ee" target="_blank" class="vip-slot"><span class="vip-badge">VIP 06 虛位以待</span><strong>大雅宵夜霸主席位</strong><span>深夜食堂精準推播曝光</span></a>
+    <a href="https://lin.ee" target="_blank" class="vip-slot"><span class="vip-badge">VIP 07 虛位以待</span><strong>鍋物燒烤特約席位</strong><span>聚餐首選高客單導流</span></a>
+    <a href="https://lin.ee" target="_blank" class="vip-slot"><span class="vip-badge">VIP 08 虛位以待</span><strong>異國料理精選席位</strong><span>打造大雅特色美食地標</span></a>
+    <a href="https://lin.ee" target="_blank" class="vip-slot"><span class="vip-badge">VIP 09 虛位以待</span><strong>下午茶甜點人氣席</strong><span>吸引年輕族群打卡朝聖</span></a>
+    <a href="https://lin.ee" target="_blank" class="vip-slot"><span class="vip-badge">VIP 10 虛位以待</span><strong>大雅區年度旗艦席</strong><span>專屬權重加成與品牌曝光</span></a>
+  </aside>
+</div>
+<div class="footer-promo"><a href="../../../99_公司總部與招商資料/轉生活創業與招商簡報.html" class="promo-link">🚀 想讓您的愛店登上大雅百大拉霸機？點此查看《SpinLife 轉生活創業與招商簡報》</a></div>
+<script>
+const shopsV6 = [
+  { shop: "大雅肉圓肉焿", cat: "人氣小吃", area: "學府商圈", open: 9.5, close: 21.5, vip: false, w: 1, dishes: ["古早味肉圓", "肉羹麵", "肉羹米粉", "肉羹飯", "綜合肉羹湯"] },
+  { shop: "廟邊肉圓", cat: "人氣小吃", area: "大雅市場", open: 10.0, close: 21.0, vip: false, w: 1, dishes: ["手工肉圓", "豬油拌麵", "滷豆腐湯", "粉腸湯", "餛飩麵"] },
+  { shop: "榕樹下肉圓", cat: "人氣小吃", area: "永和商圈", open: 9.0, close: 21.0, vip: false, w: 1, dishes: ["傳統炸肉圓", "三角圓湯", "乾陽春麵", "肉羹米粉", "滷豆腐"] },
+  { shop: "周爌肉飯炒麵", cat: "人氣小吃", area: "民生商圈", open: 6.0, close: 13.5, vip: false, w: 1, dishes: ["古早味爌肉飯", "台式炒麵", "半熟荷包蛋", "白菜滷", "隔間肉湯"] },
+  { shop: "胖媽炒麵 大雅店", cat: "人氣小吃", area: "雅環商圈", open: 5.5, close: 21.0, vip: false, w: 1, dishes: ["招牌炒麵", "滷肉飯", "滷蛋", "大腸湯", "綜合小菜"] },
+  { shop: "阿婆店炒麵爌肉飯", cat: "人氣小吃", area: "中清路四段", open: 7.0, close: 13.0, vip: false, w: 1, dishes: ["軟嫩爌肉飯", "古早味炒麵", "大腸豬血湯", "水煎包", "燙青菜"] },
+  { shop: "阿松担仔麵", cat: "人氣小吃", area: "中山北路", open: 11.0, close: 21.5, vip: false, w: 1, dishes: ["鮮蝦担仔麵", "蚵仔酥", "炸豆包", "滷豬肝", "燙青菜"] },
+  { shop: "阿嬤ㄟ麵店", cat: "人氣小吃", area: "中清路四段", open: 0.0, close: 24.0, vip: false, w: 1, dishes: ["蝦仁炒飯", "乾陽春麵", "滷排骨飯", "肉絲炒麵", "豬血大腸湯"] },
+  { shop: "松居食堂", cat: "人氣小吃", area: "橫山里", open: 11.0, close: 20.0, vip: false, w: 1, dishes: ["紅燒牛肉麵", "香芋雞腿麵", "半筋半肉麵", "綜合滷菜拼盤", "涼拌牛肚"] },
+  { shop: "眷眷山村餐館", cat: "人氣小吃", area: "仁愛市場", open: 6.5, close: 13.0, vip: false, w: 1, dishes: ["川味乾拌麵", "眷村肉燥麵", "手工小菜", "酸辣湯", "蔥油餅"] },
+  { shop: "娘家小館", cat: "人氣小吃", area: "學府商圈", open: 11.5, close: 19.0, vip: false, w: 1, dishes: ["乾炒板條", "什錦燴飯", "家常滷味", "蛋花湯", "涼拌小菜"] },
+  { shop: "三角窗小吃", cat: "人氣小吃", area: "中清東路", open: 11.0, close: 18.0, vip: false, w: 1, dishes: ["肉絲蛋炒飯", "什錦炒麵", "什錦湯麵", "古早味滷蛋", "青菜湯"] },
+  { shop: "終究是要吃粒厝", cat: "人氣小吃", area: "中清北街", open: 11.2, close: 20.0, vip: false, w: 1, dishes: ["秘製羊肉炒飯", "自醃鹹豬肉炒飯", "沙嗲雞肉炒飯", "吻仔魚炒飯", "牛肋羅宋湯"] },
+  { shop: "遠香肉角飯", cat: "人氣小吃", area: "中山北路", open: 5.0, close: 22.0, vip: false, w: 1, dishes: ["古早味肉角飯", "爌肉飯", "Q彈炒麵", "香辣豆干絲", "粉腸湯"] },
+  { shop: "林-肉角飯", cat: "人氣小吃", area: "學府商圈", open: 6.5, close: 13.5, vip: false, w: 1, dishes: ["肉角飯", "滷爌肉飯", "白菜滷", "油豆腐", "貢丸湯"] },
+  { shop: "熊棧 炒麵 滷肉飯", cat: "人氣小吃", area: "永和商圈", open: 10.0, close: 21.0, vip: false, w: 1, dishes: ["香菇瓜仔肉飯", "古早味滷肉飯", "台式炒麵", "燙青菜", "蘿蔔湯"] },
+  { shop: "彰化肉圓", cat: "人氣小吃", area: "神林南路", open: 11.0, close: 19.0, vip: false, w: 1, dishes: ["Q彈炸肉圓", "白乾麵", "滷豆輪", "菜頭湯", "綜合湯"] },
+  { shop: "大雅爌肉飯", cat: "人氣小吃", area: "學府商圈", open: 17.0, close: 22.5, vip: false, w: 1, dishes: ["滑嫩爌肉飯", "辣肉燥飯", "麻醬麵", "清爽粉腸湯", "燙時蔬"] },
+  { shop: "古早味肉羹飯", cat: "人氣小吃", area: "中清路四段", open: 5.0, close: 19.5, vip: false, w: 1, dishes: ["古早味肉羹飯", "肉羹麵", "肉羹米粉", "蛋炒飯", "滷豆腐"] },
+  { shop: "元潮小吃", cat: "人氣小吃", area: "學府商圈", open: 11.0, close: 20.0, vip: false, w: 1, dishes: ["肉絲蛋炒飯", "蝦仁炒飯", "鍋燒意麵", "蛤蜊湯", "燙青菜"] },
+  { shop: "復興餐廳", cat: "台味合菜", area: "中科月祥路", open: 11.2, close: 19.2, vip: false, w: 1, dishes: ["脆皮香酥鴨", "北方蔥油餅", "乾煸四季豆", "梅干扣肉", "涼拌白菜心"] },
+  { shop: "六和堂水餃", cat: "台味合菜", area: "雅環路一段", open: 11.0, close: 20.5, vip: false, w: 1, dishes: ["招牌大煎餃", "客家小炒", "蒼蠅頭", "老皮嫩肉", "蒜泥白肉"] },
+  { shop: "雅福美食館", cat: "台味合菜", area: "中清東路", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["金沙豆腐", "蔥爆羊肉", "鮮蝦粉絲煲", "鮮蚵煎蛋", "透抽炒韭花"] },
+  { shop: "七牛美食坊", cat: "台味合菜", area: "仁和路", open: 9.0, close: 20.5, vip: false, w: 1, dishes: ["手工大福州丸", "啤酒釀炸雞", "總鋪師海鮮羹", "古早味封肉", "時令鮮魚"] },
+  { shop: "統一飯店", cat: "台味合菜", area: "月祥路", open: 11.2, close: 21.0, vip: false, w: 1, dishes: ["眷村香酥鴨", "韭黃豬肉水餃", "糖醋里肌", "麻婆豆腐", "肉絲炒麵"] },
+  { shop: "六九八品真園", cat: "台味合菜", area: "神林南路", open: 10.5, close: 20.5, vip: false, w: 1, dishes: ["手工滷肉飯", "家常小炒", "古早味燉湯", "香煎蛋", "季節時蔬"] },
+  { shop: "陶醴春風湘粵匯館", cat: "台味合菜", area: "大榮街", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["湘味剁椒魚頭", "廣式脆皮燒肉", "XO醬炒雙脆", "乾鍋肥腸", "砂鍋煲湯"] },
+  { shop: "香園美饌料理站", cat: "台味合菜", area: "大林路", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["三合院烤鴨", "乾扁四季豆", "糖醋排骨", "清蒸鱸魚", "筍絲封肉"] },
+  { shop: "香帥海鮮餐廳", cat: "台味合菜", area: "雅潭路四段", open: 10.5, close: 20.5, vip: false, w: 1, dishes: ["清蒸鮮海魚", "椒鹽大草蝦", "蒜蓉蒸扇貝", "三杯中卷", "海鮮佛跳牆"] },
+  { shop: "大富水美食館", cat: "台味合菜", area: "中清路四段", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["鐵板黑胡椒牛柳", "金沙中卷", "客家小炒", "塔香海瓜子", "鳳梨蝦球"] },
+  { shop: "大雅海產快炒", cat: "台味合菜", area: "民生路", open: 17.0, close: 24.0, vip: false, w: 1, dishes: ["炒海瓜子", "麻油松阪豬", "五更腸旺", "豆酥鱈魚", "蛤蜊薑絲湯"] },
+  { shop: "雅潭古早味桌菜", cat: "台味合菜", area: "雅潭路", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["古早味米糕", "白斬放山雞", "紅燒蹄膀", "筍干控肉", "魷魚螺肉蒜"] },
+  { shop: "神林家常菜館", cat: "台味合菜", area: "神林路", open: 11.0, close: 20.5, vip: false, w: 1, dishes: ["菜脯蛋", "九層塔煎蛋", "紅燒茄子", "炒高麗菜", "苦瓜鹹蛋"] },
+  { shop: "學府家常小炒", cat: "台味合菜", area: "學府商圈", open: 11.0, close: 21.5, vip: false, w: 1, dishes: ["蔥爆牛肉", "宮保雞丁", "糖醋肉", "酸辣湯", "蛋炒飯"] },
+  { shop: "中清聚餐小館", cat: "台味合菜", area: "中清路", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["三杯雞", "蒜泥白肉", "豆豉鮮蚵", "清炒空心菜", "蘿蔔排骨湯"] },
+  { shop: "月祥私房菜", cat: "台味合菜", area: "月祥路", open: 11.5, close: 20.5, vip: false, w: 1, dishes: ["秘製烤鴨", "酸菜白肉", "乾煸四季豆", "金沙南瓜", "香菇雞湯"] },
+  { shop: "大雅小館合菜", cat: "台味合菜", area: "民生商圈", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["糖醋魚片", "蔥爆豬肉", "麻婆豆腐", "炒高麗菜", "鮮魚湯"] },
+  { shop: "永和熱炒店", cat: "台味合菜", area: "永和商圈", open: 17.0, close: 23.5, vip: false, w: 1, dishes: ["鐵板牛柳", "鹽酥龍珠", "三杯透抽", "塔香蛤蜊", "鳳梨苦瓜雞"] },
+  { shop: "雅環桌菜館", cat: "台味合菜", area: "雅環商圈", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["白斬土雞", "梅干扣肉", "清蒸鱸魚", "客家小炒", "筍絲蹄膀"] },
+  { shop: "大雅鄉土料理", cat: "台味合菜", area: "中清路四段", open: 11.0, close: 20.5, vip: false, w: 1, dishes: ["古早味滷肉", "菜脯煎蛋", "炒山蘇", "紅燒肉", "酸菜肚片湯"] },
+  { shop: "築間幸福鍋物 大雅學府店", cat: "鍋物燒烤", area: "學府商圈", open: 11.0, close: 26.0, vip: false, w: 1, dishes: ["冷藏熟成牛鍋", "松阪豬肉鍋", "石頭鍋底", "自助蔬菜吧", "明治冰淇淋"] },
+  { shop: "六扇門時尚湯鍋 大雅中清店", cat: "鍋物燒烤", area: "中清路四段", open: 11.0, close: 26.0, vip: false, w: 1, dishes: ["麻辣鴨血鍋", "起司牛奶鍋", "沙茶牛肉鍋", "爆米花霜淇淋", "豬油拌飯"] },
+  { shop: "八鍋臭臭鍋 大雅店", cat: "鍋物燒烤", area: "民生路一段", open: 11.0, close: 23.0, vip: false, w: 1, dishes: ["招牌臭臭鍋", "韓式泡菜鍋", "大腸臭臭鍋", "冬粉白飯", "紅茶暢飲"] },
+  { shop: "大雅平價小火鍋", cat: "鍋物燒烤", area: "學府商圈", open: 11.0, close: 23.0, vip: false, w: 1, dishes: ["海鮮豆腐鍋", "藥膳羊肉鍋", "咖哩豬肉鍋", "王子麵", "冰淇淋"] },
+  { shop: "雅潭石頭火鍋", cat: "鍋物燒烤", area: "雅潭路", open: 16.5, close: 24.0, vip: false, w: 1, dishes: ["爆香石頭鍋", "梅花豬肉盤", "手打花枝漿", "高麗菜盤", "沙茶醬料"] },
+  { shop: "中清炭火燒肉", cat: "鍋物燒烤", area: "中清路四段", open: 17.0, close: 24.0, vip: false, w: 1, dishes: ["安格斯牛小排", "厚切松阪豬", "椒鹽草蝦", "奶油金針菇", "日式烤麻糬"] },
+  { shop: "學府串燒居酒屋", cat: "鍋物燒烤", area: "學府商圈", open: 17.5, close: 25.0, vip: false, w: 1, dishes: ["醬燒雞肉串", "鹽烤秋刀魚", "明太子山藥", "培根捲金針菇", "烤甜不辣"] },
+  { shop: "大雅麻辣燙", cat: "鍋物燒烤", area: "民生商圈", open: 16.0, close: 24.0, vip: false, w: 1, dishes: ["麻辣鴨血", "滷香豆干", "科學麵", "水晶餃", "滷米血"] },
+  { shop: "雅環羊肉爐", cat: "鍋物燒烤", area: "雅環商圈", open: 16.0, close: 24.0, vip: false, w: 1, dishes: ["紅燒帶皮羊肉", "清燉羊肉湯", "麵線", "凍豆腐", "高麗菜"] },
+  { shop: "神林薑母鴨", cat: "鍋物燒烤", area: "神林南路", open: 16.0, close: 24.0, vip: false, w: 1, dishes: ["炭火薑母鴨", "鴨血糕", "鴨肉丸", "麻油麵線", "高麗菜"] },
+  { shop: "大雅韓式炸雞", cat: "異國美饌", area: "學府商圈", open: 11.5, close: 22.0, vip: false, w: 1, dishes: ["洋釀甜辣炸雞", "雪花起司炸雞", "蜂蜜蒜味炸雞", "韓式辣炒年糕", "醃蘿蔔"] },
+  { shop: "中科義式廚房", cat: "異國美饌", area: "月祥路", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["青醬蛤蜊義大利麵", "奶油培根筆管麵", "瑪格麗特披薩", "南瓜濃湯", "蒜香麵包"] },
+  { shop: "大雅泰式料理", cat: "異國美饌", area: "中清路四段", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["月亮蝦餅", "打拋豬肉飯", "綠咖哩雞", "蝦醬空心菜", "泰式奶茶"] },
+  { shop: "學府越南河粉", cat: "異國美饌", area: "學府商圈", open: 10.5, close: 20.5, vip: false, w: 1, dishes: ["生牛肉河粉", "越式炸春捲", "涼拌米線", "越式烤肉飯", "越式滴漏咖啡"] },
+  { shop: "雅潭日式丼飯", cat: "異國美饌", area: "雅潭路", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["炙燒鮭魚丼", "炸豬排丼飯", "親子丼", "唐揚炸雞", "味噌湯"] },
+  { shop: "民生印度咖哩", cat: "異國美饌", area: "民生路", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["奶油雞咖哩", "蒜香烤餅", "香料燉羊肉", "咖哩蔬菜", "芒果優格"] },
+  { shop: "中清美式漢堡", cat: "異國美饌", area: "中清路四段", open: 11.0, close: 21.5, vip: false, w: 1, dishes: ["雙層起司牛肉堡", "花生培根堡", "脆薯", "洋蔥圈", "可樂"] },
+  { shop: "大雅拉麵屋", cat: "異國美饌", area: "學府商圈", open: 11.5, close: 21.5, vip: false, w: 1, dishes: ["豚骨叉燒拉麵", "辛味噌拉麵", "醬油拉麵", "日式煎餃", "糖心蛋"] },
+  { shop: "永和港式茶餐廳", cat: "異國美饌", area: "永和商圈", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["蜜汁叉燒飯", "乾炒牛河", "冰火菠蘿油", "絲襪奶茶", "臘味煲仔飯"] },
+  { shop: "神林壽司吧", cat: "異國美饌", area: "神林路", open: 11.0, close: 20.5, vip: false, w: 1, dishes: ["綜合握壽司", "鮭魚卵軍艦", "茶碗蒸", "炙燒比目魚", "土瓶蒸"] },
+  { shop: "雅環韓式烤肉", cat: "異國美饌", area: "雅環商圈", open: 17.0, close: 23.0, vip: false, w: 1, dishes: ["韓式五花肉", "海鮮煎餅", "泡菜豆腐鍋", "韓式拌飯", "小菜無限續"] },
+  { shop: "大雅披薩工坊", cat: "異國美饌", area: "民生商圈", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["夏威夷披薩", "蒜味起司披薩", "羅勒雞肉披薩", "烤雞翅", "玉米濃湯"] },
+  { shop: "中科法式小館", cat: "異國美饌", area: "月祥路", open: 11.5, close: 21.0, vip: false, w: 1, dishes: ["油封鴨腿", "松露野菇燉飯", "香煎干貝", "法式可麗露", "洋蔥湯"] },
+  { shop: "學府泰式小館", cat: "異國美饌", area: "學府商圈", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["椒麻雞", "打拋豬飯", "涼拌木瓜絲", "酸辣海鮮湯", "椰香西米露"] },
+  { shop: "雅潭南洋美食", cat: "異國美饌", area: "雅潭路", open: 11.0, close: 20.5, vip: false, w: 1, dishes: ["海南雞飯", "肉骨茶", "咖哩叻沙", "椰漿飯", "拉茶"] },
+  { shop: "大雅義式餐酒", cat: "異國美饌", area: "中清路四段", open: 17.0, close: 24.0, vip: false, w: 1, dishes: ["白酒蛤蜊麵", "明太子義大利麵", "香草烤半雞", "薯條拼盤", "氣泡飲"] },
+  { shop: "神林日式食堂", cat: "異國美饌", area: "神林南路", open: 11.0, close: 20.5, vip: false, w: 1, dishes: ["天婦羅丼", "薑燒豬肉定食", "烤鯖魚定食", "玉子燒", "紅味噌湯"] },
+  { shop: "民生越式料理", cat: "異國美饌", area: "民生路", open: 10.5, close: 20.5, vip: false, w: 1, dishes: ["越式牛肉河粉", "越式法國麵包", "鮮蝦春捲", "椰子水", "越式冰咖啡"] },
+  { shop: "永和美式早午餐", cat: "異國美饌", area: "永和商圈", open: 7.0, close: 15.0, vip: false, w: 1, dishes: ["美式拼盤", "班尼迪克蛋", "歐姆蛋捲", "脆薯沙拉", "美式咖啡"] },
+  { shop: "雅環墨西哥捲餅", cat: "異國美饌", area: "雅環商圈", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["手撕豬肉捲餅", "辣味雞肉墨西哥餅", "起司玉米片", "莎莎醬", "檸檬紅茶"] },
+  { shop: "大雅烘培咖啡館", cat: "咖啡午茶", area: "學府商圈", open: 8.0, close: 20.0, vip: false, w: 1, dishes: ["手沖單品咖啡", "巴斯克乳酪蛋糕", "焦糖拿鐵", "肉桂捲", "可頌麵包"] },
+  { shop: "中科景觀咖啡", cat: "咖啡午茶", area: "月祥路", open: 10.0, close: 21.0, vip: false, w: 1, dishes: ["冰滴咖啡", "提拉米蘇", "抹茶千層蛋糕", "蜂蜜鬆餅", "伯爵鮮奶茶"] },
+  { shop: "雅潭小麥甜點屋", cat: "咖啡午茶", area: "雅潭路", open: 9.0, close: 20.0, vip: false, w: 1, dishes: ["小麥蛋塔", "原味生乳捲", "拿鐵咖啡", "法式馬卡龍", "水果茶"] },
+  { shop: "民生手作甜品", cat: "咖啡午茶", area: "民生商圈", open: 12.0, close: 21.5, vip: false, w: 1, dishes: ["芋圓仙草奶凍", "紅豆湯圓", "花生豆花", "黑糖粉粿", "綠豆蒜"] },
+  { shop: "學府珍珠奶茶", cat: "咖啡午茶", area: "學府商圈", open: 9.5, close: 22.0, vip: false, w: 1, dishes: ["黑糖珍珠鮮奶", "四季春青茶", "冬瓜檸檬", "奶蓋紅茶", "芋頭鮮奶"] },
+  { shop: "中清職人咖啡", cat: "咖啡午茶", area: "中清路四段", open: 8.0, close: 19.0, vip: false, w: 1, dishes: ["耶加雪菲手沖", "西西里咖啡", "重乳酪蛋糕", "檸檬塔", "黑咖啡"] },
+  { shop: "永和鬆餅專賣", cat: "咖啡午茶", area: "永和商圈", open: 10.0, close: 20.0, vip: false, w: 1, dishes: ["草莓冰淇淋鬆餅", "焦糖香蕉鬆餅", "巧克力鬆餅", "鮮奶茶", "美式咖啡"] },
+  { shop: "神林豆花甜湯", cat: "咖啡午茶", area: "神林南路", open: 11.0, close: 21.0, vip: false, w: 1, dishes: ["傳統綿密豆花", "薑汁地瓜湯", "紅豆薏仁湯", "粉圓豆花", "花生湯"] },
+  { shop: "雅環茶飲工坊", cat: "咖啡午茶", area: "雅環商圈", open: 9.0, close: 22.0, vip: false, w: 1, dishes: ["熟成紅茶", "高山烏龍茶", "百香雙響炮", "青茶拿鐵", "梅子綠茶"] },
+  { shop: "大雅午茶時光", cat: "咖啡午茶", area: "民生路", open: 11.0, close: 20.0, vip: false, w: 1, dishes: ["英式司康", "伯爵戚風蛋糕", "玫瑰鮮奶茶", "法式布蕾", "水果氣泡飲"] },
+  { shop: "中科靜謐咖啡", cat: "咖啡午茶", area: "月祥路", open: 9.0, close: 20.0, vip: false, w: 1, dishes: ["義式濃縮拿鐵", "布朗尼蛋糕", "蘋果派", "柚香茶", "卡布奇諾"] },
+  { shop: "學府芋泥甜品", cat: "咖啡午茶", area: "學府商圈", open: 11.5, close: 21.5, vip: false, w: 1, dishes: ["大甲芋泥西米露", "芋圓嫩仙草", "紫米紅豆粥", "芋頭牛奶", "桂圓糯米粥"] },
+  { shop: "雅潭古早味紅茶", cat: "咖啡午茶", area: "雅潭路", open: 8.0, close: 21.0, vip: false, w: 1, dishes: ["決明子紅茶", "紅茶豆漿", "檸檬冬瓜", "粉條紅茶", "百香綠茶"] },
+  { shop: "民生法式甜點", cat: "咖啡午茶", area: "民生商圈", open: 11.0, close: 20.0, vip: false, w: 1, dishes: ["草莓千層派", "蒙布朗栗子塔", "檸檬瑪德蓮", "法式費南雪", "熱拿鐵"] },
+  { shop: "中清深夜甜湯", cat: "咖啡午茶", area: "中清路四段", open: 17.0, close: 24.5, vip: false, w: 1, dishes: ["燒仙草", "酒釀蛋湯圓", "花生湯圓", "紅豆紫米湯", "薑母豆花"] },
+  { shop: "永和精品咖啡", cat: "咖啡午茶", area: "永和商圈", open: 8.5, close: 19.5, vip: false, w: 1, dishes: ["哥倫比亞手沖", "燕麥拿鐵", "肉桂蘋果塔", "可可瑪芬", "冷萃咖啡"] },
+  { shop: "神林手工愛玉", cat: "咖啡午茶", area: "神林路", open: 10.0, close: 20.0, vip: false, w: 1, dishes: ["野生檸檬愛玉", "百香愛玉", "仙草凍", "冬瓜愛玉", "黑糖粉圓"] },
+  { shop: "雅環輕食午茶", cat: "咖啡午茶", area: "雅環商圈", open: 9.0, close: 19.0, vip: false, w: 1, dishes: ["燻雞可頌", "鮪魚三明治", "拿鐵咖啡", "抹茶蛋糕", "水果茶"] },
+  { shop: "大雅純粹茶館", cat: "咖啡午茶", area: "學府商圈", open: 10.0, close: 21.0, vip: false, w: 1, dishes: ["凍頂烏龍茶", "東方美人茶", "茶葉蛋", "手工茶點", "冷泡茶"] },
+  { shop: "中科下午茶坊", cat: "咖啡午茶", area: "月祥路", open: 12.0, close: 20.5, vip: false, w: 1, dishes: ["舒芙蕾鬆餅", "焦糖瑪奇朵", "起司蛋糕", "莓果氣泡飲", "鮮奶茶"] },
+];
+let soundEnabled = true;
+let audioCtx = null;
+let isSpinning = false;
+let currentPicked = null;
+
+function ensureAudio() {
+  if (!soundEnabled) return null;
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function playTickSound() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(780, ctx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(320, ctx.currentTime + 0.035);
+  gain.gain.setValueAtTime(0.08, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.035);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + 0.04);
+}
+
+function playStopSound(freq = 520) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(freq, ctx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(freq * 1.25, ctx.currentTime + 0.09);
+  gain.gain.setValueAtTime(0.14, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.11);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + 0.12);
+}
+
+function playJackpotSound() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const notes = [523.25, 659.25, 783.99, 1046.5];
+  notes.forEach((n, idx) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const t = ctx.currentTime + idx * 0.09;
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(n, t);
+    gain.gain.setValueAtTime(0.16, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.3);
+  });
+}
+
+function playWahLose() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const freqs = [330, 293.66, 261.63, 220];
+  freqs.forEach((f, idx) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const t = ctx.currentTime + idx * 0.11;
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(f, t);
+    gain.gain.setValueAtTime(0.07, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.15);
+  });
+}
+
+const confettiCanvas = document.getElementById("confettiCanvas");
+const cCtx = confettiCanvas.getContext("2d");
+let particles = [];
+let animId = null;
+
+function resizeCanvas() {
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+function fireConfetti() {
+  const colors = ["#ffd700", "#ff4757", "#00e5ff", "#2ed573", "#ff9f1a", "#ffffff"];
+  particles = [];
+  for (let i = 0; i < 110; i++) {
+    particles.push({
+      x: Math.random() * confettiCanvas.width,
+      y: -20 - Math.random() * 120,
+      w: 6 + Math.random() * 7,
+      h: 4 + Math.random() * 6,
+      vx: (Math.random() - 0.5) * 5,
+      vy: 2.5 + Math.random() * 5,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.2,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    });
+  }
+  if (animId) cancelAnimationFrame(animId);
+  function renderConfetti() {
+    cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vRot;
+      cCtx.save();
+      cCtx.translate(p.x, p.y);
+      cCtx.rotate(p.rot);
+      cCtx.fillStyle = p.color;
+      cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      cCtx.restore();
+    });
+    particles = particles.filter(p => p.y < confettiCanvas.height + 30);
+    if (particles.length > 0) {
+      animId = requestAnimationFrame(renderConfetti);
+    } else {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+  }
+  renderConfetti();
+}
+
+function getNowHourFloat() {
+  const now = new Date();
+  return now.getHours() + now.getMinutes() / 60;
+}
+
+function isOpenNow(shop) {
+  if (shop.open === 0.0 && shop.close >= 24.0) return true;
+  const h = getNowHourFloat();
+  if (shop.close > 24.0) {
+    const endOvernight = shop.close - 24.0;
+    return h >= shop.open || h < endOvernight;
+  }
+  return h >= shop.open && h < shop.close;
+}
+
+function formatHourRange(openH, closeH) {
+  const fmt = val => {
+    const norm = ((val % 24) + 24) % 24;
+    const hh = Math.floor(norm);
+    const mm = Math.round((norm - hh) * 60);
+    const prefix = val >= 24 ? "次日 " : "";
+    return `${prefix}${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+  };
+  if (openH === 0.0 && closeH >= 24.0) return "24 小時營業";
+  return `${fmt(openH)} ～ ${fmt(closeH)}`;
+}
+
+function pickWeighted(list) {
+  const totalW = list.reduce((sum, item) => sum + (item.w || 1), 0);
+  let r = Math.random() * totalW;
+  for (const item of list) {
+    r -= (item.w || 1);
+    if (r <= 0) return item;
+  }
+  return list[list.length - 1];
+}
+
+const catSelect = document.getElementById("catSelect");
+const openOnly = document.getElementById("openOnly");
+const spinBtn = document.getElementById("spinBtn");
+const soundToggle = document.getElementById("soundToggle");
+const reel1 = document.getElementById("reel1");
+const reel2 = document.getElementById("reel2");
+const reel3 = document.getElementById("reel3");
+const val1 = document.getElementById("val1");
+const val2 = document.getElementById("val2");
+const val3 = document.getElementById("val3");
+const resultCard = document.getElementById("resultCard");
+
+soundToggle.addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  soundToggle.textContent = soundEnabled ? "🔊 音效：開啟" : "🔇 音效：靜音";
+  soundToggle.classList.toggle("muted", !soundEnabled);
+  if (soundEnabled) ensureAudio();
+});
+
+function spinV6() {
+  if (isSpinning) return;
+  ensureAudio();
+  const catVal = catSelect.value;
+  const requireOpen = openOnly.checked;
+
+  let pool = catVal === "ALL" ? shopsV6.slice() : shopsV6.filter(s => s.cat === catVal);
+  if (requireOpen) {
+    const openPool = pool.filter(s => isOpenNow(s));
+    if (openPool.length === 0) {
+      playWahLose();
+      val1.textContent = "目前打烊";
+      val2.textContent = "無營業店家";
+      val3.textContent = "請取消勾選";
+      resultCard.classList.remove("show");
+      return;
+    }
+    pool = openPool;
+  }
+  if (pool.length === 0) return;
+
+  isSpinning = true;
+  spinBtn.disabled = true;
+  resultCard.classList.remove("show");
+  reel1.classList.add("spinning");
+  reel2.classList.add("spinning");
+  reel3.classList.add("spinning");
+
+  const chosenShop = pickWeighted(pool);
+  const chosenDish = chosenShop.dishes[Math.floor(Math.random() * chosenShop.dishes.length)];
+
+  const t1 = setInterval(() => {
+    const sample = shopsV6[Math.floor(Math.random() * shopsV6.length)];
+    val1.textContent = `${sample.cat}・${sample.area}`;
+    playTickSound();
+  }, 75);
+
+  const t2 = setInterval(() => {
+    const sample = shopsV6[Math.floor(Math.random() * shopsV6.length)];
+    val2.textContent = sample.shop;
+  }, 85);
+
+  const t3 = setInterval(() => {
+    const sample = shopsV6[Math.floor(Math.random() * shopsV6.length)];
+    const d = sample.dishes[Math.floor(Math.random() * sample.dishes.length)];
+    val3.textContent = d;
+  }, 65);
+
+  setTimeout(() => {
+    clearInterval(t1);
+    reel1.classList.remove("spinning");
+    val1.textContent = `${chosenShop.cat}・${chosenShop.area}`;
+    playStopSound(480);
+  }, 750);
+
+  setTimeout(() => {
+    clearInterval(t2);
+    reel2.classList.remove("spinning");
+    val2.textContent = chosenShop.shop;
+    playStopSound(640);
+  }, 1300);
+
+  setTimeout(() => {
+    clearInterval(t3);
+    reel3.classList.remove("spinning");
+    val3.textContent = chosenDish;
+    playJackpotSound();
+    fireConfetti();
+    showResult(chosenShop, chosenDish);
+    isSpinning = false;
+    spinBtn.disabled = false;
+  }, 1850);
+}
+
+function showResult(shop, dish) {
+  currentPicked = { shop, dish };
+  const openFlag = isOpenNow(shop);
+  document.getElementById("resShop").textContent = shop.shop;
+  const statusEl = document.getElementById("resStatus");
+  statusEl.textContent = openFlag ? "✅ 目前營業中" : "🌙 非營業時間";
+  statusEl.className = "status-pill " + (openFlag ? "status-open" : "status-closed");
+  document.getElementById("resMeta").textContent = `分類：${shop.cat} ｜ 商圈：${shop.area} ｜ 營業時段：${formatHourRange(shop.open, shop.close)}`;
+  document.getElementById("resDish").textContent = dish;
+  document.getElementById("resAllDishes").textContent = `完整 5 道推薦：${shop.dishes.join("、")}`;
+  const query = encodeURIComponent(`台中市大雅區 ${shop.shop}`);
+  document.getElementById("mapLink").href = `https://google.com{query}`;
+  resultCard.classList.add("show");
+}
+
+document.getElementById("shareBtn").addEventListener("click", () => {
+  if (!currentPicked) return;
+  const { shop, dish } = currentPicked;
+  const text = `🎰【SpinLife 轉生活・大雅百大美食拉霸機】\n今天吃「${shop.shop}」（${shop.area}・${shop.cat}）！\n🎯 必點招牌：${dish}\n🍽 菜單參考：${shop.dishes.join(" / ")}\n一起去大雅開吃吧！`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      alert("已複製揪友吃飯訊息，快貼到 LINE 群組揪起來！");
+    }).catch(() => {
+      prompt("請手動複製以下揪友訊息：", text);
+    });
+  } else {
+    prompt("請手動複製以下揪友訊息：", text);
+  }
+});
+
+spinBtn.addEventListener("click", spinV6);
+</script>
+</body>
+</html>
