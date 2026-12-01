@@ -36,7 +36,7 @@ def generate_data(c, d):
 請直接輸出合法 JSON，不要有任何 Markdown 標記或額外說明文字。
 """
     available = [m.name for m in client.models.list() if "generateContent" in (m.supported_actions or []) and "gemini" in m.name.lower()]
-    flash_models = [m for m in available if "flash" in m.lower()]
+    flash_models = [m for m in available if "flash" in m.lower() and "2.5" not in m and "2.0" not in m]
     chosen_model = flash_models[0] if flash_models else available[0]
     print(f"🤖 自動選用可用模型：{chosen_model}")
 
