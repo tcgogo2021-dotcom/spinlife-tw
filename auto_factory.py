@@ -35,20 +35,29 @@ def generate_data(c, d):
    - `dishes`: 剛好 5 道該店真實且具代表性的招牌菜色陣列
 請直接輸出合法 JSON，不要有任何 Markdown 標記或額外說明文字。
 """
-    available = [m.name for m in client.models.list() if "generateContent" in (m.supported_actions or []) and "gemini" in m.name.lower()]
-    flash_models = [m for m in available if "flash" in m.lower() and "2.5" not in m and "2.0" not in m]
-    chosen_model = flash_models[0] if flash_models else available[0]
-    print(f"🤖 自動選用可用模型：{chosen_model}")
-
-    res = client.models.generate_content(
-        model=chosen_model,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            temperature=0.7
-        )
-    )
-    return json.loads(res.text)
+    candidates = [
+        "gemini-flash-latest",
+        "gemini-3-flash-preview",
+        "models/gemini-3.0-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-pro-latest"
+    ]
+    for m in candidates:
+        try:
+            print(f"🤖 嘗試使用模型：{m}")
+            res = client.models.generate_content(
+                model=m,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    temperature=0.7
+                )
+            )
+            print(f"✅ 成功連線模型：{m}")
+            return json.loads(res.text)
+        except Exception as e:
+            print(f"⚠️ {m} 無法使用，自動切換下一個... ({e})")
+    raise RuntimeError("所有候選模型皆無法使用，請檢查 API Key 配額")
 def build_html(c, d, short_name, areas, shops):
     left_ads = "\n".join([
         f'    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">{a}</div><div class="ad-sub">限額 10 席洽談</div></a>'
