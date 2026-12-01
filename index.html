@@ -3,183 +3,221 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SpinLife 轉生活｜全台美食百大拉霸機・總部大廳</title>
+<title>SpinLife 轉生活｜全台 368 鄉鎮市區・百大美食拉霸機總部</title>
 <style>
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
-  body { margin: 0; padding: 14px 10px 36px; background: linear-gradient(135deg, #101223 0%, #18233c 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
-  .top-nav { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 6px; }
-  .brand-pill { background: rgba(255,215,0,0.15); border: 1px solid #ffd700; color: #ffd700; font-size: 12px; font-weight: 900; padding: 5px 12px; border-radius: 20px; }
-  .biz-link { background: #ffd700; color: #101223; font-size: 12px; font-weight: 900; padding: 5px 12px; border-radius: 20px; text-decoration: none; }
-  .hero { text-align: center; max-width: 960px; width: 100%; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,215,0,0.45); border-radius: 18px; padding: 18px 12px; margin-bottom: 16px; box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
-  .hero h1 { margin: 0; font-size: 23px; color: #ffd700; text-shadow: 0 2px 12px rgba(255,215,0,0.4); }
-  .hero p { margin: 6px 0 12px; font-size: 13px; color: #cbd5e1; }
-  .stats-bar { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
-  .stat-chip { background: #0f3460; border: 1px solid rgba(255,215,0,0.5); color: #ffe066; font-size: 12px; font-weight: bold; padding: 5px 12px; border-radius: 12px; }
-  .city-tabs { display: flex; gap: 8px; width: 100%; max-width: 960px; margin-bottom: 14px; }
-  .tab-btn { flex: 1; padding: 11px 6px; border-radius: 12px; border: 1.5px solid rgba(255,215,0,0.35); background: rgba(255,255,255,0.07); color: #cbd5e1; font-size: 14px; font-weight: 900; cursor: pointer; transition: 0.2s; }
-  .tab-btn.active { background: #e94560; color: #fff; border-color: #ffd700; box-shadow: 0 4px 14px rgba(233,69,96,0.5); }
-  .city-panel { display: none; width: 100%; max-width: 960px; }
-  .city-panel.active { display: block; }
-  .city-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 4px; }
-  .city-head h2 { margin: 0; font-size: 17px; color: #ffd700; }
-  .city-head span { font-size: 12px; color: #94a3b8; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 9px; }
-  .dist-card { background: linear-gradient(145deg, #1e293b, #0f172a); border: 1.5px solid #ffd700; border-radius: 14px; padding: 12px 8px; text-align: center; text-decoration: none; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: transform 0.15s, box-shadow 0.15s; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
-  .dist-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(255,215,0,0.35); }
-  .dist-card.soon { border: 1px dashed rgba(255,255,255,0.22); background: rgba(255,255,255,0.03); color: #64748b; pointer-events: none; box-shadow: none; }
-  .badge-live { background: #00b894; color: #fff; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 10px; margin-bottom: 5px; }
-  .badge-soon { background: rgba(255,255,255,0.1); color: #94a3b8; font-size: 10px; font-weight: bold; padding: 2px 7px; border-radius: 10px; margin-bottom: 5px; }
-  .dist-name { font-size: 16px; font-weight: 900; margin-bottom: 3px; }
-  .dist-sub { font-size: 11px; color: #ffe066; }
-  .dist-card.soon .dist-sub { color: #64748b; }
-  .footer { margin-top: 26px; text-align: center; font-size: 11px; color: #64748b; line-height: 1.6; }
-  .footer a { color: #ffd700; text-decoration: underline; }
+  body { margin: 0; padding: 14px 10px 36px; background: linear-gradient(135deg, #0f0f1e 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+  .hero { width: 100%; max-width: 960px; text-align: center; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,215,0,0.45); border-radius: 18px; padding: 18px 14px; margin-bottom: 14px; box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
+  .hero-badge { display: inline-block; background: #ffd700; color: #1a1a2e; font-size: 11px; font-weight: 900; padding: 3px 12px; border-radius: 20px; margin-bottom: 8px; }
+  .hero h1 { margin: 0; font-size: 23px; color: #ffd700; text-shadow: 0 2px 12px rgba(255,215,0,0.35); }
+  .hero p { margin: 6px 0 12px; font-size: 12px; color: #c5cde6; line-height: 1.5; }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 720px; margin: 0 auto; }
+  .stat-box { background: rgba(15,52,96,0.75); border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 8px 4px; }
+  .stat-num { font-size: 17px; font-weight: 900; color: #ffd700; }
+  .stat-lbl { font-size: 10px; color: #b8c2df; margin-top: 2px; }
+  .quick-bar { width: 100%; max-width: 960px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; }
+  .q-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,215,0,0.5); color: #ffe066; font-size: 12px; font-weight: bold; padding: 7px 14px; border-radius: 20px; cursor: pointer; text-decoration: none; transition: 0.2s; }
+  .q-btn:hover, .q-btn.active { background: #ffd700; color: #1a1a2e; }
+  .q-btn.vip { background: linear-gradient(90deg, #e94560, #ff6b6b); border: none; color: #fff; }
+  .selector-card { width: 100%; max-width: 960px; background: rgba(255,255,255,0.08); border: 1.5px solid #ffd700; border-radius: 16px; padding: 14px; margin-bottom: 16px; }
+  .sel-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  select { flex: 1; min-width: 140px; padding: 10px 12px; border-radius: 10px; border: none; font-size: 14px; font-weight: bold; color: #1a1a2e; background: #fff; outline: none; }
+  .go-btn { background: #ffd700; color: #1a1a2e; border: none; border-radius: 10px; padding: 10px 20px; font-size: 14px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #b39700; white-space: nowrap; }
+  .city-section { width: 100%; max-width: 960px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+  .city-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,215,0,0.25); padding-bottom: 8px; margin-bottom: 10px; }
+  .city-title { font-size: 16px; font-weight: 900; color: #ffd700; }
+  .city-badge { font-size: 11px; background: #00b894; color: #fff; padding: 2px 10px; border-radius: 12px; font-weight: bold; }
+  .city-badge.prep { background: rgba(255,255,255,0.15); color: #ccc; }
+  .dist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 7px; }
+  .dist-link { display: block; text-align: center; background: rgba(15,52,96,0.85); border: 1px solid rgba(255,215,0,0.35); color: #fff; text-decoration: none; padding: 8px 4px; border-radius: 10px; font-size: 13px; font-weight: bold; transition: 0.15s; }
+  .dist-link:hover { background: #ffd700; color: #1a1a2e; transform: translateY(-1px); }
+  .dist-link.soon { background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.2); color: #7f89a8; cursor: default; }
+  .dist-link.soon:hover { background: rgba(255,255,255,0.04); color: #7f89a8; transform: none; }
+  .footer { margin-top: 18px; text-align: center; font-size: 11px; color: #8c96b5; line-height: 1.6; }
+  @media (max-width: 520px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .hero h1 { font-size: 19px; }
+  }
 </style>
 </head>
 <body>
-<div class="top-nav">
-  <span class="brand-pill">🎰 SpinLife 轉生活・全台美食導航網</span>
-  <a class="biz-link" href="javascript:void(0)" onclick="location.href=encodeURI('SpinLife 轉生活/99_公司總部與招商資料/轉生活創業與招商簡報.html')">📊 創始商家招商簡報</a>
-</div>
 
 <div class="hero">
-  <h1>🎡 下一餐吃什麼？一鍵轉出在地百大名店！</h1>
-  <p>雙北 41 區全境制霸 ＋ 台中 16 區聯播｜每區嚴選 5 大分類 × 100 家口碑名店 × 500 道招牌菜</p>
-  <div class="stats-bar">
-    <span class="stat-chip">🏆 已開通：全台 57 大行政區</span>
-    <span class="stat-chip">🏪 收錄名店：5,700 家</span>
-    <span class="stat-chip">🍽️ 招牌菜色：28,500 道</span>
-    <span class="stat-chip">⏰ 即時營業中自動篩選</span>
+  <span class="hero-badge">🚀 雙北＋桃園＋台中 83 大行政區全制霸達成</span>
+  <h1>🎰 SpinLife 轉生活・全台百大美食拉霸機</h1>
+  <p>解決「今天吃什麼」的終極決策神器｜每區嚴選 100 家在地名店 × 500 道招牌菜 × 即時營業對時</p>
+  <div class="stats-grid">
+    <div class="stat-box"><div class="stat-num">83 區</div><div class="stat-lbl">已上線行政區</div></div>
+    <div class="stat-box"><div class="stat-num">8,300 家</div><div class="stat-lbl">收錄在地名店</div></div>
+    <div class="stat-box"><div class="stat-num">41,500 道</div><div class="stat-lbl">精選招牌美食</div></div>
+    <div class="stat-box"><div class="stat-num">4 大都</div><div class="stat-lbl">北北桃中全線通車</div></div>
   </div>
 </div>
 
-<div class="city-tabs">
-  <button class="tab-btn active" onclick="switchCity('ntpc', this)">🌊 新北市（29/29全區）</button>
-  <button class="tab-btn" onclick="switchCity('tpe', this)">🏛️ 台北市（12/12全區）</button>
-  <button class="tab-btn" onclick="switchCity('txg', this)">☀️ 台中市（16區聯播）</button>
+<div class="quick-bar">
+  <button class="q-btn active" onclick="filterCity('all', this)">🇹🇼 全部已上線縣市</button>
+  <button class="q-btn" onclick="filterCity('台北市', this)">🏙️ 台北市 (12區)</button>
+  <button class="q-btn" onclick="filterCity('新北市', this)">🌉 新北市 (29區)</button>
+  <button class="q-btn" onclick="filterCity('桃園市', this)">✈️ 桃園市 (13區)</button>
+  <button class="q-btn" onclick="filterCity('台中市', this)">☀️ 台中市 (29區)</button>
+  <a class="q-btn vip" href="javascript:void(0)" onclick="location.href=encodeURI('SpinLife 轉生活/99_公司總部與招商資料/轉生活創業與招商簡報.html')">📊 創始商家招商簡報</a>
 </div>
 
-<div class="city-panel active" id="panel-ntpc">
-  <div class="city-head">
-    <h2>🌊 新北市・全境 29 區 100% 制霸</h2>
-    <span>29 區全數開通・2,900 家名店</span>
+<div class="selector-card">
+  <div style="font-size:13px;font-weight:bold;color:#ffe066;margin-bottom:8px;">⚡ 快速傳送門：直接選擇縣市與行政區開轉</div>
+  <div class="sel-row">
+    <select id="citySel" onchange="syncDistSelect()">
+      <option value="台北市">台北市（12 區全上線）</option>
+      <option value="新北市">新北市（29 區全上線）</option>
+      <option value="桃園市">桃園市（13 區全上線）</option>
+      <option value="台中市" selected>台中市（29 區全上線 🎉）</option>
+    </select>
+    <select id="distSel"></select>
+    <button class="go-btn" onclick="jumpToDist()">🎰 立即前往開轉</button>
   </div>
-  <div class="grid" id="grid-ntpc"></div>
 </div>
 
-<div class="city-panel" id="panel-tpe">
-  <div class="city-head">
-    <h2>🏛️ 台北市・全境 12 區 100% 制霸</h2>
-    <span>12 區全數開通・1,200 家名店</span>
-  </div>
-  <div class="grid" id="grid-tpe"></div>
-</div>
-
-<div class="city-panel" id="panel-txg">
-  <div class="city-head">
-    <h2>☀️ 台中市・百大美食拉霸機</h2>
-    <span>已開通 16 區・1,600 家名店</span>
-  </div>
-  <div class="grid" id="grid-txg"></div>
-</div>
+<div id="directoryRoot"></div>
 
 <div class="footer">
-  SpinLife 轉生活｜全台在地生活決策與商圈導流平台<br>
-  商家進駐與創始席位洽談：<a href="https://lin.ee" target="_blank">點擊加入官方 LINE 專人服務</a>
+  SpinLife 轉生活數位平台｜全台 368 鄉鎮市區生活娛樂導航網<br>
+  創始商家席位招商洽詢：每區每分類限量 20 席，額滿即止
 </div>
-
 <script>
-const cityData = {
-  ntpc: [
-    { name: "板橋區", prefix: "板橋", live: true },
-    { name: "三重區", prefix: "三重", live: true },
-    { name: "中和區", prefix: "中和", live: true },
-    { name: "永和區", prefix: "永和", live: true },
-    { name: "新莊區", prefix: "新莊", live: true },
-    { name: "新店區", prefix: "新店", live: true },
-    { name: "土城區", prefix: "土城", live: true },
-    { name: "蘆洲區", prefix: "蘆洲", live: true },
-    { name: "汐止區", prefix: "汐止", live: true },
-    { name: "淡水區", prefix: "淡水", live: true },
-    { name: "林口區", prefix: "林口", live: true },
-    { name: "樹林區", prefix: "樹林", live: true },
-    { name: "三峽區", prefix: "三峽", live: true },
-    { name: "鶯歌區", prefix: "鶯歌", live: true },
-    { name: "五股區", prefix: "五股", live: true },
-    { name: "泰山區", prefix: "泰山", live: true },
-    { name: "瑞芳區", prefix: "瑞芳", live: true },
-    { name: "深坑區", prefix: "深坑", live: true },
-    { name: "金山區", prefix: "金山", live: true },
-    { name: "萬里區", prefix: "萬里", live: true },
-    { name: "八里區", prefix: "八里", live: true },
-    { name: "三芝區", prefix: "三芝", live: true },
-    { name: "石門區", prefix: "石門", live: true },
-    { name: "平溪區", prefix: "平溪", live: true },
-    { name: "雙溪區", prefix: "雙溪", live: true },
-    { name: "貢寮區", prefix: "貢寮", live: true },
-    { name: "坪林區", prefix: "坪林", live: true },
-    { name: "石碇區", prefix: "石碇", live: true },
-    { name: "烏來區", prefix: "烏來", live: true }
-  ],
-  tpe: [
-    { name: "中正區", prefix: "中正", live: true },
-    { name: "大同區", prefix: "大同", live: true },
-    { name: "中山區", prefix: "中山", live: true },
-    { name: "松山區", prefix: "松山", live: true },
-    { name: "大安區", prefix: "大安", live: true },
-    { name: "萬華區", prefix: "萬華", live: true },
-    { name: "信義區", prefix: "信義", live: true },
-    { name: "士林區", prefix: "士林", live: true },
-    { name: "北投區", prefix: "北投", live: true },
-    { name: "內湖區", prefix: "內湖", live: true },
-    { name: "南港區", prefix: "南港", live: true },
-    { name: "文山區", prefix: "文山", live: true }
-  ],
-  txg: [
-    { name: "中區", prefix: "中區", live: true },
-    { name: "東區", prefix: "東區", live: true },
-    { name: "南區", prefix: "南區", live: true },
-    { name: "西區", prefix: "西區", live: true },
-    { name: "北區", prefix: "北區", live: true },
-    { name: "北屯區", prefix: "北屯", live: true },
-    { name: "西屯區", prefix: "西屯", live: true },
-    { name: "南屯區", prefix: "南屯", live: true },
-    { name: "太平區", prefix: "太平", live: true },
-    { name: "大里區", prefix: "大里", live: true },
-    { name: "霧峰區", prefix: "霧峰", live: true },
-    { name: "烏日區", prefix: "烏日", live: true },
-    { name: "豐原區", prefix: "豐原", live: true },
-    { name: "潭子區", prefix: "潭子", live: true },
-    { name: "大雅區", prefix: "大雅", live: true },
-    { name: "神岡區", prefix: "神岡", live: true }
-  ]
-};
+const cityData = [
+  {
+    city: "台中市",
+    status: "live",
+    badge: "🎉 29 區 100% 全制霸（最新上線）",
+    districts: [
+      "中區", "東區", "南區", "西區", "北區", "北屯區", "西屯區", "南屯區",
+      "太平區", "大里區", "霧峰區", "烏日區", "豐原區", "后里區", "石岡區",
+      "東勢區", "和平區", "新社區", "潭子區", "大雅區", "神岡區", "大肚區",
+      "沙鹿區", "龍井區", "梧棲區", "清水區", "大甲區", "外埔區", "大安區"
+    ]
+  },
+  {
+    city: "台北市",
+    status: "live",
+    badge: "✅ 12 區 100% 全制霸",
+    districts: [
+      "中正區", "大同區", "中山區", "松山區", "大安區", "萬華區",
+      "信義區", "士林區", "北投區", "內湖區", "南港區", "文山區"
+    ]
+  },
+  {
+    city: "新北市",
+    status: "live",
+    badge: "✅ 29 區 100% 全制霸",
+    districts: [
+      "板橋區", "三重區", "中和區", "永和區", "新莊區", "新店區", "樹林區", "鶯歌區",
+      "三峽區", "淡水區", "汐止區", "瑞芳區", "土城區", "蘆洲區", "五股區", "泰山區",
+      "林口區", "深坑區", "石碇區", "坪林區", "三芝區", "石門區", "八里區", "平溪區",
+      "雙溪區", "貢寮區", "金山區", "萬里區", "烏來區"
+    ]
+  },
+  {
+    city: "桃園市",
+    status: "live",
+    badge: "✅ 13 區 100% 全制霸",
+    districts: [
+      "桃園區", "中壢區", "大溪區", "楊梅區", "蘆竹區", "大園區", "龜山區",
+      "八德區", "龍潭區", "平鎮區", "新屋區", "觀音區", "復興區"
+    ]
+  },
+  {
+    city: "台南市",
+    status: "soon",
+    badge: "⏳ 籌備擴編中（敬請期待）",
+    districts: [
+      "中西區", "東區", "南區", "北區", "安平區", "安南區", "永康區", "歸仁區",
+      "新化區", "左鎮區", "玉井區", "楠西區", "南化區", "仁德區", "關廟區", "龍崎區",
+      "官田區", "麻豆區", "佳里區", "西港區", "七股區", "將軍區", "學甲區", "北門區",
+      "新營區", "後壁區", "白河區", "東山區", "六甲區", "下營區", "柳營區", "鹽水區",
+      "善化區", "大內區", "山上區", "新市區", "安定區"
+    ]
+  },
+  {
+    city: "高雄市",
+    status: "soon",
+    badge: "⏳ 籌備擴編中（敬請期待）",
+    districts: [
+      "楠梓區", "左營區", "鼓山區", "三民區", "鹽埕區", "前金區", "新興區", "苓雅區",
+      "前鎮區", "旗津區", "小港區", "鳳山區", "林園區", "大寮區", "大樹區", "大社區",
+      "仁武區", "鳥松區", "岡山區", "橋頭區", "燕巢區", "田寮區", "阿蓮區", "路竹區",
+      "湖內區", "茄萣區", "永安區", "彌陀區", "梓官區", "旗山區", "美濃區", "六龜區",
+      "甲仙區", "杉林區", "內門區", "茂林區", "桃源區", "那瑪夏區"
+    ]
+  }
+];
 
-const cityFolder = { ntpc: "新北市", tpe: "台北市", txg: "台中市" };
-
-function renderCards(key) {
-  const el = document.getElementById("grid-" + key);
-  const folder = cityFolder[key];
-  el.innerHTML = cityData[key].map(d => {
-    if (d.live) {
-      const path = `SpinLife 轉生活/01_食_每日美味館/${folder}/${d.name}/${d.prefix}百大美食拉霸機.html`;
-      return `<a class="dist-card" href="javascript:void(0)" onclick="location.href=encodeURI('${path}')"><span class="badge-live">🟢 立即開轉</span><div class="dist-name">${d.name}</div><div class="dist-sub">100家・500道菜</div></a>`;
-    } else {
-      return `<div class="dist-card soon"><span class="badge-soon">⏳ 籌備建置中</span><div class="dist-name">${d.name}</div><div class="dist-sub">敬請期待</div></div>`;
-    }
-  }).join("");
+function getShortName(dist) {
+  if (dist.length === 2) return dist;
+  return dist.replace(/(區|鄉|鎮|市)$/, '');
 }
 
-renderCards("ntpc");
-renderCards("tpe");
-renderCards("txg");
-
-function switchCity(key, btn) {
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-  document.querySelectorAll(".city-panel").forEach(p => p.classList.remove("active"));
-  btn.classList.add("active");
-  document.getElementById("panel-" + key).classList.add("active");
+function buildUrl(city, dist) {
+  const shortName = getShortName(dist);
+  const rawPath = `SpinLife 轉生活/01_食_每日美味館/${city}/${dist}/${shortName}百大美食拉霸機.html`;
+  return encodeURI(rawPath);
 }
+
+function syncDistSelect() {
+  const city = document.getElementById('citySel').value;
+  const distSel = document.getElementById('distSel');
+  const found = cityData.find(c => c.city === city);
+  if (!found) return;
+  distSel.innerHTML = found.districts
+    .map(d => `<option value="${d}">${d}</option>`)
+    .join('');
+}
+
+function jumpToDist() {
+  const city = document.getElementById('citySel').value;
+  const dist = document.getElementById('distSel').value;
+  location.href = buildUrl(city, dist);
+}
+
+let activeFilter = 'all';
+
+function filterCity(target, btn) {
+  activeFilter = target;
+  document.querySelectorAll('.q-btn').forEach(el => {
+    if (!el.classList.contains('vip')) el.classList.remove('active');
+  });
+  if (btn) btn.classList.add('active');
+  renderDirectory();
+}
+
+function renderDirectory() {
+  const root = document.getElementById('directoryRoot');
+  const filtered = activeFilter === 'all'
+    ? cityData
+    : cityData.filter(c => c.city === activeFilter);
+
+  root.innerHTML = filtered.map(c => {
+    const isLive = c.status === 'live';
+    const itemsHtml = c.districts.map(d => {
+      if (isLive) {
+        return `<a class="dist-link" href="${buildUrl(c.city, d)}">${d}</a>`;
+      }
+      return `<span class="dist-link soon">${d}</span>`;
+    }).join('');
+
+    return `
+      <div class="city-section">
+        <div class="city-head">
+          <span class="city-title">${c.city}</span>
+          <span class="city-badge ${isLive ? '' : 'prep'}">${c.badge}</span>
+        </div>
+        <div class="dist-grid">${itemsHtml}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+syncDistSelect();
+renderDirectory();
 </script>
 </body>
 </html>
