@@ -36,11 +36,10 @@ def generate_data(c, d):
 請直接輸出合法 JSON，不要有任何 Markdown 標記或額外說明文字。
 """
     candidates = [
-        "gemini-flash-latest",
-        "gemini-3-flash-preview",
-        "models/gemini-3.0-flash",
-        "gemini-2.5-flash-lite",
-        "gemini-pro-latest"
+        "gemini-3.5-flash-lite",
+        "gemini-3.5-flash",
+        "models/gemini-3.5-flash-lite",
+        "models/gemini-3.5-flash"
     ]
     for m in candidates:
         try:
