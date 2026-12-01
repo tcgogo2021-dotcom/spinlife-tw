@@ -1,14 +1,25 @@
 import os
 import json
 import re
+import time
 from google import genai
 from google.genai import types
 
 api_key = os.environ.get("GEMINI_API_KEY")
-city = os.environ.get("TARGET_CITY", "桃園市").strip()
-dist = os.environ.get("TARGET_DIST", "中壢區").strip()
+city = os.environ.get("TARGET_CITY", "台南市").strip()
+dist_input = os.environ.get("TARGET_DIST", "ALL").strip()
 
 client = genai.Client(api_key=api_key)
+
+CITY_DISTRICTS = {
+    "台南市": [
+        "中西區", "東區", "南區", "北區", "安平區", "安南區", "永康區", "歸仁區",
+        "新化區", "左鎮區", "玉井區", "楠西區", "南化區", "仁德區", "關廟區", "龍崎區",
+        "官田區", "麻豆區", "佳里區", "西港區", "七股區", "將軍區", "學甲區", "北門區",
+        "新營區", "後壁區", "白河區", "東山區", "六甲區", "下營區", "柳營區", "鹽水區",
+        "善化區", "大內區", "山上區", "新市區", "安定區"
+    ]
+}
 
 def get_short_name(d):
     return d if len(d) == 2 else re.sub(r'(區|鄉|鎮|市)$', '', d)
@@ -43,7 +54,6 @@ def generate_data(c, d):
     ]
     for m in candidates:
         try:
-            print(f"🤖 嘗試使用模型：{m}")
             res = client.models.generate_content(
                 model=m,
                 contents=prompt,
@@ -52,11 +62,10 @@ def generate_data(c, d):
                     temperature=0.7
                 )
             )
-            print(f"✅ 成功連線模型：{m}")
             return json.loads(res.text)
         except Exception as e:
-            print(f"⚠️ {m} 無法使用，自動切換下一個... ({e})")
-    raise RuntimeError("所有候選模型皆無法使用，請檢查 API Key 配額")
+            print(f"⚠️ {m} 切換下一個... ({e})")
+    raise RuntimeError("所有候選模型皆無法使用")
 def build_html(c, d, short_name, areas, shops):
     left_ads = "\n".join([
         f'    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">{a}</div><div class="ad-sub">限額 10 席洽談</div></a>'
@@ -222,12 +231,23 @@ updateClock(); setInterval(updateClock, 15000);
     return s1 + s2 + s3
 
 if __name__ == "__main__":
-    sn = get_short_name(dist)
-    folder = os.path.join("SpinLife 轉生活", "01_食_每日美味館", city, dist)
-    os.makedirs(folder, exist_ok=True)
-    filepath = os.path.join(folder, f"{sn}百大美食拉霸機_雲端測試版.html")
-    data = generate_data(city, dist)
-    html = build_html(city, dist, sn, data["areas"], data["shops"])
-    with open(filepath, "w", encoding="utf-8") as f:
-        f.write(html)
-    print(f"✅ 雲端測試成功存檔：{filepath}")
+    targets = CITY_DISTRICTS.get(city, []) if dist_input.upper() == "ALL" else [dist_input]
+    for d in targets:
+        sn = get_short_name(d)
+        folder = os.path.join("SpinLife 轉生活", "01_食_每日美味館", city, d)
+        os.makedirs(folder, exist_ok=True)
+        filepath = os.path.join(folder, f"{sn}百大美食拉霸機.html")
+        if os.path.exists(filepath):
+            print(f"⏭️ 已存在跳過：{filepath}")
+            continue
+        print(f"⏳ 正在生成：{city} {d}...")
+        try:
+            data = generate_data(city, d)
+            html = build_html(city, d, sn, data["areas"], data["shops"])
+            with open(filepath, "w", encoding="utf-8") as f:
+                f.write(html)
+            print(f"✅ 成功存檔：{filepath}")
+            time.sleep(8)
+        except Exception as e:
+            print(f"⚠️ {city}{d} 暫停（下次重跑會自動續傳）：{e}")
+            break
