@@ -36,7 +36,7 @@ def generate_data(c, d):
 請直接輸出合法 JSON，不要有任何 Markdown 標記或額外說明文字。
 """
     res = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.0-flash",
         contents=prompt,
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
