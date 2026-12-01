@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpinLife 轉生活｜台南市玉井區・百大美食拉霸機</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
+  body { margin: 0; padding: 12px 6px; background: linear-gradient(135deg, #141424 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+  .top-bar { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 6px; gap: 4px; }
+  .home-btn { background: #ffd700; color: #1a1a2e; font-size: 12px; font-weight: 900; padding: 4px 10px; border-radius: 20px; text-decoration: none; white-space: nowrap; }
+  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; }
+  .snd-btn { background: rgba(255,255,255,0.15); border: 1px solid #ffd700; color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+  .header { text-align: center; margin-bottom: 10px; }
+  .header h1 { margin: 0; font-size: 20px; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.4); }
+  .header p { margin: 3px 0 0; font-size: 11px; color: #b0b8d1; }
+  .main-arena { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 6px; width: 100%; max-width: 960px; }
+  .ad-column { flex: 0 0 21%; max-width: 175px; min-width: 72px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .ad-card { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.4); border-radius: 10px; padding: 6px 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-decoration: none; color: #fff; min-height: 72px; }
+  .ad-card.vacant { border: 1px dashed rgba(255,255,255,0.3); background: rgba(255,255,255,0.03); cursor: pointer; }
+  .ad-tag { font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 6px; margin-bottom: 3px; background: #ffd700; color: #1a1a2e; }
+  .ad-card.vacant .ad-tag { background: rgba(255,255,255,0.15); color: #bbb; }
+  .ad-title { font-size: 11px; font-weight: bold; line-height: 1.2; margin-bottom: 2px; }
+  .ad-sub { font-size: 9px; color: #ffe066; }
+  .center-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .filter-panel { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 10px; width: 100%; margin-bottom: 10px; }
+  select { width: 100%; padding: 8px; border-radius: 8px; border: none; background: #fff; color: #1a1a2e; font-size: 13px; font-weight: bold; outline: none; }
+  .open-row { margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .machine { background: #e94560; padding: 14px 8px; border-radius: 18px; width: 100%; border: 3px solid #ffd700; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+  .machine.win-glow { animation: winPulse 0.6s ease-in-out 3; }
+  @keyframes winPulse { 0%, 100% { box-shadow: 0 0 15px #ffd700; } 50% { box-shadow: 0 0 38px #fff, 0 0 55px #ffd700; } }
+  .slots { display: flex; gap: 5px; background: #0f3460; padding: 10px 6px; border-radius: 10px; }
+  .slot-win { flex: 1; background: #fff; color: #1a1a2e; border-radius: 8px; height: 106px; position: relative; overflow: hidden; box-shadow: inset 0 8px 10px -6px rgba(0,0,0,0.4), inset 0 -8px 10px -6px rgba(0,0,0,0.4); }
+  .slot-label { font-size: 9px; color: #fff; background: rgba(15,52,96,0.9); padding: 1px 6px; border-radius: 6px; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-weight: bold; z-index: 5; white-space: nowrap; }
+  .reel-strip { position: absolute; top: 0; left: 0; width: 100%; will-change: transform; }
+  .reel-item { height: 106px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16px 3px 4px; font-size: 13px; font-weight: 900; line-height: 1.2; color: #1a1a2e; }
+  .btn-spin { width: 100%; margin-top: 14px; padding: 14px; font-size: 16px; font-weight: bold; color: #1a1a2e; background: #ffd700; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 0 #b39700; }
+  .btn-spin:disabled { background: #888; box-shadow: none; color: #ccc; }
+  .result-card { display: none; margin-top: 12px; background: rgba(255,255,255,0.12); border: 1.5px solid #ffd700; border-radius: 12px; padding: 12px; width: 100%; text-align: center; }
+  .result-card.closed { border-color: #ff6b6b; background: rgba(255,75,75,0.15); }
+  .dish-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 8px 0; }
+  .dtag { background: rgba(255,255,255,0.15); padding: 2px 7px; border-radius: 10px; font-size: 11px; }
+  .dtag.hit { background: #ffd700; color: #1a1a2e; font-weight: bold; }
+  .act-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .btn-map { display: inline-block; background: #00b894; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+  .btn-share { background: #0984e3; color: #fff; border: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .footer-biz { margin-top: 16px; text-align: center; font-size: 11px; color: #8c96b5; }
+  .footer-biz a { color: #ffd700; text-decoration: underline; font-weight: bold; }
+  #confettiCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="top-bar">
+  <a class="home-btn" href="../../../../index.html">🏠 回總部大廳</a>
+  <span class="clock-badge" id="liveClock">🕒 --:--</span>
+  <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
+</div>
+<div class="header">
+  <h1>🎰 台南市玉井區・百大美食拉霸機</h1>
+  <p>5 大精選分類 × 每類限量 20 席 × 嚴選 500 道招牌菜</p>
+</div>
+<div class="main-arena">
+  <div class="ad-column">
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">玉井創始席位</div><div class="ad-sub">點擊加LINE洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">玉井老街商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">玉井市場周邊</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">中正路美食街</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">玉井青果市場</div><div class="ad-sub">限額 10 席洽談</div></a>
+  </div>
+  <div class="center-stage">
+    <div class="filter-panel">
+      <select id="catSelect" onchange="updateCount()">
+        <option value="all">🎲 1. 美食隨機抽（全區 100 家總池）</option>
+        <option value="人氣小吃">🥢 2. 人氣小吃（限量 20 家）</option>
+        <option value="台味合菜">🇹🇼 3. 台味合菜（限量 20 家）</option>
+        <option value="鍋物燒烤">🍲 4. 鍋物燒烤（限量 20 家）</option>
+        <option value="異國美饌">🌍 5. 異國美饌（限量 20 家）</option>
+        <option value="咖啡午茶">☕ 6. 咖啡午茶（限量 20 家）</option>
+      </select>
+      <div class="open-row">
+        <label style="display:flex; align-items:center; gap:5px; font-size:12px; color:#ffe066; font-weight:bold; cursor:pointer;"><input type="checkbox" id="openCheck" onchange="updateCount()" style="width:15px;height:15px;"> 🟢 僅抽目前營業中</label>
+        <span id="countText" style="font-size:11px; color:#b0b8d1; align-self:flex-end;">統計中...</span>
+      </div>
+    </div>
+    <div class="machine" id="machineBox">
+      <div class="slots">
+        <div class="slot-win"><span class="slot-label">第一軸・菜色</span><div class="reel-strip" id="st1"><div class="reel-item">🍽️<br>準備開轉</div></div></div>
+        <div class="slot-win"><span class="slot-label">第二軸・店家</span><div class="reel-strip" id="st2"><div class="reel-item">🏪<br>玉井好店</div></div></div>
+        <div class="slot-win"><span class="slot-label">第三軸・狀態</span><div class="reel-strip" id="st3"><div class="reel-item">⏰<br>即時對時</div></div></div>
+      </div>
+      <button class="btn-spin" id="spinBtn" onclick="spinV6()">玉井美食，開轉！</button>
+    </div>
+    <div class="result-card" id="resBox">
+      <div id="resText" style="font-weight:bold;font-size:14px;"></div>
+      <div id="resHours" style="font-size:12px;color:#ccc;margin-top:4px;"></div>
+      <div class="dish-tags" id="resTags"></div>
+      <div class="act-row" id="resAction"></div>
+    </div>
+  </div>
+  <div class="ad-column">
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">白色教堂景點</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">虎頭山風景區</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">玉井客運站旁</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">中山路商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">三埔里聚落區</div><div class="ad-sub">限額 10 席洽談</div></a>
+  </div>
+</div>
+<div class="footer-biz">營運示範站：台南市玉井區｜<a href="javascript:void(0)" onclick="location.href=encodeURI('../../../99_公司總部與招商資料/轉生活創業與招商簡報.html')">📊 查看創始商家招商簡報</a></div>
+<script>
+const shopsV6 = [
+  {"shop": "有雞人生甕仔雞", "cat": "人氣小吃", "area": "虎頭山風景區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["招牌甕仔雞", "竹筍排骨湯", "炒山蘇", "過貓沙拉", "金沙豆腐"]},
+  {"shop": "玉井阿月芒果冰", "cat": "人氣小吃", "area": "玉井青果市場", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["芒果雪花冰", "芒果青冰", "綜合水果冰", "情人果冰沙", "鮮芒布丁雪花冰"]},
+  {"shop": "有間冰舖芒果冰", "cat": "人氣小吃", "area": "玉井老街商圈", "open": 10.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["特製芒果無雙", "芒果磚冰", "桑椹芒果冰", "百香果芒果冰", "手工芒果酪"]},
+  {"shop": "玉井北極殿肉圓", "cat": "人氣小吃", "area": "玉井市場周邊", "open": 6.5, "close": 13.5, "vip": false, "w": 1, "dishes": ["清蒸肉圓", "四神湯", "貢丸湯", "米血糕", "綜合湯"]},
+  {"shop": "玉井老街豆花", "cat": "人氣小吃", "area": "玉井老街商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["芒果豆花", "珍珠豆花", "芋頭豆花", "紅豆花生豆花", "仙草凍奶"]},
+  {"shop": "市場無名意麵", "cat": "人氣小吃", "area": "玉井市場周邊", "open": 6.0, "close": 14.0, "vip": false, "w": 1, "dishes": ["肉燥意麵", "扁食湯", "乾拌油麵", "豬肝湯", "滷蛋豆腐"]},
+  {"shop": "玉井真情土雞城", "cat": "人氣小吃", "area": "虎頭山風景區", "open": 11.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["剝皮辣椒雞", "鳳梨苦瓜雞", "三杯雞", "炒水蓮", "蔥爆牛肉"]},
+  {"shop": "芒果故鄉古早味米糕", "cat": "人氣小吃", "area": "中正路美食街", "open": 6.0, "close": 13.0, "vip": false, "w": 1, "dishes": ["筒仔米糕", "排骨酥湯", "肉羹湯", "乾拌麵線", "滷蛋"]},
+  {"shop": "玉井阿義牛肉湯", "cat": "人氣小吃", "area": "玉井客運站旁", "open": 6.0, "close": 14.0, "vip": false, "w": 1, "dishes": ["招牌牛肉湯", "蔥爆牛肉飯", "牛雜湯", "芥蘭牛肉", "牛腩湯"]},
+  {"shop": "阿川古早味紅茶冰", "cat": "人氣小吃", "area": "玉井青果市場", "open": 9.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["古早味紅茶", "冬瓜檸檬", "青草茶", "仙草甘茶", "珍珠奶茶"]},
+  {"shop": "中山路大腸香腸", "cat": "人氣小吃", "area": "中山路商圈", "open": 14.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["炭烤大腸", "炭烤香腸", "大腸包小腸", "黑輪片", "關東煮"]},
+  {"shop": "三埔里土窯雞", "cat": "人氣小吃", "area": "三埔里聚落區", "open": 11.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["古早土窯雞", "竹筍炒肉絲", "菜脯蛋", "炒高麗菜", "福菜肉片湯"]},
+  {"shop": "玉井碳烤三明治", "cat": "人氣小吃", "area": "中正路美食街", "open": 6.0, "close": 11.0, "vip": false, "w": 1, "dishes": ["總匯三明治", "碳烤起司蛋吐司", "薯泥蛋餅", "大杯奶茶", "豆漿紅茶"]},
+  {"shop": "青果市場臭豆腐", "cat": "人氣小吃", "area": "玉井青果市場", "open": 13.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["酥炸臭豆腐", "大腸麵線", "清蒸臭豆腐", "炸甜不辣", "紅茶"]},
+  {"shop": "玉井古早味煎粿", "cat": "人氣小吃", "area": "玉井市場周邊", "open": 6.0, "close": 12.0, "vip": false, "w": 1, "dishes": ["招牌煎粿加蛋", "菜頭粿", "糯米腸", "綜合煎餅", "味噌湯"]},
+  {"shop": "阿琴春捲肉粽", "cat": "人氣小吃", "area": "玉井老街商圈", "open": 6.5, "close": 14.0, "vip": false, "w": 1, "dishes": ["傳統南部粽", "招牌春捲", "碗粿", "魚丸湯", "貢丸湯"]},
+  {"shop": "虎頭山香腸伯", "cat": "人氣小吃", "area": "虎頭山風景區", "open": 10.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["高粱香腸", "大腸包小腸", "炭烤鹹豬肉", "烤斑鳩", "冷泡茶"]},
+  {"shop": "客運站旁蔥油餅", "cat": "人氣小吃", "area": "玉井客運站旁", "open": 13.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["手工蔥油餅加蛋", "韭菜盒", "蔥肉餅", "酸辣湯", "豆漿"]},
+  {"shop": "白色教堂雞蛋糕", "cat": "人氣小吃", "area": "白色教堂景點", "open": 10.0, "close": 17.0, "vip": false, "w": 1, "dishes": ["卡士達雞蛋糕", "原味雞蛋糕", "黑糖麻糬雞蛋糕", "起司雞蛋糕", "芒果冰沙"]},
+  {"shop": "老街水煎包", "cat": "人氣小吃", "area": "玉井老街商圈", "open": 14.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["高麗菜水煎包", "鮮肉水煎包", "韭菜包", "蔥花捲", "米漿"]},
+  {"shop": "玉井庄園台菜餐廳", "cat": "台味合菜", "area": "虎頭山風景區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["芒果入菜料理", "白斬土雞", "筍干封肉", "清蒸鱸魚", "炒山菜"]},
+  {"shop": "阿榮海鮮合菜", "cat": "台味合菜", "area": "中山路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["薑絲大腸", "客家小炒", "蔥爆豬肉", "金沙中卷", "蛤蜊絲瓜"]},
+  {"shop": "果鄉風味餐館", "cat": "台味合菜", "area": "玉井青果市場", "open": 11.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["鳳梨蝦球", "芒果排骨", "菜脯雞湯", "鹹蛋苦瓜", "三杯中卷"]},
+  {"shop": "山頂居土雞城合菜", "cat": "台味合菜", "area": "虎頭山風景區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["鹽焗雞", "蒜頭雞湯", "鐵板牛柳", "香酥溪蝦", "炒高麗菜"]},
+  {"shop": "田園鄉土料理", "cat": "台味合菜", "area": "三埔里聚落區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["白斬古早雞", "筍絲控肉", "菜脯煎蛋", "蛤蜊湯", "炒過貓"]},
+  {"shop": "老街金華餐廳", "cat": "台味合菜", "area": "玉井老街商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["沙鍋魚頭", "紅燒蹄膀", "五蚵酥", "麻油腰花", "薑絲鮮魚湯"]},
+  {"shop": "玉井鄉村小館", "cat": "台味合菜", "area": "中正路美食街", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["梅干扣肉", "客家小炒", "客家封肉", "福菜肉片湯", "炒水蓮"]},
+  {"shop": "双生土雞料理合菜", "cat": "台味合菜", "area": "虎頭山風景區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["巴西蘑菇雞湯", "脆皮烤雞", "糖醋排骨", "清蒸石斑", "炒山蘇"]},
+  {"shop": "芒果園合菜餐廳", "cat": "台味合菜", "area": "玉井青果市場", "open": 11.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["芒果雞丁", "鳳梨苦瓜雞", "宮保雞丁", "蝦仁炒蛋", "炒空心菜"]},
+  {"shop": "大成台菜小館", "cat": "台味合菜", "area": "中山路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["紅燒豆腐", "蔥爆牛肉", "糖醋魚片", "蚵仔酥", "酸菜肉片湯"]},
+  {"shop": "富貴好味台菜", "cat": "台味合菜", "area": "玉井市場周邊", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["白斬放山雞", "菜脯土雞湯", "鹹豬肉", "炒川七", "蔭豉蚵"]},
+  {"shop": "三埔聚落土雞城", "cat": "台味合菜", "area": "三埔里聚落區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["燒酒雞", "三杯土雞", "金針排骨湯", "炒過貓", "蔥蛋"]},
+  {"shop": "老饕風味小館", "cat": "台味合菜", "area": "玉井客運站旁", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["牛肉燴飯", "豬肉炒麵", "什錦海鮮湯", "鳳梨蝦球", "蒜泥白肉"]},
+  {"shop": "綠園合菜餐廳", "cat": "台味合菜", "area": "白色教堂景點", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["白斬雞", "竹筍排骨湯", "鹹蛋苦瓜", "菜脯蛋", "炒空心菜"]},
+  {"shop": "四季春合菜館", "cat": "台味合菜", "area": "玉井老街商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["四季肥腸", "客家小炒", "薑絲大腸", "苦瓜鹹蛋", "蛤蜊湯"]},
+  {"shop": "玉井好味熱炒", "cat": "台味合菜", "area": "中正路美食街", "open": 16.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["炒螺肉", "三杯中卷", "客家小炒", "蔥爆牛肉", "味噌魚湯"]},
+  {"shop": "山城客棧台菜", "cat": "台味合菜", "area": "虎頭山風景區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["竹筒蝦", "筍干控肉", "梅汁雞球", "金針土雞湯", "炒山蘇"]},
+  {"shop": "青果香合菜餐廳", "cat": "台味合菜", "area": "玉井青果市場", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["芒果排骨", "清蒸鱸魚", "鳳梨蝦球", "蛤蜊絲瓜", "排骨酥湯"]},
+  {"shop": "玉井鄉村土雞料理", "cat": "台味合菜", "area": "三埔里聚落區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["苦瓜雞湯", "鹽酥雞", "蔥爆牛肉", "炒青菜", "菜脯蛋"]},
+  {"shop": "古早味農家菜", "cat": "台味合菜", "area": "中山路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["古早控肉", "菜脯雞", "菜頭丸湯", "炒米粉", "金沙豆腐"]},
+  {"shop": "玉井好鍋燒烤", "cat": "鍋物燒烤", "area": "中正路美食街", "open": 11.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["招牌牛奶鍋", "麻辣鴨血鍋", "泡菜豬肉鍋", "海鮮豆腐鍋", "壽喜燒牛肉鍋"]},
+  {"shop": "山頂石頭火鍋", "cat": "鍋物燒烤", "area": "虎頭山風景區", "open": 17.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["沙茶石頭鍋", "霜降牛肉", "手工花枝漿", "大腸頭", "季節蔬菜盤"]},
+  {"shop": "老街碳烤燒肉屋", "cat": "鍋物燒烤", "area": "玉井老街商圈", "open": 17.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["炭烤牛五花", "鹽烤松阪豬", "特級羊小排", "炭烤生蠔", "杏鮑菇"]},
+  {"shop": "青果涮涮鍋", "cat": "鍋物燒烤", "area": "玉井青果市場", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["昆布海鮮鍋", "極品牛小排鍋", "養生藥膳鍋", "手工蝦仁滑", "起司丸"]},
+  {"shop": "極品麻辣鴛鴦鍋", "cat": "鍋物燒烤", "area": "中山路商圈", "open": 17.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["麻辣紅湯", "東北酸菜白肉", "老油條", "肥腸", "雪花牛"]},
+  {"shop": "玉井平價小火鍋", "cat": "鍋物燒烤", "area": "玉井市場周邊", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["臭臭鍋", "海鮮大腸鍋", "沙茶豬肉鍋", "咖哩起司鍋", "冬粉"]},
+  {"shop": "野味炭火燒肉", "cat": "鍋物燒烤", "area": "虎頭山風景區", "open": 17.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["厚切牛排", "醬燒雞肉串", "鹽烤鯖魚", "烤干貝", "筊白筍"]},
+  {"shop": "山城薑母鴨", "cat": "鍋物燒烤", "area": "玉井客運站旁", "open": 16.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["炭燒薑母鴨", "鴨肉丸", "豆皮", "高麗菜", "麵線"]},
+  {"shop": "红面鴨羊肉爐", "cat": "鍋物燒烤", "area": "中正路美食街", "open": 16.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["紅燒羊肉爐", "帶皮羊肉", "凍豆腐", "金針菇", "手工米血"]},
+  {"shop": "日式串燒居酒屋", "cat": "鍋物燒烤", "area": "玉井老街商圈", "open": 17.5, "close": 24.0, "vip": false, "w": 1, "dishes": ["鹽烤雞肉串", "明太子櫛瓜", "烤飯糰", "酒蒸蛤蜊", "午魚一夜干"]},
+  {"shop": "香榭海鮮涮涮鍋", "cat": "鍋物燒烤", "area": "白色教堂景點", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["龍膽石斑鍋", "鮮蚵蛤蜊鍋", "沙朗牛肉", "手工花枝丸", "鮮蔬拼盤"]},
+  {"shop": "三埔里羊肉爐", "cat": "鍋物燒烤", "area": "三埔里聚落區", "open": 16.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["清燉羊肉爐", "當歸羊肉湯", "羊油麵線", "炒羊雜", "高麗菜"]},
+  {"shop": "御品海鮮燒烤", "cat": "鍋物燒烤", "area": "玉井青果市場", "open": 17.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["碳烤生蠔", "蒜泥扇貝", "鹽烤大蝦", "烤中卷", "炒蛤蜊"]},
+  {"shop": "老饕養生涮涮鍋", "cat": "鍋物燒烤", "area": "中山路商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["何首烏雞鍋", "人參排骨鍋", "梅花豬肉", "魚片拼盤", "烏龍麵"]},
+  {"shop": "玉井平價燒肉王", "cat": "鍋物燒烤", "area": "玉井市場周邊", "open": 17.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["醬燒牛五花", "味噌豬肉", "起司雞腿排", "炭烤蛤蜊", "玉米筍"]},
+  {"shop": "山頂清雞湯鍋", "cat": "鍋物燒烤", "area": "虎頭山風景區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["鳳梨苦瓜雞鍋", "剝皮辣椒雞鍋", "山藥排骨鍋", "高麗菜", "金針菇"]},
+  {"shop": "暖心小火鍋", "cat": "鍋物燒烤", "area": "玉井客運站旁", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["南瓜起司鍋", "番茄牛肉鍋", "大腸臭臭鍋", "鯛魚片鍋", "科學麵"]},
+  {"shop": "日式岩燒牛排", "cat": "鍋物燒烤", "area": "玉井老街商圈", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["岩燒菲力牛排", "岩燒霜降豬", "海陸雙拼", "玉米濃湯", "香蒜麵包"]},
+  {"shop": "炭火海鮮燒肉", "cat": "鍋物燒烤", "area": "中正路美食街", "open": 17.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["炭烤大草蝦", "烤鳳螺", "椒鹽豬大腸", "牛小排", "烤洋蔥"]},
+  {"shop": "青果市場串燒攤", "cat": "鍋物燒烤", "area": "玉井青果市場", "open": 17.5, "close": 24.0, "vip": false, "w": 1, "dishes": ["烤雞皮", "烤肉串", "烤豆皮", "烤米血", "烤青椒"]},
+  {"shop": "玉井異國咖哩屋", "cat": "異國美饌", "area": "玉井老街商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["日式起司豬排咖哩", "南洋椰香雞肉咖哩", "牛肉咖哩飯", "炸薯條", "可樂餅"]},
+  {"shop": "山城義大利麵館", "cat": "異國美饌", "area": "中正路美食街", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["奶油培根義大利麵", "青醬蛤蜊麵", "番茄海鮮總匯", "焗烤起司筆管麵", "凱薩沙拉"]},
+  {"shop": "芒果鄉美式漢堡", "cat": "異國美饌", "area": "玉井青果市場", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["經典起司牛肉堡", "芒果醬脆雞堡", "手工洋蔥圈", "美式脆薯", "奶昔"]},
+  {"shop": "虎頭山泰式料理", "cat": "異國美饌", "area": "虎頭山風景區", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["月亮蝦餅", "綠咖哩雞", "清蒸檸檬魚", "打拋豬肉", "泰式奶茶"]},
+  {"shop": "白色教堂法式餐館", "cat": "異國美饌", "area": "白色教堂景點", "open": 11.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["法式紅酒燉牛肉", "香煎鴨胸佐芒果醬", "松露野菇燉飯", "法式洋蔥湯", "焦糖烤布蕾"]},
+  {"shop": "中山路韓式炸雞", "cat": "異國美饌", "area": "中山路商圈", "open": 14.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["韓式洋釀炸雞", "起司雪花炸雞", "韓式拌飯", "辣炒年糕", "海鮮煎餅"]},
+  {"shop": "玉井越南河粉", "cat": "異國美饌", "area": "玉井市場周邊", "open": 10.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["牛肉河粉", "越式炸春捲", "涼拌木瓜絲", "海鮮河粉", "越南咖啡"]},
+  {"shop": "老街披薩屋", "cat": "異國美饌", "area": "玉井老街商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["夏威夷披薩", "瑪格麗特披薩", "燻雞蘑菇披薩", "烤雞翅", "蒜香烤麵包"]},
+  {"shop": "客運站旁墨西哥捲", "cat": "異國美饌", "area": "玉井客運站旁", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["牛肉起司捲餅", "香酥雞肉捲", "墨西哥脆片", "莎莎醬薯條", "萊姆氣泡飲"]},
+  {"shop": "山城印度咖哩", "cat": "異國美饌", "area": "中正路美食街", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["印度奶油雞咖哩", "蒜香烤餅", "羊肉咖哩", "印度香料飯", "芒果優格"]},
+  {"shop": "三埔里西班牙餐館", "cat": "異國美饌", "area": "三埔里聚落區", "open": 12.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["西班牙海鮮燉飯", "蒜香鮮蝦", "西班牙烘蛋", "烤櫛瓜", "水果酒"]},
+  {"shop": "青果市場拉麵坊", "cat": "異國美饌", "area": "玉井青果市場", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["豚骨叉燒拉麵", "地獄麻辣拉麵", "日式煎餃", "唐揚炸雞", "溫泉蛋"]},
+  {"shop": "虎頭山景觀異國料理", "cat": "異國美饌", "area": "虎頭山風景區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["德國豬腳", "威士忌烤肋排", "凱薩燻雞沙拉", "起司薯條", "冰淇淋布朗尼"]},
+  {"shop": "玉井美式牛排館", "cat": "異國美饌", "area": "中山路商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["厚切沙朗牛排", "香煎豬排", "起司雞排", "酥皮濃湯", "蒜香吐司"]},
+  {"shop": "老街南洋料理", "cat": "異國美饌", "area": "玉井老街商圈", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["星洲叻沙麵", "海南雞飯", "肉骨茶", "蝦醬高麗菜", "摩摩喳喳"]},
+  {"shop": "芒果鄉義麵屋", "cat": "異國美饌", "area": "玉井市場周邊", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["白酒蛤蜊義大利麵", "青醬起司雞肉麵", "紅茄海鮮麵", "南瓜濃湯", "起司條"]},
+  {"shop": "白色教堂早午餐", "cat": "異國美饌", "area": "白色教堂景點", "open": 9.0, "close": 17.0, "vip": false, "w": 1, "dishes": ["班尼迪克蛋", "法式吐司早午餐", "燻鮭魚貝果", "拿鐵咖啡", "水果優格"]},
+  {"shop": "中正路韓式食堂", "cat": "異國美饌", "area": "中正路美食街", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["石鍋拌飯", "泡菜豆腐鍋", "辣炒豬肉飯", "海鮮煎餅", "柚子茶"]},
+  {"shop": "玉井夏威夷拌飯", "cat": "異國美饌", "area": "玉井客運站旁", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["經典鮭魚夏威夷拌飯", "炙燒鮪魚拌飯", "鮮蝦酪梨沙拉", "味噌湯", "氣泡水"]},
+  {"shop": "山城日式定食", "cat": "異國美饌", "area": "虎頭山風景區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["鹽烤鯖魚定食", "炸豬排定食", "生魚片丼飯", "茶碗蒸", "味噌湯"]},
+  {"shop": "有間咖啡烘焙館", "cat": "咖啡午茶", "area": "玉井老街商圈", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["手沖芒果咖啡", "拿鐵咖啡", "芒果千層蛋糕", "肉桂捲", "手工餅乾"]},
+  {"shop": "虎頭山景觀咖啡", "cat": "咖啡午茶", "area": "虎頭山風景區", "open": 13.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["特調芒果冰沙", "蜂蜜鬆餅", "卡布奇諾", "水果茶", "起司蛋糕"]},
+  {"shop": "青果市場果汁吧", "cat": "咖啡午茶", "area": "玉井青果市場", "open": 9.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["現打芒果汁", "酪梨牛奶", "木瓜牛奶", "綜合果汁", "芒果冰沙"]},
+  {"shop": "白色教堂午茶屋", "cat": "咖啡午茶", "area": "白色教堂景點", "open": 10.0, "close": 17.5, "vip": false, "w": 1, "dishes": ["芒果生乳酪蛋糕", "水果茶", "拿鐵", "抹茶千層", "可頌"]},
+  {"shop": "中山路老屋咖啡", "cat": "咖啡午茶", "area": "中山路商圈", "open": 12.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["手沖單品咖啡", "黑糖拿鐵", "巴斯克乳酪蛋糕", "檸檬塔", "布丁"]},
+  {"shop": "玉井市場綠豆湯", "cat": "咖啡午茶", "area": "玉井市場周邊", "open": 9.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["招牌綠豆湯", "薏仁湯", "粉圓冰", "紅豆湯圓", "仙草凍"]},
+  {"shop": "中正路甜點工作室", "cat": "咖啡午茶", "area": "中正路美食街", "open": 13.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["芒果塔", "草莓鮮奶油蛋糕", "布朗尼", "伯爵紅茶", "水果茶"]},
+  {"shop": "客運站旁茶棧", "cat": "咖啡午茶", "area": "玉井客運站旁", "open": 9.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["珍珠奶茶", "冬瓜青茶", "四季春茶", "百香雙響砲", "芋頭鮮奶"]},
+  {"shop": "三埔里田園咖啡", "cat": "咖啡午茶", "area": "三埔里聚落區", "open": 11.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["龍眼花茶", "手沖咖啡", "芒果鬆餅", "黑糖吐司", "手工餅乾"]},
+  {"shop": "老街茶館", "cat": "咖啡午茶", "area": "玉井老街商圈", "open": 10.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["泡沫紅茶", "珍珠奶茶", "綠豆沙牛奶", "厚片吐司", "茶香滷味"]},
+  {"shop": "芒果故鄉冰果室", "cat": "咖啡午茶", "area": "玉井青果市場", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["鮮芒牛奶冰", "木瓜牛奶", "西瓜汁", "布丁紅茶", "綠豆沙"]},
+  {"shop": "山頂展望咖啡", "cat": "咖啡午茶", "area": "虎頭山風景區", "open": 14.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["特調冰滴咖啡", "柚子茶", "鬆餅拼盤", "起司蛋糕", "炸物拼盤"]},
+  {"shop": "白色教堂下午茶", "cat": "咖啡午茶", "area": "白色教堂景點", "open": 11.0, "close": 17.0, "vip": false, "w": 1, "dishes": ["芒果慕斯蛋糕", "花草茶", "拿鐵咖啡", "司康", "手工餅乾"]},
+  {"shop": "中山路茶坊", "cat": "咖啡午茶", "area": "中山路商圈", "open": 10.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["招牌奶綠", "仙草蜜", "愛玉冰", "波霸奶茶", "雞排"]},
+  {"shop": "玉井市場豆花伯", "cat": "咖啡午茶", "area": "玉井市場周邊", "open": 10.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["傳統手工豆花", "花生豆花", "珍珠豆花", "紅豆豆花", "綜合豆花"]},
+  {"shop": "中正路烘焙坊", "cat": "咖啡午茶", "area": "中正路美食街", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["芒果奶酥麵包", "起司吐司", "肉桂捲", "菠蘿麵包", "蛋塔"]},
+  {"shop": "客運站旁果汁舖", "cat": "咖啡午茶", "area": "玉井客運站旁", "open": 9.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["現打芒果冰沙", "西瓜牛奶", "柳橙汁", "木瓜牛奶", "檸檬愛玉"]},
+  {"shop": "老街文青咖啡館", "cat": "咖啡午茶", "area": "玉井老街商圈", "open": 11.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["手沖精品咖啡", "提拉米蘇", "芒果乳酪", "鮮奶茶", "司康"]},
+  {"shop": "三埔里果園午茶", "cat": "咖啡午茶", "area": "三埔里聚落區", "open": 10.0, "close": 17.0, "vip": false, "w": 1, "dishes": ["新鮮芒果切盤", "龍眼蜜茶", "水果鬆餅", "黑咖啡", "手工餅乾"]},
+  {"shop": "虎頭山夕陽咖啡", "cat": "咖啡午茶", "area": "虎頭山風景區", "open": 15.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["拿鐵咖啡", "芒果起司蛋糕", "水果茶", "冰淇淋鬆餅", "氣泡飲"]}
+];
+let audioCtx = null, soundOn = true, isSpinning = false;
+function initAudio() { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }
+function togSnd() { soundOn = !soundOn; document.getElementById('sndBtn').textContent = soundOn ? '🔊 音效開' : '🔇 音效關'; if (soundOn) { initAudio(); playTone(523.25, 'sine', 0.08, 0.15); } }
+function playTone(freq, type, dur, vol = 0.2, delay = 0) { if (!soundOn) return; initAudio(); if (!audioCtx) return; const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay); gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(audioCtx.currentTime + delay); osc.stop(audioCtx.currentTime + delay + dur); }
+function playTickSound() { playTone(800, 'triangle', 0.03, 0.08); }
+function playStopSound(s) { const f = [330, 392, 523.25]; playTone(f[s] || 440, 'sine', 0.14, 0.22); }
+function playJackpotSound() { [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50].forEach((f, i) => playTone(f, 'triangle', 0.18, 0.25, i * 0.1)); }
+function playWahLose() { playTone(311.13, 'sawtooth', 0.25, 0.15, 0); playTone(293.66, 'sawtooth', 0.25, 0.15, 0.22); playTone(277.18, 'sawtooth', 0.45, 0.15, 0.44); }
+function fireConfetti() { const c = document.getElementById('confettiCanvas'), ctx = c.getContext('2d'); c.width = window.innerWidth; c.height = window.innerHeight; const cols = ['#ffd700','#e94560','#00b894','#0984e3','#ffe066','#ffffff']; const ps = Array.from({length:90},()=>({x:Math.random()*c.width,y:Math.random()*c.height-c.height,w:Math.random()*8+5,h:Math.random()*5+3,color:cols[Math.floor(Math.random()*cols.length)],vy:Math.random()*3+2.5,vx:Math.random()*2-1,rot:Math.random()*360,vrot:Math.random()*6-3})); let f=0; function loop(){ ctx.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.rot+=p.vrot;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();}); if(++f<130) requestAnimationFrame(loop); else ctx.clearRect(0,0,c.width,c.height); } loop(); }
+function nowH() { const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+function fmtH(h) { return `${String(Math.floor(h)%24).padStart(2,'0')}:${String(Math.round((h-Math.floor(h))*60)).padStart(2,'0')}`; }
+function isOpenNow(s) { const cur = nowH(); return s.close > s.open ? (cur >= s.open && cur < s.close) : (cur >= s.open || cur < s.close); }
+function updateClock() { const d = new Date(); document.getElementById('liveClock').textContent = `🕒 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; updateCount(); }
+function getPool() { const cat = document.getElementById('catSelect').value, onlyOpen = document.getElementById('openCheck').checked; return shopsV6.filter(s => (cat === 'all' || s.cat === cat) && (!onlyOpen || isOpenNow(s))); }
+function updateCount() { const p = getPool(); document.getElementById('countText').textContent = `符合條件：${p.length} 家名店（${p.length * 5} 道菜）`; }
+function pickWeighted(pool) { const t = pool.reduce((a,s)=>a+(s.w||1),0); let r = Math.random()*t; for(const s of pool){ r-=(s.w||1); if(r<=0) return s; } return pool[pool.length-1]; }
+function buildReel(id, items, fin) { const st = document.getElementById(id), list = [...items, fin]; st.innerHTML = list.map(h=>`<div class="reel-item">${h}</div>`).join(''); st.style.transition='none'; st.style.transform='translateY(0px)'; return list.length-1; }
+function animateReel(id, idx, dur, step) { return new Promise(res=>{ const st = document.getElementById(id); let tc=0; const tm = setInterval(()=>{ if(++tc%2===0) playTickSound(); },85); requestAnimationFrame(()=>requestAnimationFrame(()=>{ st.style.transition=`transform ${dur}ms cubic-bezier(0.15,0.85,0.25,1)`; st.style.transform=`translateY(-${idx*106}px)`; })); setTimeout(()=>{ clearInterval(tm); playStopSound(step); res(); }, dur); }); }
+async function spinV6() {
+  if (isSpinning) return; const pool = getPool(); if (!pool.length) { alert('目前時段沒有符合條件的營業中店家！'); return; }
+  initAudio(); isSpinning = true; const btn = document.getElementById('spinBtn'), mac = document.getElementById('machineBox'), box = document.getElementById('resBox');
+  btn.disabled = true; btn.textContent = '🎰 命運轉動中...'; mac.classList.remove('win-glow'); box.style.display = 'none';
+  const chosen = pickWeighted(pool), hitDish = chosen.dishes[Math.floor(Math.random()*chosen.dishes.length)], openSt = isOpenNow(chosen);
+  const d1 = Array.from({length:14},()=>{ const r=shopsV6[Math.floor(Math.random()*shopsV6.length)]; return `🍽️<br>${r.dishes[Math.floor(Math.random()*r.dishes.length)]}`; });
+  const d2 = Array.from({length:18},()=>`🏪<br>${shopsV6[Math.floor(Math.random()*shopsV6.length)].shop}`);
+  const d3 = Array.from({length:22},(_,i)=>i%2===0?'🟢<br>營業中':'🔴<br>休息中');
+  const i1 = buildReel('st1',d1,`🍽️<br>${hitDish}`), i2 = buildReel('st2',d2,`🏪<br>${chosen.shop}`), i3 = buildReel('st3',d3,openSt?'🟢<br>營業中':'🔴<br>休息中');
+  await Promise.all([animateReel('st1',i1,1300,0), animateReel('st2',i2,1800,1), animateReel('st3',i3,2300,2)]);
+  box.style.display='block'; box.className = openSt ? 'result-card' : 'result-card closed';
+  document.getElementById('resText').innerHTML = openSt ? `🎉 恭喜抽中：【${chosen.shop}】的「<span style="color:#ffd700;">${hitDish}</span>」！` : `😅 抽中【${chosen.shop}】的「${hitDish}」，但目前非營業時間`;
+  document.getElementById('resHours').textContent = `${chosen.cat}｜${chosen.area}｜營業時間：${fmtH(chosen.open)} - ${fmtH(chosen.close)}`;
+  document.getElementById('resTags').innerHTML = chosen.dishes.map(d=>`<span class="dtag ${d===hitDish?'hit':''}">${d===hitDish?'★ '+d:d}</span>`).join('');
+  const mq = encodeURIComponent(`台南市玉井區 ${chosen.shop}`), sm = `我剛在【SpinLife 轉生活・玉井百大美食拉霸機】抽中「${chosen.shop}」的招牌菜【${hitDish}】！`;
+  document.getElementById('resAction').innerHTML = `<a class="btn-map" href="https://google.com{mq}" target="_blank">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText('${sm.replace(/'/g,"\\'")}')">📤 分享給朋友</button>`;
+  if (openSt) { mac.classList.add('win-glow'); playJackpotSound(); fireConfetti(); } else playWahLose();
+  btn.disabled = false; btn.textContent = '玉井美食，再轉一次！'; isSpinning = false;
+}
+function copyShareText(t) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>alert('✅ 已複製美食戰果！')).catch(()=>fallbackCopy(t)); else fallbackCopy(t); }
+function fallbackCopy(t) { const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');alert('✅ 已複製美食戰果！');}catch(e){alert(t);} document.body.removeChild(ta); }
+updateClock(); setInterval(updateClock, 15000);
+</script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpinLife 轉生活｜台南市佳里區・百大美食拉霸機</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
+  body { margin: 0; padding: 12px 6px; background: linear-gradient(135deg, #141424 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+  .top-bar { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 6px; gap: 4px; }
+  .home-btn { background: #ffd700; color: #1a1a2e; font-size: 12px; font-weight: 900; padding: 4px 10px; border-radius: 20px; text-decoration: none; white-space: nowrap; }
+  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; }
+  .snd-btn { background: rgba(255,255,255,0.15); border: 1px solid #ffd700; color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+  .header { text-align: center; margin-bottom: 10px; }
+  .header h1 { margin: 0; font-size: 20px; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.4); }
+  .header p { margin: 3px 0 0; font-size: 11px; color: #b0b8d1; }
+  .main-arena { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 6px; width: 100%; max-width: 960px; }
+  .ad-column { flex: 0 0 21%; max-width: 175px; min-width: 72px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .ad-card { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.4); border-radius: 10px; padding: 6px 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-decoration: none; color: #fff; min-height: 72px; }
+  .ad-card.vacant { border: 1px dashed rgba(255,255,255,0.3); background: rgba(255,255,255,0.03); cursor: pointer; }
+  .ad-tag { font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 6px; margin-bottom: 3px; background: #ffd700; color: #1a1a2e; }
+  .ad-card.vacant .ad-tag { background: rgba(255,255,255,0.15); color: #bbb; }
+  .ad-title { font-size: 11px; font-weight: bold; line-height: 1.2; margin-bottom: 2px; }
+  .ad-sub { font-size: 9px; color: #ffe066; }
+  .center-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .filter-panel { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 10px; width: 100%; margin-bottom: 10px; }
+  select { width: 100%; padding: 8px; border-radius: 8px; border: none; background: #fff; color: #1a1a2e; font-size: 13px; font-weight: bold; outline: none; }
+  .open-row { margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .machine { background: #e94560; padding: 14px 8px; border-radius: 18px; width: 100%; border: 3px solid #ffd700; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+  .machine.win-glow { animation: winPulse 0.6s ease-in-out 3; }
+  @keyframes winPulse { 0%, 100% { box-shadow: 0 0 15px #ffd700; } 50% { box-shadow: 0 0 38px #fff, 0 0 55px #ffd700; } }
+  .slots { display: flex; gap: 5px; background: #0f3460; padding: 10px 6px; border-radius: 10px; }
+  .slot-win { flex: 1; background: #fff; color: #1a1a2e; border-radius: 8px; height: 106px; position: relative; overflow: hidden; box-shadow: inset 0 8px 10px -6px rgba(0,0,0,0.4), inset 0 -8px 10px -6px rgba(0,0,0,0.4); }
+  .slot-label { font-size: 9px; color: #fff; background: rgba(15,52,96,0.9); padding: 1px 6px; border-radius: 6px; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-weight: bold; z-index: 5; white-space: nowrap; }
+  .reel-strip { position: absolute; top: 0; left: 0; width: 100%; will-change: transform; }
+  .reel-item { height: 106px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16px 3px 4px; font-size: 13px; font-weight: 900; line-height: 1.2; color: #1a1a2e; }
+  .btn-spin { width: 100%; margin-top: 14px; padding: 14px; font-size: 16px; font-weight: bold; color: #1a1a2e; background: #ffd700; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 0 #b39700; }
+  .btn-spin:disabled { background: #888; box-shadow: none; color: #ccc; }
+  .result-card { display: none; margin-top: 12px; background: rgba(255,255,255,0.12); border: 1.5px solid #ffd700; border-radius: 12px; padding: 12px; width: 100%; text-align: center; }
+  .result-card.closed { border-color: #ff6b6b; background: rgba(255,75,75,0.15); }
+  .dish-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 8px 0; }
+  .dtag { background: rgba(255,255,255,0.15); padding: 2px 7px; border-radius: 10px; font-size: 11px; }
+  .dtag.hit { background: #ffd700; color: #1a1a2e; font-weight: bold; }
+  .act-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .btn-map { display: inline-block; background: #00b894; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+  .btn-share { background: #0984e3; color: #fff; border: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .footer-biz { margin-top: 16px; text-align: center; font-size: 11px; color: #8c96b5; }
+  .footer-biz a { color: #ffd700; text-decoration: underline; font-weight: bold; }
+  #confettiCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="top-bar">
+  <a class="home-btn" href="../../../../index.html">🏠 回總部大廳</a>
+  <span class="clock-badge" id="liveClock">🕒 --:--</span>
+  <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
+</div>
+<div class="header">
+  <h1>🎰 台南市佳里區・百大美食拉霸機</h1>
+  <p>5 大精選分類 × 每類限量 20 席 × 嚴選 500 道招牌菜</p>
+</div>
+<div class="main-arena">
+  <div class="ad-column">
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">佳里創始席位</div><div class="ad-sub">點擊加LINE洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">佳里中山市場</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">佳里老街商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">延平路美食街</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">光復路商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+  </div>
+  <div class="center-stage">
+    <div class="filter-panel">
+      <select id="catSelect" onchange="updateCount()">
+        <option value="all">🎲 1. 美食隨機抽（全區 100 家總池）</option>
+        <option value="人氣小吃">🥢 2. 人氣小吃（限量 20 家）</option>
+        <option value="台味合菜">🇹🇼 3. 台味合菜（限量 20 家）</option>
+        <option value="鍋物燒烤">🍲 4. 鍋物燒烤（限量 20 家）</option>
+        <option value="異國美饌">🌍 5. 異國美饌（限量 20 家）</option>
+        <option value="咖啡午茶">☕ 6. 咖啡午茶（限量 20 家）</option>
+      </select>
+      <div class="open-row">
+        <label style="display:flex; align-items:center; gap:5px; font-size:12px; color:#ffe066; font-weight:bold; cursor:pointer;"><input type="checkbox" id="openCheck" onchange="updateCount()" style="width:15px;height:15px;"> 🟢 僅抽目前營業中</label>
+        <span id="countText" style="font-size:11px; color:#b0b8d1; align-self:flex-end;">統計中...</span>
+      </div>
+    </div>
+    <div class="machine" id="machineBox">
+      <div class="slots">
+        <div class="slot-win"><span class="slot-label">第一軸・菜色</span><div class="reel-strip" id="st1"><div class="reel-item">🍽️<br>準備開轉</div></div></div>
+        <div class="slot-win"><span class="slot-label">第二軸・店家</span><div class="reel-strip" id="st2"><div class="reel-item">🏪<br>佳里好店</div></div></div>
+        <div class="slot-win"><span class="slot-label">第三軸・狀態</span><div class="reel-strip" id="st3"><div class="reel-item">⏰<br>即時對時</div></div></div>
+      </div>
+      <button class="btn-spin" id="spinBtn" onclick="spinV6()">佳里美食，開轉！</button>
+    </div>
+    <div class="result-card" id="resBox">
+      <div id="resText" style="font-weight:bold;font-size:14px;"></div>
+      <div id="resHours" style="font-size:12px;color:#ccc;margin-top:4px;"></div>
+      <div class="dish-tags" id="resTags"></div>
+      <div class="act-row" id="resAction"></div>
+    </div>
+  </div>
+  <div class="ad-column">
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">忠孝路商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">安西重劃區</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">佳里糖廠園區</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">蕭壠文化園區</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">佳里市中心</div><div class="ad-sub">限額 10 席洽談</div></a>
+  </div>
+</div>
+<div class="footer-biz">營運示範站：台南市佳里區｜<a href="javascript:void(0)" onclick="location.href=encodeURI('../../../99_公司總部與招商資料/轉生活創業與招商簡報.html')">📊 查看創始商家招商簡報</a></div>
+<script>
+const shopsV6 = [
+  {"shop": "佳里肉圓", "cat": "人氣小吃", "area": "佳里中山市場", "open": 6.5, "close": 14.0, "vip": false, "w": 1, "dishes": ["招牌肉圓", "貢丸湯", "魚丸湯", "綜合湯", "乾麵"]},
+  {"shop": "金品筒仔米糕", "cat": "人氣小吃", "area": "佳里老街商圈", "open": 10.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["筒仔米糕", "四神湯", "排骨酥湯", "滷蛋", "油豆腐"]},
+  {"shop": "佳里素食麵", "cat": "人氣小吃", "area": "延平路美食街", "open": 6.0, "close": 13.5, "vip": false, "w": 1, "dishes": ["素燥乾麵", "素湯麵", "什錦湯", "素圓", "豆皮捲"]},
+  {"shop": "阿婆牛肉湯", "cat": "人氣小吃", "area": "光復路商圈", "open": 6.0, "close": 14.0, "vip": false, "w": 1, "dishes": ["現燙牛肉湯", "牛腩湯", "蔥爆牛肉", "牛肉燥飯", "芥蘭牛肉"]},
+  {"shop": "正宗鴨肉羹", "cat": "人氣小吃", "area": "忠孝路商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["鴨肉羹麵", "鴨肉羹米粉", "鴨肉飯", "下水湯", "燙青菜"]},
+  {"shop": "佳里赤肉羹", "cat": "人氣小吃", "area": "安西重劃區", "open": 10.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["赤肉羹麵", "赤肉羹冬粉", "肉燥飯", "魚皮湯", "魯丸"]},
+  {"shop": "佳里米苔目", "cat": "人氣小吃", "area": "佳里中山市場", "open": 6.0, "close": 13.0, "vip": false, "w": 1, "dishes": ["鹹米苔目", "甜米苔目", "粉粿", "愛玉冰", "仙草凍"]},
+  {"shop": "台南土魠魚羹", "cat": "人氣小吃", "area": "佳里老街商圈", "open": 10.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["土魠魚羹麵", "土魠魚羹米粉", "酥炸土魠魚", "花枝羹", "旗魚黑輪"]},
+  {"shop": "佳里春捲", "cat": "人氣小吃", "area": "延平路美食街", "open": 9.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["傳統潤餅", "素春捲", "紫米潤餅", "綜合湯", "貢丸湯"]},
+  {"shop": "市場無名水煎包", "cat": "人氣小吃", "area": "佳里中山市場", "open": 13.0, "close": 18.5, "vip": false, "w": 1, "dishes": ["高麗菜水煎包", "韭菜水煎包", "鮮肉包", "豆漿", "米漿"]},
+  {"shop": "佳里碗粿", "cat": "人氣小吃", "area": "光復路商圈", "open": 6.5, "close": 13.5, "vip": false, "w": 1, "dishes": ["古早味碗粿", "浮水魚羹", "味噌湯", "肉粽", "菜豆湯"]},
+  {"shop": "阿美蚵仔煎", "cat": "人氣小吃", "area": "忠孝路商圈", "open": 16.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["蚵仔煎", "蝦仁煎", "綜合煎", "花枝煎", "蛋花湯"]},
+  {"shop": "佳里無名意麵", "cat": "人氣小吃", "area": "安西重劃區", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["鹽水意麵", "扁食麵", "餛飩湯", "滷味拼盤", "豬頭皮"]},
+  {"shop": "佳里香雞排", "cat": "人氣小吃", "area": "佳里市中心", "open": 15.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["超大香雞排", "甜不辣", "鹹酥雞", "百頁豆腐", "四季豆"]},
+  {"shop": "佳里大腸香腸", "cat": "人氣小吃", "area": "蕭壠文化園區", "open": 14.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["大腸包小腸", "炭烤大腸", "炭烤香腸", "黑輪片", "關東煮"]},
+  {"shop": "佳里蝦仁飯", "cat": "人氣小吃", "area": "佳里老街商圈", "open": 10.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["經典蝦仁飯", "半熟荷包蛋", "蛤蜊湯", "鴨蛋湯", "香腸片"]},
+  {"shop": "佳里豆花王", "cat": "人氣小吃", "area": "延平路美食街", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["傳統手工豆花", "珍珠豆花", "芋圓豆花", "花生豆花", "紅豆湯圓"]},
+  {"shop": "佳里蔥油餅", "cat": "人氣小吃", "area": "光復路商圈", "open": 14.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["手工蔥油餅", "九層塔蛋餅", "起司蛋餅", "煎餃", "紅茶"]},
+  {"shop": "佳里鱔魚意麵", "cat": "人氣小吃", "area": "忠孝路商圈", "open": 16.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["炒鱔魚意麵", "花枝意麵", "麻油腰花", "豬肝湯", "生炒花枝"]},
+  {"shop": "佳里古早味冰果室", "cat": "人氣小吃", "area": "佳里市中心", "open": 10.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["芒果雪花冰", "木瓜牛奶", "綜合水果冰", "布丁牛奶冰", "西瓜汁"]},
+  {"shop": "佳里阿嬤ㄟ灶腳", "cat": "台味合菜", "area": "佳里老街商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["菜脯蛋", "三杯雞", "鳳梨蝦球", "蛤蜊絲瓜", "薑絲大腸"]},
+  {"shop": "鄉村土雞城", "cat": "台味合菜", "area": "佳里糖廠園區", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["白斬土雞", "剝皮辣椒雞", "鳳梨苦瓜雞", "鹽酥溪蝦", "過貓沙拉"]},
+  {"shop": "阿榮海鮮快炒", "cat": "台味合菜", "area": "安西重劃區", "open": 16.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["清蒸石斑", "蚵仔酥", "炒海瓜子", "避風塘炒蟹", "海鮮炒麵"]},
+  {"shop": "佳里總鋪師餐廳", "cat": "台味合菜", "area": "延平路美食街", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["古早味米糕", "佛跳牆", "五柳枝魚", "魷魚螺肉蒜", "紅燒封肉"]},
+  {"shop": "香村園藝餐廳", "cat": "台味合菜", "area": "蕭壠文化園區", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["桶仔雞", "炒山豬肉", "炒水蓮", "鐵板豆腐", "金沙中卷"]},
+  {"shop": "富貴滿堂台菜館", "cat": "台味合菜", "area": "光復路商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["櫻花蝦米糕", "紅蟳米糕", "西魯肉", "白斬雞", "酸菜白肉鍋"]},
+  {"shop": "老街台菜小館", "cat": "台味合菜", "area": "佳里老街商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["客家小炒", "蔥爆牛肉", "宮保雞丁", "九層塔蛋", "蛤蜊湯"]},
+  {"shop": "佳里風味小館", "cat": "台味合菜", "area": "忠孝路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["麻油雞", "三杯中卷", "沙茶牛肉", "清蒸鱸魚", "炒高麗菜"]},
+  {"shop": "田園土雞莊", "cat": "台味合菜", "area": "佳里糖廠園區", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["蒜頭雞", "鳳梨苦瓜雞", "白斬土雞", "炒半天筍", "過貓"]},
+  {"shop": "好運來台菜餐廳", "cat": "台味合菜", "area": "佳里市中心", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["紅燒蹄膀", "芋頭排骨酥", "鹹蛋苦瓜", "菜脯蛋", "蛤蜊湯"]},
+  {"shop": "聚寶盆海鮮快炒", "cat": "台味合菜", "area": "安西重劃區", "open": 16.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["炒螺肉", "糖醋魚片", "香酥小卷", "鐵板牛柳", "蚵仔麵線"]},
+  {"shop": "佳里古厝餐廳", "cat": "台味合菜", "area": "蕭壠文化園區", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["古早味白斬雞", "菜脯雞湯", "鹹豬肉", "炒野菜", "菜尾湯"]},
+  {"shop": "圓桌聚餐館", "cat": "台味合菜", "area": "延平路美食街", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["京醬肉絲", "香酥鴨", "豆酥鱈魚", "海鮮羹", "四季肥腸"]},
+  {"shop": "鄉味小吃合菜", "cat": "台味合菜", "area": "光復路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["蔥油雞", "糖醋排骨", "鮮魚味噌湯", "炒空心菜", "煎蔥餅"]},
+  {"shop": "大樹下土雞城", "cat": "台味合菜", "area": "佳里糖廠園區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["烤土雞", "九尾雞", "涼拌過貓", "炒山蘇", "炸豆腐"]},
+  {"shop": "福氣滿客家菜", "cat": "台味合菜", "area": "忠孝路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["客家小炒", "薑絲炒大腸", "梅干扣肉", "鹹湯圓", "客家炒粄條"]},
+  {"shop": "佳里家常菜", "cat": "台味合菜", "area": "佳里市中心", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["蕃茄炒蛋", "肉絲炒飯", "紅燒豆腐", "土魠魚羹", "蛤蜊湯"]},
+  {"shop": "豐盛海鮮餐廳", "cat": "台味合菜", "area": "安西重劃區", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["清蒸海魚", "龍膽石斑湯", "避風塘大蝦", "海鮮米粉", "炒海菜"]},
+  {"shop": "好味道台菜館", "cat": "台味合菜", "area": "佳里老街商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["白斬雞", "鳳梨蝦球", "三杯中卷", "鐵板牛柳", "蛤蜊絲瓜"]},
+  {"shop": "灶咖古早味料理", "cat": "台味合菜", "area": "延平路美食街", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["滷豬腳", "古早味菜脯蛋", "竹筍排骨湯", "炒麵", "魯白菜"]},
+  {"shop": "佳里麻辣火鍋", "cat": "鍋物燒烤", "area": "佳里市中心", "open": 17.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["麻辣鴛鴦鍋", "雪花牛肉", "老油條", "手工蝦仁滑", "鴨血豆腐"]},
+  {"shop": "日式精緻涮涮鍋", "cat": "鍋物燒烤", "area": "安西重劃區", "open": 11.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["海鮮總匯鍋", "梅花豬肉鍋", "霜降牛肉鍋", "牛奶起司鍋", "昆布海鮮鍋"]},
+  {"shop": "極品炭火燒肉", "cat": "鍋物燒烤", "area": "延平路美食街", "open": 17.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["厚切牛排", "松阪豬肉", "炭烤大蝦", "雞腿肉", "烤棉花糖"]},
+  {"shop": "佳里石頭火鍋", "cat": "鍋物燒烤", "area": "光復路商圈", "open": 11.0, "close": 22.5, "vip": false, "w": 1, "dishes": ["爆香石頭鍋", "沙茶牛肉", "手工魚餃", "芋頭丸", "金針菇"]},
+  {"shop": "韓式銅盤烤肉", "cat": "鍋物燒烤", "area": "忠孝路商圈", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["銅盤烤牛肉", "泡菜豬肉", "海鮮煎餅", "石鍋拌飯", "辣炒年糕"]},
+  {"shop": "佳里酸菜白肉鍋", "cat": "鍋物燒烤", "area": "佳里老街商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["招牌酸菜白肉鍋", "手工水餃", "蔥油餅", "牛肉捲餅", "芝麻糊"]},
+  {"shop": "羊肉爐吃到飽", "cat": "鍋物燒烤", "area": "佳里糖廠園區", "open": 16.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["紅燒羊肉爐", "當歸羊肉塊", "羊大骨", "麵線", "季節時蔬"]},
+  {"shop": "日式無煙燒肉", "cat": "鍋物燒烤", "area": "蕭壠文化園區", "open": 17.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["牛五花", "牛舌", "伊比利豬", "干貝", "烤香菇"]},
+  {"shop": "平價小火鍋專賣", "cat": "鍋物燒烤", "area": "佳里市中心", "open": 11.0, "close": 22.5, "vip": false, "w": 1, "dishes": ["大腸臭臭鍋", "海鮮豆腐鍋", "起司牛奶鍋", "麻辣鴨血鍋", "白飯冰淇淋吃到飽"]},
+  {"shop": "霸氣薑母鴨", "cat": "鍋物燒烤", "area": "安西重劃區", "open": 16.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["紅面薑母鴨", "米血糕", "豆皮", "鴨肉丸", "高麗菜"]},
+  {"shop": "極鮮日式鍋物", "cat": "鍋物燒烤", "area": "光復路商圈", "open": 11.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["日式壽喜燒", "豚骨拉麵鍋", "鯛魚片", "蝦子", "烏龍麵"]},
+  {"shop": "炭火串燒居酒屋", "cat": "鍋物燒烤", "area": "延平路美食街", "open": 17.5, "close": 1.0, "vip": false, "w": 1, "dishes": ["醬燒雞肉串", "鹽烤海大蝦", "明太子山藥", "烤飯糰", "生啤酒"]},
+  {"shop": "佳里正宗牛肉爐", "cat": "鍋物燒烤", "area": "忠孝路商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["清燉牛肉爐", "溫體牛肉片", "牛筋", "牛肚", "蔬菜盤"]},
+  {"shop": "韓閣燒肉火鍋", "cat": "鍋物燒烤", "area": "佳里老街商圈", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["部隊鍋", "韓式烤肉", "起司年糕", "海鮮豆腐煲", "水果茶"]},
+  {"shop": "佳里川味麻辣鍋", "cat": "鍋物燒烤", "area": "佳里市中心", "open": 17.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["九宮格麻辣鍋", "肥腸", "毛肚", "黃喉", "酸梅湯"]},
+  {"shop": "潮汕沙茶爐", "cat": "鍋物燒烤", "area": "安西重劃區", "open": 11.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["沙茶火鍋", "扁魚湯底", "手工魚冊", "牛肉片", "蛋餃"]},
+  {"shop": "豪記串燒屋", "cat": "鍋物燒烤", "area": "蕭壠文化園區", "open": 17.0, "close": 1.0, "vip": false, "w": 1, "dishes": ["炭烤雞皮", "烤秋刀魚", "甜不辣", "米血", "四季豆"]},
+  {"shop": "日式相撲鍋", "cat": "鍋物燒烤", "area": "光復路商圈", "open": 11.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["相撲雞肉鍋", "什錦海鮮鍋", "烏龍麵", "日式炸豆腐", "抹茶冰淇淋"]},
+  {"shop": "香榭精緻涮涮鍋", "cat": "鍋物燒烤", "area": "延平路美食街", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["培根牛肉鍋", "蛤蜊鯛魚鍋", "芝麻包", "冬粉", "綠豆湯"]},
+  {"shop": "老饕燒肉專門店", "cat": "鍋物燒烤", "area": "忠孝路商圈", "open": 17.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["牛小排", "雪花豬", "烤生蠔", "杏鮑菇", "可樂"]},
+  {"shop": "義大利麵工坊", "cat": "異國美饌", "area": "佳里市中心", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["奶油培根義大利麵", "青醬蛤蜊義大利麵", "番茄肉醬麵", "焗烤海鮮飯", "南瓜濃湯"]},
+  {"shop": "東京拉麵町", "cat": "異國美饌", "area": "安西重劃區", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["豚骨拉麵", "地獄辛拉麵", "叉燒飯", "日式煎餃", "唐揚炸雞"]},
+  {"shop": "美式漢堡大師", "cat": "異國美饌", "area": "延平路美食街", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["雙層起司牛肉堡", "黃金脆薯", "洋蔥圈", "水牛城辣雞翅", "可樂"]},
+  {"shop": "拿坡里手工披薩", "cat": "異國美饌", "area": "光復路商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["瑪格麗特披薩", "夏威夷披薩", "羅勒海鮮披薩", "烤雞翅", "凱薩沙拉"]},
+  {"shop": "泰美味泰式料理", "cat": "異國美饌", "area": "忠孝路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["月亮蝦餅", "綠咖哩雞肉", "清蒸檸檬魚", "椒麻雞", "泰式奶茶"]},
+  {"shop": "韓風食堂", "cat": "異國美饌", "area": "佳里老街商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["石鍋拌飯", "辣炒年糕", "海鮮煎餅", "泡菜豆腐湯", "炸雞塊"]},
+  {"shop": "越南河粉專賣", "cat": "異國美饌", "area": "佳里中山市場", "open": 10.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["生牛肉河粉", "海鮮河粉", "越式炸春捲", "涼拌木瓜絲", "越南咖啡"]},
+  {"shop": "印度咖哩屋", "cat": "異國美饌", "area": "蕭壠文化園區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["奶油雞肉咖哩", "蒜香烤餅", "羊肉咖哩", "印度香料飯", "芒果優格"]},
+  {"shop": "西班牙風味小館", "cat": "異國美饌", "area": "安西重劃區", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["海鮮西班牙燉飯", "西班牙烘蛋", "蒜香蝦仁", "Tapas拼盤", "桑格麗亞"]},
+  {"shop": "札幌咖哩屋", "cat": "異國美饌", "area": "佳里市中心", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["起司豬排咖哩", "牛肉咖哩飯", "可樂餅", "味噌湯", "溫泉蛋"]},
+  {"shop": "法式可麗餅坊", "cat": "異國美饌", "area": "光復路商圈", "open": 12.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["香蕉巧克力可麗餅", "草莓冰淇淋可麗餅", "起司火腿鹹可麗餅", "拿鐵", "紅茶"]},
+  {"shop": "大阪燒專門店", "cat": "異國美饌", "area": "延平路美食街", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["海鮮大阪燒", "廣島燒", "日式炒麵", "章魚燒", "可爾必思"]},
+  {"shop": "墨西哥捲餅屋", "cat": "異國美饌", "area": "忠孝路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["牛肉起司捲餅", "雞肉烤餅", "玉米片佐莎莎醬", "墨西哥豆泥", "萊姆汁"]},
+  {"shop": "京都壽司屋", "cat": "異國美饌", "area": "佳里老街商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["握壽司拼盤", "鮭魚生魚片", "炙燒綜合壽司", "茶碗蒸", "味噌湯"]},
+  {"shop": "紐約客牛排館", "cat": "異國美饌", "area": "佳里市中心", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["肋眼牛排", "菲力牛排", "香烤豬肋排", "凱薩沙拉", "蘑菇濃湯"]},
+  {"shop": "曼谷小館泰式料理", "cat": "異國美饌", "area": "安西重劃區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["冬蔭功海鮮湯", "蝦醬高麗菜", "涼拌海鮮", "咖哩炒蟹", "摩摩喳喳"]},
+  {"shop": "首爾炸雞專賣", "cat": "異國美饌", "area": "蕭壠文化園區", "open": 11.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["洋釀炸雞", "起司雪花炸雞", "蒜香醬油炸雞", "辣炒年糕", "醃蘿蔔"]},
+  {"shop": "羅馬義麵屋", "cat": "異國美饌", "area": "光復路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["拿坡里肉醬麵", "白酒蛤蜊義大利麵", "野菇松露燉飯", "烤大蒜麵包", "提拉米蘇"]},
+  {"shop": "巴里島南洋料理", "cat": "異國美饌", "area": "延平路美食街", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["印尼炒飯", "沙嗲雞肉串", "南洋咖哩雞", "黃薑飯", "椰子汁"]},
+  {"shop": "東京洋食屋", "cat": "異國美饌", "area": "忠孝路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["日式蛋包飯", "漢堡排咖哩", "炸蝦天婦羅", "可樂餅", "抹茶拿鐵"]},
+  {"shop": "慢漫咖啡館", "cat": "咖啡午茶", "area": "佳里市中心", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["手沖精品咖啡", "手作起司蛋糕", "肉桂捲", "拿鐵咖啡", "水果千層派"]},
+  {"shop": "老樹下咖啡", "cat": "咖啡午茶", "area": "蕭壠文化園區", "open": 9.5, "close": 18.5, "vip": false, "w": 1, "dishes": ["冰滴咖啡", "焦糖瑪奇朵", "鬆餅佐冰淇淋", "檸檬塔", "抹茶歐蕾"]},
+  {"shop": "拾光咖啡館", "cat": "咖啡午茶", "area": "安西重劃區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["拿鐵咖啡", "伯爵紅茶戚風蛋糕", "巴斯克乳酪蛋糕", "水果茶", "司康"]},
+  {"shop": "佳里茶坊", "cat": "咖啡午茶", "area": "佳里老街商圈", "open": 10.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["珍珠奶茶", "冬瓜檸檬", "炭焙烏龍茶", "茶香鬆餅", "雞蛋糕"]},
+  {"shop": "綠意盎然下午茶", "cat": "咖啡午茶", "area": "佳里糖廠園區", "open": 10.5, "close": 18.0, "vip": false, "w": 1, "dishes": ["花草茶", "手工餅乾", "水果鬆餅", "蜂蜜檸檬汁", "提拉米蘇"]},
+  {"shop": "微風輕拂咖啡", "cat": "咖啡午茶", "area": "光復路商圈", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["美式咖啡", "拿鐵", "草莓生乳酪蛋糕", "布朗尼", "鮮奶茶"]},
+  {"shop": "貓奴咖啡館", "cat": "咖啡午茶", "area": "延平路美食街", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["貓掌拿鐵", "貓咪造型餅乾", "起司蛋糕", "抹茶拿鐵", "水果冰沙"]},
+  {"shop": "書香咖啡屋", "cat": "咖啡午茶", "area": "忠孝路商圈", "open": 10.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["手沖單品咖啡", "蜂蜜鬆餅", "手工布丁", "伯爵奶茶", "貝果"]},
+  {"shop": "向陽果子烘焙坊", "cat": "咖啡午茶", "area": "佳里市中心", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["草莓蛋糕", "巧克力泡芙", "蛋塔", "鳳梨酥", "黑糖珍奶"]},
+  {"shop": "巷弄咖啡手作", "cat": "咖啡午茶", "area": "佳里中山市場", "open": 9.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["黑咖啡", "黑糖拿鐵", "肉桂捲", "司康", "起司貝果"]},
+  {"shop": "藍天白雲咖啡廳", "cat": "咖啡午茶", "area": "安西重劃區", "open": 10.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["卡布奇諾", "摩卡咖啡", "焦糖鬆餅", "水果水果塔", "玫瑰花茶"]},
+  {"shop": "甜心屋鬆餅店", "cat": "咖啡午茶", "area": "光復路商圈", "open": 12.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["巧克力香蕉鬆餅", "抹茶紅豆鬆餅", "鮪魚起司鬆餅", "冰淇淋紅茶", "水果茶"]},
+  {"shop": "晨光咖啡館", "cat": "咖啡午茶", "area": "延平路美食街", "open": 8.5, "close": 18.0, "vip": false, "w": 1, "dishes": ["早午餐拼盤", "拿鐵咖啡", "燻雞三明治", "優格水果杯", "柳橙汁"]},
+  {"shop": "漫步雲端咖啡", "cat": "咖啡午茶", "area": "蕭壠文化園區", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["虹吸式咖啡", "藍山咖啡", "抹茶起司蛋糕", "烤布蕾", "水果沙拉"]},
+  {"shop": "午后時光茶館", "cat": "咖啡午茶", "area": "佳里老街商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["英式下午茶", "司康佐果醬", "玫瑰奶茶", "水果千層", "巧克力蛋糕"]},
+  {"shop": "時光倒流咖啡", "cat": "咖啡午茶", "area": "忠孝路商圈", "open": 10.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["復古冰咖啡", "古早味布丁", "蜂蜜厚片", "紅豆牛奶冰", "冬瓜茶"]},
+  {"shop": "幸福烘焙咖啡", "cat": "咖啡午茶", "area": "佳里市中心", "open": 10.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["拿鐵咖啡", "芋泥蛋糕", "草莓塔", "檸檬磅蛋糕", "水果茶"]},
+  {"shop": "森林系咖啡屋", "cat": "咖啡午茶", "area": "佳里糖廠園區", "open": 10.0, "close": 18.5, "vip": false, "w": 1, "dishes": ["森林拿鐵", "抹茶千層蛋糕", "堅果塔", "洋甘菊茶", "手工餅乾"]},
+  {"shop": "老宅咖啡館", "cat": "咖啡午茶", "area": "佳里老街商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["手沖耶加雪菲", "巴斯克起司蛋糕", "肉桂捲", "黑糖拿鐵", "伯爵茶"]},
+  {"shop": "拾捌號咖啡", "cat": "咖啡午茶", "area": "安西重劃區", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["招牌拿鐵", "手作布朗尼", "檸檬塔", "香草冰淇淋鬆餅", "水果茶"]}
+];
+let audioCtx = null, soundOn = true, isSpinning = false;
+function initAudio() { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }
+function togSnd() { soundOn = !soundOn; document.getElementById('sndBtn').textContent = soundOn ? '🔊 音效開' : '🔇 音效關'; if (soundOn) { initAudio(); playTone(523.25, 'sine', 0.08, 0.15); } }
+function playTone(freq, type, dur, vol = 0.2, delay = 0) { if (!soundOn) return; initAudio(); if (!audioCtx) return; const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay); gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(audioCtx.currentTime + delay); osc.stop(audioCtx.currentTime + delay + dur); }
+function playTickSound() { playTone(800, 'triangle', 0.03, 0.08); }
+function playStopSound(s) { const f = [330, 392, 523.25]; playTone(f[s] || 440, 'sine', 0.14, 0.22); }
+function playJackpotSound() { [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50].forEach((f, i) => playTone(f, 'triangle', 0.18, 0.25, i * 0.1)); }
+function playWahLose() { playTone(311.13, 'sawtooth', 0.25, 0.15, 0); playTone(293.66, 'sawtooth', 0.25, 0.15, 0.22); playTone(277.18, 'sawtooth', 0.45, 0.15, 0.44); }
+function fireConfetti() { const c = document.getElementById('confettiCanvas'), ctx = c.getContext('2d'); c.width = window.innerWidth; c.height = window.innerHeight; const cols = ['#ffd700','#e94560','#00b894','#0984e3','#ffe066','#ffffff']; const ps = Array.from({length:90},()=>({x:Math.random()*c.width,y:Math.random()*c.height-c.height,w:Math.random()*8+5,h:Math.random()*5+3,color:cols[Math.floor(Math.random()*cols.length)],vy:Math.random()*3+2.5,vx:Math.random()*2-1,rot:Math.random()*360,vrot:Math.random()*6-3})); let f=0; function loop(){ ctx.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.rot+=p.vrot;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();}); if(++f<130) requestAnimationFrame(loop); else ctx.clearRect(0,0,c.width,c.height); } loop(); }
+function nowH() { const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+function fmtH(h) { return `${String(Math.floor(h)%24).padStart(2,'0')}:${String(Math.round((h-Math.floor(h))*60)).padStart(2,'0')}`; }
+function isOpenNow(s) { const cur = nowH(); return s.close > s.open ? (cur >= s.open && cur < s.close) : (cur >= s.open || cur < s.close); }
+function updateClock() { const d = new Date(); document.getElementById('liveClock').textContent = `🕒 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; updateCount(); }
+function getPool() { const cat = document.getElementById('catSelect').value, onlyOpen = document.getElementById('openCheck').checked; return shopsV6.filter(s => (cat === 'all' || s.cat === cat) && (!onlyOpen || isOpenNow(s))); }
+function updateCount() { const p = getPool(); document.getElementById('countText').textContent = `符合條件：${p.length} 家名店（${p.length * 5} 道菜）`; }
+function pickWeighted(pool) { const t = pool.reduce((a,s)=>a+(s.w||1),0); let r = Math.random()*t; for(const s of pool){ r-=(s.w||1); if(r<=0) return s; } return pool[pool.length-1]; }
+function buildReel(id, items, fin) { const st = document.getElementById(id), list = [...items, fin]; st.innerHTML = list.map(h=>`<div class="reel-item">${h}</div>`).join(''); st.style.transition='none'; st.style.transform='translateY(0px)'; return list.length-1; }
+function animateReel(id, idx, dur, step) { return new Promise(res=>{ const st = document.getElementById(id); let tc=0; const tm = setInterval(()=>{ if(++tc%2===0) playTickSound(); },85); requestAnimationFrame(()=>requestAnimationFrame(()=>{ st.style.transition=`transform ${dur}ms cubic-bezier(0.15,0.85,0.25,1)`; st.style.transform=`translateY(-${idx*106}px)`; })); setTimeout(()=>{ clearInterval(tm); playStopSound(step); res(); }, dur); }); }
+async function spinV6() {
+  if (isSpinning) return; const pool = getPool(); if (!pool.length) { alert('目前時段沒有符合條件的營業中店家！'); return; }
+  initAudio(); isSpinning = true; const btn = document.getElementById('spinBtn'), mac = document.getElementById('machineBox'), box = document.getElementById('resBox');
+  btn.disabled = true; btn.textContent = '🎰 命運轉動中...'; mac.classList.remove('win-glow'); box.style.display = 'none';
+  const chosen = pickWeighted(pool), hitDish = chosen.dishes[Math.floor(Math.random()*chosen.dishes.length)], openSt = isOpenNow(chosen);
+  const d1 = Array.from({length:14},()=>{ const r=shopsV6[Math.floor(Math.random()*shopsV6.length)]; return `🍽️<br>${r.dishes[Math.floor(Math.random()*r.dishes.length)]}`; });
+  const d2 = Array.from({length:18},()=>`🏪<br>${shopsV6[Math.floor(Math.random()*shopsV6.length)].shop}`);
+  const d3 = Array.from({length:22},(_,i)=>i%2===0?'🟢<br>營業中':'🔴<br>休息中');
+  const i1 = buildReel('st1',d1,`🍽️<br>${hitDish}`), i2 = buildReel('st2',d2,`🏪<br>${chosen.shop}`), i3 = buildReel('st3',d3,openSt?'🟢<br>營業中':'🔴<br>休息中');
+  await Promise.all([animateReel('st1',i1,1300,0), animateReel('st2',i2,1800,1), animateReel('st3',i3,2300,2)]);
+  box.style.display='block'; box.className = openSt ? 'result-card' : 'result-card closed';
+  document.getElementById('resText').innerHTML = openSt ? `🎉 恭喜抽中：【${chosen.shop}】的「<span style="color:#ffd700;">${hitDish}</span>」！` : `😅 抽中【${chosen.shop}】的「${hitDish}」，但目前非營業時間`;
+  document.getElementById('resHours').textContent = `${chosen.cat}｜${chosen.area}｜營業時間：${fmtH(chosen.open)} - ${fmtH(chosen.close)}`;
+  document.getElementById('resTags').innerHTML = chosen.dishes.map(d=>`<span class="dtag ${d===hitDish?'hit':''}">${d===hitDish?'★ '+d:d}</span>`).join('');
+  const mq = encodeURIComponent(`台南市佳里區 ${chosen.shop}`), sm = `我剛在【SpinLife 轉生活・佳里百大美食拉霸機】抽中「${chosen.shop}」的招牌菜【${hitDish}】！`;
+  document.getElementById('resAction').innerHTML = `<a class="btn-map" href="https://google.com{mq}" target="_blank">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText('${sm.replace(/'/g,"\\'")}')">📤 分享給朋友</button>`;
+  if (openSt) { mac.classList.add('win-glow'); playJackpotSound(); fireConfetti(); } else playWahLose();
+  btn.disabled = false; btn.textContent = '佳里美食，再轉一次！'; isSpinning = false;
+}
+function copyShareText(t) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>alert('✅ 已複製美食戰果！')).catch(()=>fallbackCopy(t)); else fallbackCopy(t); }
+function fallbackCopy(t) { const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');alert('✅ 已複製美食戰果！');}catch(e){alert(t);} document.body.removeChild(ta); }
+updateClock(); setInterval(updateClock, 15000);
+</script>
+</body>
+</html>
