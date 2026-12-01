@@ -35,8 +35,16 @@ def generate_data(c, d):
    - `dishes`: 剛好 5 道該店真實且具代表性的招牌菜色陣列
 請直接輸出合法 JSON，不要有任何 Markdown 標記或額外說明文字。
 """
+        available = [
+        m.name for m in client.models.list()
+        if "generateContent" in (m.supported_actions or []) and "gemini" in m.name.lower()
+    ]
+    flash_models = [m for m in available if "flash" in m.name.lower()]
+    chosen_model = flash_models[0] if flash_models else available[0]
+    print(f"🤖 自動選用可用模型：{chosen_model}")
+
     res = client.models.generate_content(
-        model="gemini-3.0-flash",
+        model=chosen_model,
         contents=prompt,
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
