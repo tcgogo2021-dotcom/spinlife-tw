@@ -35,10 +35,7 @@ def generate_data(c, d):
    - `dishes`: 剛好 5 道該店真實且具代表性的招牌菜色陣列
 請直接輸出合法 JSON，不要有任何 Markdown 標記或額外說明文字。
 """
-        available = [
-        m.name for m in client.models.list()
-        if "generateContent" in (m.supported_actions or []) and "gemini" in m.name.lower()
-    ]
+    available = [m.name for m in client.models.list() if "generateContent" in (m.supported_actions or []) and "gemini" in m.name.lower()]
     flash_models = [m for m in available if "flash" in m.name.lower()]
     chosen_model = flash_models[0] if flash_models else available[0]
     print(f"🤖 自動選用可用模型：{chosen_model}")
@@ -185,8 +182,7 @@ function fmtH(h) {{ return `${{String(Math.floor(h)%24).padStart(2,'0')}}:${{Str
 function isOpenNow(s) {{ const cur = nowH(); return s.close > s.open ? (cur >= s.open && cur < s.close) : (cur >= s.open || cur < s.close); }}
 function updateClock() {{ const d = new Date(); document.getElementById('liveClock').textContent = `🕒 ${{String(d.getHours()).padStart(2,'0')}}:${{String(d.getMinutes()).padStart(2,'0')}}`; updateCount(); }}
 function getPool() {{ const cat = document.getElementById('catSelect').value, onlyOpen = document.getElementById('openCheck').checked; return shopsV6.filter(s => (cat === 'all' || s.cat === cat) && (!onlyOpen || isOpenNow(s))); }}
-function updateCount() {{ const p = getPool(); document.getElementById('countText').textContent = `符合條件：${{p.length}} 家名店（${{p.length * 5}} 道菜）`; }}'''
-    s4 = f'''
+function updateCount() {{ const p = getPool(); document.getElementById('countText').textContent = `符合條件：${{p.length}} 家名店（${{p.length * 5}} 道菜）`; }}
 function pickWeighted(pool) {{ const t = pool.reduce((a,s)=>a+(s.w||1),0); let r = Math.random()*t; for(const s of pool){{ r-=(s.w||1); if(r<=0) return s; }} return pool[pool.length-1]; }}
 function buildReel(id, items, fin) {{ const st = document.getElementById(id), list = [...items, fin]; st.innerHTML = list.map(h=>`<div class="reel-item">${{h}}</div>`).join(''); st.style.transition='none'; st.style.transform='translateY(0px)'; return list.length-1; }}
 function animateReel(id, idx, dur, step) {{ return new Promise(res=>{{ const st = document.getElementById(id); let tc=0; const tm = setInterval(()=>{{ if(++tc%2===0) playTickSound(); }},85); requestAnimationFrame(()=>requestAnimationFrame(()=>{{ st.style.transition=`transform ${{dur}}ms cubic-bezier(0.15,0.85,0.25,1)`; st.style.transform=`translateY(-${{idx*106}}px)`; }})); setTimeout(()=>{{ clearInterval(tm); playStopSound(step); res(); }}, dur); }}); }}
@@ -215,7 +211,7 @@ updateClock(); setInterval(updateClock, 15000);
 </script>
 </body>
 </html>'''
-    return s1 + s2 + s3 + s4
+    return s1 + s2 + s3
 
 if __name__ == "__main__":
     sn = get_short_name(dist)
