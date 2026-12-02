@@ -59,20 +59,23 @@ def generate_data(c, d):
         "models/gemini-3.5-flash-lite",
         "models/gemini-3.5-flash"
     ]
-    for m in candidates:
-        try:
-            res = client.models.generate_content(
-                model=m,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    response_mime_type="application/json",
-                    temperature=0.7
+    for attempt in range(3):
+        for m in candidates:
+            try:
+                res = client.models.generate_content(
+                    model=m,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        temperature=0.7
+                    )
                 )
-            )
-            return json.loads(res.text)
-        except Exception as e:
-            print(f"⚠️ {m} 切換下一個... ({e})")
-    raise RuntimeError("所有候選模型皆無法使用")
+                return json.loads(res.text)
+            except Exception as e:
+                print(f"⚠️ {m} 暫時受限 ({e})")
+        print("⏳ 遇到速率限制，自動冷卻 35 秒後重試...")
+        time.sleep(35)
+    raise RuntimeError("連續重試 3 次皆達今日免費額度上限，請明天再續傳")
 def build_html(c, d, short_name, areas, shops):
     left_ads = "\n".join([
         f'    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">{a}</div><div class="ad-sub">限額 10 席洽談</div></a>'
@@ -254,7 +257,7 @@ if __name__ == "__main__":
             with open(filepath, "w", encoding="utf-8") as f:
                 f.write(html)
             print(f"✅ 成功存檔：{filepath}")
-            time.sleep(8)
+            time.sleep(10)
         except Exception as e:
             print(f"⚠️ {city}{d} 暫停（下次重跑會自動續傳）：{e}")
             break
