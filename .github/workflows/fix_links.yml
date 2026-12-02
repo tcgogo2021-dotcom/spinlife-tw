@@ -13,36 +13,37 @@ jobs:
       - name: 1. 讀取倉庫所有網頁
         uses: actions/checkout@v4
 
-      - name: 2. 批量修復所有 HTML 的地圖與分享語法
+      - name: 2. 整行覆寫修復所有 HTML 的地圖與分享按鈕
         run: |
-          python3 -c '
-          import os, glob, re
+          python3 << 'EOF'
+          import glob
+
+          replacement = """  document.getElementById('resAction').innerHTML = '<a class="btn-map" href="https://google.com' + mq + '" target="_blank">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText(\\'' + sm.replace(/'/g, "\\\\'") + '\\')">📤 分享給朋友</button>';"""
+
           files = glob.glob("SpinLife 轉生活/**/*.html", recursive=True)
           fixed = 0
           for fp in files:
               with open(fp, "r", encoding="utf-8") as f:
-                  content = f.read()
-              new_content = re.sub(
-                  r"href=\"https?://[^\"]*google\.com[^\"]*\"",
-                  "href=\"https://google.com\" + mq + \"\"",
-                  content
-              )
-              new_content = new_content.replace("` + mq + `", "${mq}").replace("\" + mq + \"", "${mq}")
-              new_content = re.sub(r"\$\{\{+\s*mq\s*\}\}+", "${mq}", new_content)
-              new_content = re.sub(r"\{+\s*mq\s*\}+", "${mq}", new_content)
-              new_content = re.sub(r"\$\{\{+\s*sm\.", "${sm.", new_content)
-              new_content = re.sub(r"\{+\s*sm\.", "${sm.", new_content)
-              if new_content != content:
+                  lines = f.readlines()
+              changed = False
+              new_lines = []
+              for line in lines:
+                  if "document.getElementById('resAction').innerHTML" in line:
+                      new_lines.append(replacement + "\n")
+                      changed = True
+                  else:
+                      new_lines.append(line)
+              if changed:
                   with open(fp, "w", encoding="utf-8") as f:
-                      f.write(new_content)
+                      f.writelines(new_lines)
                   fixed += 1
-          print(f"✅ 成功將 {fixed} 個網頁的地圖連結徹底淨化修復！")
-          '
+          print(f"✅ 成功將 {fixed} 個網頁的導航按鈕徹底修復！")
+          EOF
 
       - name: 3. 自動存檔並推送回 GitHub
         run: |
           git config user.name "SpinLife-Bot"
           git config user.email "bot@spinlife.tw"
           git add .
-          git commit -m "🔧 徹底淨化修復全站 Google 地圖導航連結" || exit 0
+          git commit -m "🔧 整行覆寫修復全站 Google 地圖導航連結" || exit 0
           git push
