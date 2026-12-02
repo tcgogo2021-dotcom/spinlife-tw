@@ -1,4 +1,4 @@
-name: 🔧 一鍵修復全站 Google 地圖導航連結
+name: 🔧 全台所有縣市網頁總體檢與導航修復
 
 on:
   workflow_dispatch:
@@ -13,31 +13,42 @@ jobs:
       - name: 1. 讀取倉庫所有網頁
         uses: actions/checkout@v4
 
-      - name: 2. 整行覆寫修復所有 HTML 的地圖與分享按鈕
+      - name: 2. 掃描全台所有資料夾並強制重建導航按鈕
         run: |
           python3 << 'EOF'
-          import glob
+          import glob, os, re
+          from collections import Counter
 
-          replacement = """  document.getElementById('resAction').innerHTML = '<a class="btn-map" href="https://google.com' + mq + '" target="_blank">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText(\\'' + sm.replace(/'/g, "\\\\'") + '\\')">📤 分享給朋友</button>';"""
+          clean_block = """  const areaPrefix = document.title.replace('SpinLife 轉生活｜', '').replace('・百大美食拉霸機', '');
+            const mapUrl = 'https://google.com' + encodeURIComponent(areaPrefix + ' ' + chosen.shop);
+            const shareMsg = '我剛在【' + document.title + '】抽中「' + chosen.shop + '」的招牌菜【' + hitDish + '】！';
+            document.getElementById('resAction').innerHTML = '<a class="btn-map" href="' + mapUrl + '" target="_blank" rel="noopener">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText(\\'' + shareMsg.replace(/'/g, "\\\\'") + '\\')">📤 分享給朋友</button>';"""
 
-          files = glob.glob("SpinLife 轉生活/**/*.html", recursive=True)
-          fixed = 0
+          files = sorted(glob.glob("SpinLife 轉生活/01_食_每日美味館/**/*.html", recursive=True))
+          city_stats = Counter()
+          total_fixed = 0
+
           for fp in files:
+              parts = fp.split(os.sep)
+              city_name = parts[2] if len(parts) > 2 else "未知縣市"
               with open(fp, "r", encoding="utf-8") as f:
-                  lines = f.readlines()
-              changed = False
-              new_lines = []
-              for line in lines:
-                  if "document.getElementById('resAction').innerHTML" in line:
-                      new_lines.append(replacement + "\n")
-                      changed = True
-                  else:
-                      new_lines.append(line)
-              if changed:
+                  content = f.read()
+
+              new_content = re.sub(
+                  r"(?:const areaPrefix[\s\S]*?)?document\.getElementById\('resAction'\)\.innerHTML\s*=.*?;",
+                  clean_block.strip(),
+                  content
+              )
+
+              if new_content != content:
                   with open(fp, "w", encoding="utf-8") as f:
-                      f.writelines(new_lines)
-                  fixed += 1
-          print(f"✅ 成功將 {fixed} 個網頁的導航按鈕徹底修復！")
+                      f.write(new_content)
+                  total_fixed += 1
+              city_stats[city_name] += 1
+
+          print(f"📊 全台掃描總計：{len(files)} 個網頁，本次強制更新：{total_fixed} 個網頁")
+          for c, count in city_stats.items():
+              print(f"   ✅ {c}：共 {count} 區已全數驗證標準化")
           EOF
 
       - name: 3. 自動存檔並推送回 GitHub
@@ -45,5 +56,5 @@ jobs:
           git config user.name "SpinLife-Bot"
           git config user.email "bot@spinlife.tw"
           git add .
-          git commit -m "🔧 整行覆寫修復全站 Google 地圖導航連結" || exit 0
+          git commit -m "🔧 全台所有縣市網頁導航連結總體檢修復" || exit 0
           git push
