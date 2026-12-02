@@ -325,7 +325,7 @@ function spinV6() {
       playJackpotSound();
       m.classList.add("win-glow"); fireConfetti();
       document.getElementById("resText").innerText = (item.vip ? "👑 創始VIP推薦！【" : "🎉 中獎！【") + item.area + "】" + item.shop;
-      document.getElementById("resAction").innerHTML = '<a class="btn-map" href="https://google.com' + encodeURIComponent("新北市三重區 " + item.shop) + '" target="_blank">📍 Google 地圖導航</a><button class="btn-share" onclick="shareResult(\'' + item.shop + '\',\'' + item.area + '\',\'' + hitDish + '\')">📲 複製戰果揪友</button>';
+      document.getElementById("resAction").innerHTML = '<a class="btn-map" href="https://google.com$${mq}"新北市三重區 " + item.shop) + '" target="_blank">📍 Google 地圖導航</a><button class="btn-share" onclick="shareResult(\'' + item.shop + '\',\'' + item.area + '\',\'' + hitDish + '\')">📲 複製戰果揪友</button>';
     } else {
       playWahLose();
       document.getElementById("resText").innerText = "🔴 殘念休息中！【" + item.area + "】" + item.shop;
