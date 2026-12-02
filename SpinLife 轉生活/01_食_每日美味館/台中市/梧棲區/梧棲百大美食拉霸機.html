@@ -458,8 +458,8 @@ async function spinV6() {
   const mapQuery = encodeURIComponent(`台中市梧棲區 ${chosen.shop}`);
   const shareMsg = `我剛在【SpinLife 轉生活・梧棲百大美食拉霸機】抽中「${chosen.shop}」的招牌菜【${hitDish}】！快來轉轉看今天吃什麼！`;
 
-  document.getElementById('resAction').innerHTML = '<a class="btn-map" href="https://google.com' + mq + '" target="_blank">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText(\'' + sm.replace(/'/g, "\\'") + '\')">📤 分享給朋友</button>';
-    <a class="btn-map" href="https://google.com$${mq}" target="_blank">📍 Google 地圖導航</a>
+  const areaPrefix = document.title.replace('SpinLife 轉生活｜', '').replace('・百大美食拉霸機', ''); const mapUrl = 'https://google.com' + encodeURIComponent(areaPrefix + ' ' + chosen.shop); const shareMsg = '我剛在【' + document.title + '】抽中「' + chosen.shop + '」的招牌菜【' + hitDish + '】！'; document.getElementById('resAction').innerHTML = '<a class="btn-map" href="' + mapUrl + '" target="_blank" rel="noopener">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText(\'' + shareMsg.replace(/'/g, "\\'") + '\')">📤 分享給朋友</button>';
+  const areaPrefix = document.title.replace('SpinLife 轉生活｜', '').replace('・百大美食拉霸機', ''); const mapUrl = 'https://google.com' + encodeURIComponent(areaPrefix + ' ' + chosen.shop); const shareMsg = '我剛在【' + document.title + '】抽中「' + chosen.shop + '」的招牌菜【' + hitDish + '】！'; document.getElementById('resAction').innerHTML = '<a class="btn-map" href="' + mapUrl + '" target="_blank" rel="noopener">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText(\'' + shareMsg.replace(/'/g, "\\'") + '\')">📤 分享給朋友</button>';
     <button class="btn-share" onclick="copyShareText('${shareMsg.replace(/'/g, "\\'")}')">📤 分享給朋友</button>
   `;
 
