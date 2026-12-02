@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpinLife 轉生活｜桃園市龜山區・百大美食拉霸機</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
+  body { margin: 0; padding: 12px 6px; background: linear-gradient(135deg, #141424 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+  .top-bar { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 6px; gap: 4px; }
+  .home-btn { background: #ffd700; color: #1a1a2e; font-size: 12px; font-weight: 900; padding: 4px 10px; border-radius: 20px; text-decoration: none; white-space: nowrap; }
+  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; }
+  .snd-btn { background: rgba(255,255,255,0.15); border: 1px solid #ffd700; color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+  .header { text-align: center; margin-bottom: 10px; }
+  .header h1 { margin: 0; font-size: 20px; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.4); }
+  .header p { margin: 3px 0 0; font-size: 11px; color: #b0b8d1; }
+  .main-arena { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 6px; width: 100%; max-width: 960px; }
+  .ad-column { flex: 0 0 21%; max-width: 175px; min-width: 72px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .ad-card { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.4); border-radius: 10px; padding: 6px 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-decoration: none; color: #fff; min-height: 72px; }
+  .ad-card.vacant { border: 1px dashed rgba(255,255,255,0.3); background: rgba(255,255,255,0.03); cursor: pointer; }
+  .ad-tag { font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 6px; margin-bottom: 3px; background: #ffd700; color: #1a1a2e; }
+  .ad-card.vacant .ad-tag { background: rgba(255,255,255,0.15); color: #bbb; }
+  .ad-title { font-size: 11px; font-weight: bold; line-height: 1.2; margin-bottom: 2px; }
+  .ad-sub { font-size: 9px; color: #ffe066; }
+  .center-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .filter-panel { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 10px; width: 100%; margin-bottom: 10px; }
+  select { width: 100%; padding: 8px; border-radius: 8px; border: none; background: #fff; color: #1a1a2e; font-size: 13px; font-weight: bold; outline: none; }
+  .open-row { margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .machine { background: #e94560; padding: 14px 8px; border-radius: 18px; width: 100%; border: 3px solid #ffd700; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+  .machine.win-glow { animation: winPulse 0.6s ease-in-out 3; }
+  @keyframes winPulse { 0%, 100% { box-shadow: 0 0 15px #ffd700; } 50% { box-shadow: 0 0 38px #fff, 0 0 55px #ffd700; } }
+  .slots { display: flex; gap: 5px; background: #0f3460; padding: 10px 6px; border-radius: 10px; }
+  .slot-win { flex: 1; background: #fff; color: #1a1a2e; border-radius: 8px; height: 106px; position: relative; overflow: hidden; box-shadow: inset 0 8px 10px -6px rgba(0,0,0,0.4), inset 0 -8px 10px -6px rgba(0,0,0,0.4); }
+  .slot-label { font-size: 9px; color: #fff; background: rgba(15,52,96,0.9); padding: 1px 6px; border-radius: 6px; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-weight: bold; z-index: 5; white-space: nowrap; }
+  .reel-strip { position: absolute; top: 0; left: 0; width: 100%; will-change: transform; }
+  .reel-item { height: 106px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16px 3px 4px; font-size: 13px; font-weight: 900; line-height: 1.2; color: #1a1a2e; }
+  .btn-spin { width: 100%; margin-top: 14px; padding: 14px; font-size: 16px; font-weight: bold; color: #1a1a2e; background: #ffd700; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 0 #b39700; }
+  .btn-spin:disabled { background: #888; box-shadow: none; color: #ccc; }
+  .result-card { display: none; margin-top: 12px; background: rgba(255,255,255,0.12); border: 1.5px solid #ffd700; border-radius: 12px; padding: 12px; width: 100%; text-align: center; }
+  .result-card.closed { border-color: #ff6b6b; background: rgba(255,75,75,0.15); }
+  .dish-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 8px 0; }
+  .dtag { background: rgba(255,255,255,0.15); padding: 2px 7px; border-radius: 10px; font-size: 11px; }
+  .dtag.hit { background: #ffd700; color: #1a1a2e; font-weight: bold; }
+  .act-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .btn-map { display: inline-block; background: #00b894; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+  .btn-share { background: #0984e3; color: #fff; border: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .footer-biz { margin-top: 16px; text-align: center; font-size: 11px; color: #8c96b5; }
+  .footer-biz a { color: #ffd700; text-decoration: underline; font-weight: bold; }
+  #confettiCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="top-bar">
+  <a class="home-btn" href="../../../../index.html">🏠 回總部大廳</a>
+  <span class="clock-badge" id="liveClock">🕒 --:--</span>
+  <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
+</div>
+<div class="header">
+  <h1>🎰 桃園市龜山區・百大美食拉霸機</h1>
+  <p>5 大精選分類 × 每類限量 20 席 × 嚴選 500 道招牌菜</p>
+</div>
+<div class="main-arena">
+  <div class="ad-column">
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">龜山創始席位</div><div class="ad-sub">點擊加LINE洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">林口長庚商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">銘傳大學商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">后街菜市場</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">龜山工業區</div><div class="ad-sub">限額 10 席洽談</div></a>
+  </div>
+  <div class="center-stage">
+    <div class="filter-panel">
+      <select id="catSelect" onchange="updateCount()">
+        <option value="all">🎲 1. 美食隨機抽（全區 100 家總池）</option>
+        <option value="人氣小吃">🥢 2. 人氣小吃（限量 20 家）</option>
+        <option value="台味合菜">🇹🇼 3. 台味合菜（限量 20 家）</option>
+        <option value="鍋物燒烤">🍲 4. 鍋物燒烤（限量 20 家）</option>
+        <option value="異國美饌">🌍 5. 異國美饌（限量 20 家）</option>
+        <option value="咖啡午茶">☕ 6. 咖啡午茶（限量 20 家）</option>
+      </select>
+      <div class="open-row">
+        <label style="display:flex; align-items:center; gap:5px; font-size:12px; color:#ffe066; font-weight:bold; cursor:pointer;"><input type="checkbox" id="openCheck" onchange="updateCount()" style="width:15px;height:15px;"> 🟢 僅抽目前營業中</label>
+        <span id="countText" style="font-size:11px; color:#b0b8d1; align-self:flex-end;">統計中...</span>
+      </div>
+    </div>
+    <div class="machine" id="machineBox">
+      <div class="slots">
+        <div class="slot-win"><span class="slot-label">第一軸・菜色</span><div class="reel-strip" id="st1"><div class="reel-item">🍽️<br>準備開轉</div></div></div>
+        <div class="slot-win"><span class="slot-label">第二軸・店家</span><div class="reel-strip" id="st2"><div class="reel-item">🏪<br>龜山好店</div></div></div>
+        <div class="slot-win"><span class="slot-label">第三軸・狀態</span><div class="reel-strip" id="st3"><div class="reel-item">⏰<br>即時對時</div></div></div>
+      </div>
+      <button class="btn-spin" id="spinBtn" onclick="spinV6()">龜山美食，開轉！</button>
+    </div>
+    <div class="result-card" id="resBox">
+      <div id="resText" style="font-weight:bold;font-size:14px;"></div>
+      <div id="resHours" style="font-size:12px;color:#ccc;margin-top:4px;"></div>
+      <div class="dish-tags" id="resTags"></div>
+      <div class="act-row" id="resAction"></div>
+    </div>
+  </div>
+  <div class="ad-column">
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">體育大學商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">大崗老街區</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">文化一路商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">南崁溪步道</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">龍華科大商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+  </div>
+</div>
+<div class="footer-biz">營運示範站：桃園市龜山區｜<a href="javascript:void(0)" onclick="location.href=encodeURI('../../../99_公司總部與招商資料/轉生活創業與招商簡報.html')">📊 查看創始商家招商簡報</a></div>
+<script>
+const shopsV6 = [
+  {"shop": "龜山后街蚵仔煎", "cat": "人氣小吃", "area": "后街菜市場", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["招牌蚵仔煎", "蝦仁煎", "蛋煎", "花枝羹", "肉羹湯"]},
+  {"shop": "無名排骨酥麵", "cat": "人氣小吃", "area": "后街菜市場", "open": 6.5, "close": 14.0, "vip": false, "w": 1, "dishes": ["排骨酥麵", "排骨酥湯", "乾拌油麵", "魯肉飯", "燙青菜"]},
+  {"shop": "林口長庚碳烤胡椒餅", "cat": "人氣小吃", "area": "林口長庚商圈", "open": 12.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["窯烤胡椒餅", "小酥餅", "紅豆餅", "蘿蔔絲餅", "炭烤蔥燒餅"]},
+  {"shop": "銘傳大學無名水煎包", "cat": "人氣小吃", "area": "銘傳大學商圈", "open": 15.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["高麗菜水煎包", "鮮肉水煎包", "韭菜盒", "豆漿", "米漿"]},
+  {"shop": "大崗古早味大腸包小腸", "cat": "人氣小吃", "area": "大崗老街區", "open": 14.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["原味大腸包小腸", "蒜味大腸包小腸", "辣味香腸", "糯米腸", "黑胡椒香腸"]},
+  {"shop": "體大阿婆米粉湯", "cat": "人氣小吃", "area": "體育大學商圈", "open": 7.0, "close": 14.0, "vip": false, "w": 1, "dishes": ["招牌米粉湯", "黑白切", "嘴邊肉", "大腸頭", "油豆腐"]},
+  {"shop": "文化一路手工小籠包", "cat": "人氣小吃", "area": "文化一路商圈", "open": 6.0, "close": 13.0, "vip": false, "w": 1, "dishes": ["現蒸小籠包", "鮮肉包", "芋泥包", "酸辣湯", "冰豆漿"]},
+  {"shop": "工業區平價炒飯麵", "cat": "人氣小吃", "area": "龜山工業區", "open": 10.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["肉絲蛋炒飯", "海鮮炒麵", "牛肉炒飯", "蛤蜊湯", "蛋花湯"]},
+  {"shop": "南崁溪古早味粄條", "cat": "人氣小吃", "area": "南崁溪步道", "open": 7.0, "close": 15.0, "vip": false, "w": 1, "dishes": ["客家湯粄條", "乾粄條", "客家小炒", "薑絲大腸", "貢丸湯"]},
+  {"shop": "龍華科大香酥蔥油餅", "cat": "人氣小吃", "area": "龍華科大商圈", "open": 14.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["雙蛋蔥油餅", "九層塔蔥油餅", "起司蔥油餅", "紅茶", "奶茶"]},
+  {"shop": "後街現烤地瓜球", "cat": "人氣小吃", "area": "后街菜市場", "open": 15.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["黃金地瓜球", "紫芋地瓜球", "綜合地瓜球", "梅子粉地瓜球", "巧克力地瓜球"]},
+  {"shop": "長庚醫院紅豆餅", "cat": "人氣小吃", "area": "林口長庚商圈", "open": 13.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["萬丹紅豆餅", "香濃奶油餅", "珍珠奶茶餅", "芋頭西米露餅", "菜脯米餅"]},
+  {"shop": "銘傳山腳下大腸麵線", "cat": "人氣小吃", "area": "銘傳大學商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["招牌大腸麵線", "清麵線", "綜合麵線", "手工甜不辣", "黑輪湯"]},
+  {"shop": "大崗碳烤雞排", "cat": "人氣小吃", "area": "大崗老街區", "open": 16.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["蜜汁碳烤雞排", "香酥雞米花", "甜不辣", "四季豆", "米血糕"]},
+  {"shop": "體大銅板炸物鋪", "cat": "人氣小吃", "area": "體育大學商圈", "open": 15.5, "close": 23.0, "vip": false, "w": 1, "dishes": ["脆皮雞排", "魷魚酥", "起司薯條", "雞心", "百頁豆腐"]},
+  {"shop": "文化一路正宗滷肉飯", "cat": "人氣小吃", "area": "文化一路商圈", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["手切滷肉飯", "滷排骨飯", "控肉飯", "金針排骨湯", "魯蛋"]},
+  {"shop": "工業區手工水餃館", "cat": "人氣小吃", "area": "龜山工業區", "open": 11.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["高麗菜水餃", "韭菜水餃", "酸辣湯", "牛肉湯餃", "涼拌小黃瓜"]},
+  {"shop": "南崁溪紅油抄手", "cat": "人氣小吃", "area": "南崁溪步道", "open": 11.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["招牌紅油抄手", "麻醬麵", "鮮肉餛飩湯", "抄手拌麵", "滷味拼盤"]},
+  {"shop": "龍華科大古早味碗粿", "cat": "人氣小吃", "area": "龍華科大商圈", "open": 6.5, "close": 14.0, "vip": false, "w": 1, "dishes": ["傳統古早味碗粿", "肉粽", "四神湯", "魚丸湯", "貢丸湯"]},
+  {"shop": "龜山後街牛肉麵", "cat": "人氣小吃", "area": "后街菜市場", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["紅燒牛肉麵", "清燉牛肉麵", "牛三寶麵", "滷牛腱", "黃金泡菜"]},
+  {"shop": "龜山老字號客家庄", "cat": "台味合菜", "area": "大崗老街區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["客家小炒", "薑絲大腸", "梅干扣肉", "客家鹹豬肉", "福菜肉片湯"]},
+  {"shop": "長庚食府台菜海鮮", "cat": "台味合菜", "area": "林口長庚商圈", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["蒜泥蒸蝦", "菜脯蛋", "三杯雞", "糖醋魚片", "蛤蜊絲瓜"]},
+  {"shop": "銘傳聚餐合菜館", "cat": "台味合菜", "area": "銘傳大學商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["鳳梨蝦球", "宮保雞丁", "鐵板牛柳", "蔥爆豬肉", "海鮮豆腐煲"]},
+  {"shop": "后街古早味辦桌菜", "cat": "台味合菜", "area": "后街菜市場", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["古早味芋頭米粉", "白斬土雞", "西魯肉", "紅燒蹄膀", "魷魚螺肉蒜"]},
+  {"shop": "工業區土雞城", "cat": "台味合菜", "area": "龜山工業區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["招牌白斬雞", "剝皮辣椒雞湯", "香酥溪蝦", "炒山蘇", "金沙中卷"]},
+  {"shop": "體大風味小館", "cat": "台味合菜", "area": "體育大學商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["塔香茄子", "紅燒豆腐", "沙茶牛肉", "蔥油雞", "紫菜蛋花湯"]},
+  {"shop": "文化一路台菜小館", "cat": "台味合菜", "area": "文化一路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["鹹蛋苦瓜", "蔥爆牛肉", "蒼蠅頭", "豆酥鱈魚", "酸菜肉片湯"]},
+  {"shop": "南崁溪畔合菜餐廳", "cat": "台味合菜", "area": "南崁溪步道", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["蒜泥白肉", "金沙蝦仁", "客家小炒", "樹子蒸魚", "竹筍排骨湯"]},
+  {"shop": "龍華熱炒海鮮城", "cat": "台味合菜", "area": "龍華科大商圈", "open": 16.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["炒海瓜子", "宮保皮蛋", "三杯中卷", "鳳梨蝦球", "薑絲蛤蜊湯"]},
+  {"shop": "大崗庄古早味合菜", "cat": "台味合菜", "area": "大崗老街區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["砂鍋魚頭", "蔥油土雞", "韭菜炒豬肝", "麻油雞", "菜脯蛋"]},
+  {"shop": "長庚經典台菜館", "cat": "台味合菜", "area": "林口長庚商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["芋頭排骨酥", "蒜香脆皮雞", "蟹黃豆腐", "五更腸旺", "蛤蜊雞湯"]},
+  {"shop": "銘傳風味食堂", "cat": "台味合菜", "area": "銘傳大學商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["紅燒獅子頭", "醬爆肉片", "香酥排骨", "皮蛋豆腐", "福菜排骨湯"]},
+  {"shop": "龜山好味道熱炒", "cat": "台味合菜", "area": "后街菜市場", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["沙茶羊肉", "客家鹹豬肉", "菜脯蛋", "鹹酥蝦", "味噌魚湯"]},
+  {"shop": "工業區大碗公台菜", "cat": "台味合菜", "area": "龜山工業區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["古早味控肉", "蒜泥小卷", "菜脯雞", "鹹蛋杏鮑菇", "炒高麗菜"]},
+  {"shop": "體大平價合菜", "cat": "台味合菜", "area": "體育大學商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["糖醋排骨", "蔥爆牛柳", "蝦仁蒸蛋", "四季肥腸", "冬瓜排骨湯"]},
+  {"shop": "文化一路聚餐餐廳", "cat": "台味合菜", "area": "文化一路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["鳳梨蝦球", "椒鹽排骨", "鐵板豆腐", "炒水蓮", "蛤蜊湯"]},
+  {"shop": "南崁溪畔土雞城", "cat": "台味合菜", "area": "南崁溪步道", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["白斬放山雞", "鳳梨苦瓜雞", "炒山蘇", "過貓沙拉", "溪蝦酥"]},
+  {"shop": "龍華大廚熱炒", "cat": "台味合菜", "area": "龍華科大商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["三杯雞", "宮保雞丁", "蔥爆牛肉", "鐵板牛柳", "海鮮豆腐煲"]},
+  {"shop": "大崗古厝台菜", "cat": "台味合菜", "area": "大崗老街區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["梅干扣肉", "客家小炒", "薑絲大腸", "菜脯蛋", "福菜湯"]},
+  {"shop": "長庚鄉村台菜館", "cat": "台味合菜", "area": "林口長庚商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["蒜泥白肉", "三杯中卷", "蛤蜊絲瓜", "菜脯雞湯", "清蒸鱸魚"]},
+  {"shop": "龜山精緻日式涮涮鍋", "cat": "鍋物燒烤", "area": "林口長庚商圈", "open": 11.5, "close": 22.5, "vip": false, "w": 1, "dishes": ["極黑和牛鍋", "海鮮總匯鍋", "梅花豬肉鍋", "札幌味噌湯底", "昆布柴魚湯底"]},
+  {"shop": "長庚麻辣鴛鴦鍋", "cat": "鍋物燒烤", "area": "林口長庚商圈", "open": 12.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["川味麻辣鍋", "養生白湯鍋", "老油條", "手工蝦仁滑", "雪花牛"]},
+  {"shop": "銘傳平價小火鍋", "cat": "鍋物燒烤", "area": "銘傳大學商圈", "open": 11.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["大腸臭臭鍋", "海鮮豆腐鍋", "起司牛奶鍋", "麻辣鴨血鍋", "白飯無限供應"]},
+  {"shop": "后街石頭火鍋", "cat": "鍋物燒烤", "area": "后街菜市場", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["爆香石頭豬肉鍋", "爆香石頭牛肉鍋", "手工花枝丸", "金針菇", "凍豆腐"]},
+  {"shop": "工業區炭火燒肉", "cat": "鍋物燒烤", "area": "龜山工業區", "open": 17.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["炭烤牛五花", "鹽烤松阪豬", "照燒雞腿肉", "特級烤大蝦", "日式烤麻糬"]},
+  {"shop": "體大平價涮涮鍋", "cat": "鍋物燒烤", "area": "體育大學商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["培根牛鍋", "羊肉片鍋", "鯛魚片鍋", "鮮蝦蛤蜊鍋", "明治冰淇淋吃到飽"]},
+  {"shop": "文化一路日式燒肉", "cat": "鍋物燒烤", "area": "文化一路商圈", "open": 17.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["牛舌厚切", "霜降牛小排", "椒鹽雞軟骨", "起司地瓜燒", "水果冰沙"]},
+  {"shop": "南崁溪畔麻辣鍋", "cat": "鍋物燒烤", "area": "南崁溪步道", "open": 11.5, "close": 23.0, "vip": false, "w": 1, "dishes": ["招牌麻辣鍋", "酸菜白肉鍋", "滷肥腸", "老饕牛腱心", "烏梅汁"]},
+  {"shop": "龍華科大個人鍋", "cat": "鍋物燒烤", "area": "龍華科大商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["南瓜起司鍋", "蕃茄海鮮鍋", "沙茶豬肉鍋", "藥膳羊肉鍋", "王子麵"]},
+  {"shop": "大崗蒙古紅蒙古鍋", "cat": "鍋物燒烤", "area": "大崗老街區", "open": 11.5, "close": 22.5, "vip": false, "w": 1, "dishes": ["蒙古麻辣鍋", "蒙古白湯鍋", "安格斯黑牛", "小羔羊肉", "手打花枝漿"]},
+  {"shop": "長庚吃到飽燒肉", "cat": "鍋物燒烤", "area": "林口長庚商圈", "open": 11.3, "close": 23.5, "vip": false, "w": 1, "dishes": ["特選牛五花", "梅花豬", "蒜香雞腿排", "干貝鮮蝦", "生啤酒"]},
+  {"shop": "銘傳部隊鍋專賣", "cat": "鍋物燒烤", "area": "銘傳大學商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["經典部隊鍋", "起司拉麵鍋", "泡菜豆腐鍋", "韓式炸雞", "韓式煎餅"]},
+  {"shop": "後街沙茶爐火鍋", "cat": "鍋物燒烤", "area": "后街菜市場", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["沙茶扁魚鍋", "現切溫體牛", "手工魚餃", "自製沙茶醬", "鮮甜大白菜"]},
+  {"shop": "工業區海鮮蒸氣鍋", "cat": "鍋物燒烤", "area": "龜山工業區", "open": 11.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["活跳跳龍蝦", "沙公蒸鍋", "鮮蚵蒸蛋", "干貝絲瓜", "精華海鮮粥"]},
+  {"shop": "體大平價韓式燒肉", "cat": "鍋物燒烤", "area": "體育大學商圈", "open": 11.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["銅盤烤肉豬", "銅盤烤肉牛", "韓式蒸蛋", "海鮮煎餅", "柚子茶"]},
+  {"shop": "文化一路麻辣火鍋", "cat": "鍋物燒烤", "area": "文化一路商圈", "open": 11.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["麻辣鴛鴦鍋", "川丸子", "老油條", "鴨血豆腐吃到飽", "烏梅汁"]},
+  {"shop": "南崁溪畔串燒居酒屋", "cat": "鍋物燒烤", "area": "南崁溪步道", "open": 17.5, "close": 24.5, "vip": false, "w": 1, "dishes": ["鹽烤牛肋串", "明太子雞肉串", "醬燒豚五花", "烤鯖魚", "日式生啤酒"]},
+  {"shop": "龍華科大平價小火鍋", "cat": "鍋物燒烤", "area": "龍華科大商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["香菇雞肉鍋", "藥膳排骨鍋", "素食養生鍋", "滷肉飯", "霜淇淋"]},
+  {"shop": "大崗日式壽喜燒", "cat": "鍋物燒烤", "area": "大崗老街區", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["關東壽喜燒", "澳洲安格斯牛", "鮮嫩雞腿肉", "讚岐烏龍麵", "抹茶冰淇淋"]},
+  {"shop": "長庚精緻涮涮鍋", "cat": "鍋物燒烤", "area": "林口長庚商圈", "open": 11.0, "close": 22.5, "vip": false, "w": 1, "dishes": ["松阪豬肉鍋", "海陸雙拼鍋", "牛奶起司鍋", "手打花枝漿", "仙草蜜"]},
+  {"shop": "長庚義大利麵屋", "cat": "異國美饌", "area": "林口長庚商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["奶油培根義大利麵", "青醬蛤蜊義大利麵", "番茄海鮮燉飯", "酥皮玉米濃湯", "起司焗烤薯條"]},
+  {"shop": "銘傳道地韓式料理", "cat": "異國美饌", "area": "銘傳大學商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["石鍋拌飯", "泡菜豆腐鍋", "海鮮煎餅", "起司辣炒年糕", "韓式炸雞"]},
+  {"shop": "龜山泰式涼拌館", "cat": "異國美饌", "area": "后街菜市場", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["泰式椒麻雞", "月亮蝦餅", "綠咖哩雞肉", "涼拌海鮮", "泰式奶茶"]},
+  {"shop": "工業區美式漢堡店", "cat": "異國美饌", "area": "龜山工業區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["經典起司牛肉堡", "花生醬培根堡", "美式炸雞翅", "酥脆洋蔥圈", "可樂"]},
+  {"shop": "體大越南河粉", "cat": "異國美饌", "area": "體育大學商圈", "open": 10.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["生牛肉河粉", "海鮮米線", "越南炸春捲", "越式法國麵包", "越南咖啡"]},
+  {"shop": "文化一路日式拉麵", "cat": "異國美饌", "area": "文化一路商圈", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["豚骨拉麵", "地獄辣椒拉麵", "叉燒飯", "日式煎餃", "唐揚炸雞"]},
+  {"shop": "南崁溪畔印度咖哩", "cat": "異國美饌", "area": "南崁溪步道", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["奶油雞肉咖哩", "羊肉香料咖哩", "蒜味烤餅", "印度奶茶", "起司烤餅"]},
+  {"shop": "龍華科大港式茶餐廳", "cat": "異國美饌", "area": "龍華科大商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["黯然銷魂飯", "港式雲吞麵", "冰火菠蘿油", "金牌流沙包", "絲襪奶茶"]},
+  {"shop": "大崗西班牙異國料理", "cat": "異國美饌", "area": "大崗老街區", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["西班牙海鮮飯", "蒜香油蝦", "西班牙烘蛋", "烤墨魚", "桑格リア水果酒"]},
+  {"shop": "長庚美式披薩屋", "cat": "異國美饌", "area": "林口長庚商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["夏威夷披薩", "總匯披薩", "義式肉丸", "起司烤餅", "大蒜麵包"]},
+  {"shop": "林口長庚日式壽司", "cat": "異國美饌", "area": "林口長庚商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["鮭魚生魚片", "炙燒綜合握壽司", "鮮蝦手捲", "茶碗蒸", "味噌湯"]},
+  {"shop": "銘傳平價義大利麵", "cat": "異國美饌", "area": "銘傳大學商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["白酒蛤蜊義大利麵", "肉醬起司焗烤飯", "南瓜蔬菜濃湯", "脆薯", "紅茶"]},
+  {"shop": "后街泰國小館", "cat": "異國美饌", "area": "后街菜市場", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["打拋豬肉飯", "清蒸檸檬魚", "泰式炒河粉", "蝦醬空心菜", "摩摩喳喳"]},
+  {"shop": "工業區日式定食", "cat": "異國美饌", "area": "龜山工業區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["日式炸豬排定食", "鹽烤鯖魚定食", "照燒雞腿定食", "土瓶蒸", "抹茶布丁"]},
+  {"shop": "體大美式早午餐", "cat": "異國美饌", "area": "體育大學商圈", "open": 8.0, "close": 16.0, "vip": false, "w": 1, "dishes": ["美式經典早午餐", "班尼迪克蛋", "培根起司堡", "薯餅", "美式咖啡"]},
+  {"shop": "文化一路韓式炸雞", "cat": "異國美饌", "area": "文化一路商圈", "open": 12.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["洋釀炸雞", "起司雪花炸雞", "辣炒年糕", "拳頭飯糰", "柚子氣泡飲"]},
+  {"shop": "南崁溪越式河粉", "cat": "異國美饌", "area": "南崁溪步道", "open": 10.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["雞肉河粉", "牛肉河粉", "越式炸春捲", "涼拌木瓜絲", "越南煉乳咖啡"]},
+  {"shop": "龍華科大義麵坊", "cat": "異國美饌", "area": "龍華科大商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["奶油培根義大利麵", "青醬雞肉義大利麵", "番茄肉醬麵", "玉米濃湯", "蒜香吐司"]},
+  {"shop": "大崗印度風味咖哩", "cat": "異國美饌", "area": "大崗老街區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["菠菜羊肉咖哩", "香料雞肉咖哩", "原味烤餅", "印度香飯", "芒果優格"]},
+  {"shop": "長庚精緻義式料理", "cat": "異國美饌", "area": "林口長庚商圈", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["松露野菇燉飯", "墨魚汁海鮮義大利麵", "凱薩沙拉", "提拉米蘇", "拿鐵"]},
+  {"shop": "長庚文青手作咖啡", "cat": "咖啡午茶", "area": "林口長庚商圈", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["手沖精品咖啡", "小山園抹茶戚風蛋糕", "伯爵生乳捲", "拿鐵咖啡", "黑糖肉桂捲"]},
+  {"shop": "銘傳山腳下貓咪咖啡", "cat": "咖啡午茶", "area": "銘傳大學商圈", "open": 12.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["貓掌造型雞蛋糕", "焦糖瑪奇朵", "玫瑰拿鐵", "起司蛋糕", "水果鬆餅"]},
+  {"shop": "后街古早味豆花", "cat": "咖啡午茶", "area": "后街菜市場", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["傳統手工豆花", "芋圓仙草凍", "粉圓豆花", "花生湯", "紅豆湯圓"]},
+  {"shop": "工業區靜謐咖啡館", "cat": "咖啡午茶", "area": "龜山工業區", "open": 9.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["冰滴咖啡", "美式黑咖啡", "檸檬磅蛋糕", "巧克力布朗尼", "貝果"]},
+  {"shop": "體大森林系咖啡廳", "cat": "咖啡午茶", "area": "體育大學商圈", "open": 10.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["抹茶拿鐵", "水果茶", "千層蛋糕", "可頌三明治", "肉桂捲"]},
+  {"shop": "文化一路網美甜點店", "cat": "咖啡午茶", "area": "文化一路商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["草莓生乳酪蛋糕", "芒果戚風蛋糕", "焦糖海鹽拿鐵", "玫瑰氣泡飲", "司康"]},
+  {"shop": "南崁溪畔河景咖啡", "cat": "咖啡午茶", "area": "南崁溪步道", "open": 10.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["手沖衣索比亞咖啡", "黑糖拿鐵", "巴斯克乳酪蛋糕", "蘋果派", "綜合野莓果茶"]},
+  {"shop": "龍華科大烘焙坊", "cat": "咖啡午茶", "area": "龍華科大商圈", "open": 8.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["招牌蛋塔", "菠蘿麵包", "吐司", "奶酥麵包", "冰紅茶"]},
+  {"shop": "大崗老街茶藝館", "cat": "咖啡午茶", "area": "大崗老街區", "open": 13.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["阿里山高山茶", "凍頂烏龍茶", "茶梅", "綠豆糕", "手工鳳梨酥"]},
+  {"shop": "長庚法式甜點屋", "cat": "咖啡午茶", "area": "林口長庚商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["法式馬卡龍", "檸檬塔", "蒙布朗", "皇家伯爵茶", "拿鐵"]},
+  {"shop": "林口長庚手搖茶飲", "cat": "咖啡午茶", "area": "林口長庚商圈", "open": 10.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["珍珠奶茶", "芋頭鮮奶", "冬瓜檸檬", "四季春青茶", "黑糖波霸鮮奶"]},
+  {"shop": "銘傳大學鬆餅屋", "cat": "咖啡午茶", "area": "銘傳大學商圈", "open": 12.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["蜂蜜鮮奶油鬆餅", "巧克力香蕉鬆餅", "鮪魚起司鬆餅", "珍珠奶茶", "水果茶"]},
+  {"shop": "后街青草茶涼水鋪", "cat": "咖啡午茶", "area": "后街菜市場", "open": 9.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["傳統青草茶", "苦茶", "冬瓜茶", "仙草干茶", "洛神花茶"]},
+  {"shop": "工業區平價咖啡吧", "cat": "咖啡午茶", "area": "龜山工業區", "open": 7.5, "close": 17.5, "vip": false, "w": 1, "dishes": ["美式咖啡", "拿鐵咖啡", "卡布奇諾", "火腿起司三明治", "起司貝果"]},
+  {"shop": "體大慢活咖啡館", "cat": "咖啡午茶", "area": "體育大學商圈", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["手沖肯亞咖啡", "烤布蕾", "磅蛋糕", "水果茶", "鮮奶茶"]},
+  {"shop": "文化一路果汁吧", "cat": "咖啡午茶", "area": "文化一路商圈", "open": 10.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["木瓜牛奶", "酪梨牛奶", "綜合果汁", "西瓜汁", "芒果冰沙"]},
+  {"shop": "南崁溪畔茶坊", "cat": "咖啡午茶", "area": "南崁溪步道", "open": 13.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["菊花普洱茶", "桂花烏龍茶", "手工綠豆糕", "茶梅", "堅果盤"]},
+  {"shop": "龍華科大冰品店", "cat": "咖啡午茶", "area": "龍華科大商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["芒果雪花冰", "珍珠奶茶雪花冰", "紅豆牛奶冰", "仙草芋圓冰", "豆花"]},
+  {"shop": "大崗文藝咖啡", "cat": "咖啡午茶", "area": "大崗老街區", "open": 11.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["招牌拿鐵", "手作司康", "檸檬磅蛋糕", "伯爵紅茶", "肉桂捲"]},
+  {"shop": "長庚精緻下午茶", "cat": "咖啡午茶", "area": "林口長庚商圈", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["英式三層下午茶", "水果千層蛋糕", "皇家伯爵茶", "玫瑰拿鐵", "馬卡龍"]}
+];
+let audioCtx = null, soundOn = true, isSpinning = false;
+function initAudio() { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }
+function togSnd() { soundOn = !soundOn; document.getElementById('sndBtn').textContent = soundOn ? '🔊 音效開' : '🔇 音效關'; if (soundOn) { initAudio(); playTone(523.25, 'sine', 0.08, 0.15); } }
+function playTone(freq, type, dur, vol = 0.2, delay = 0) { if (!soundOn) return; initAudio(); if (!audioCtx) return; const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay); gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(audioCtx.currentTime + delay); osc.stop(audioCtx.currentTime + delay + dur); }
+function playTickSound() { playTone(800, 'triangle', 0.03, 0.08); }
+function playStopSound(s) { const f = [330, 392, 523.25]; playTone(f[s] || 440, 'sine', 0.14, 0.22); }
+function playJackpotSound() { [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50].forEach((f, i) => playTone(f, 'triangle', 0.18, 0.25, i * 0.1)); }
+function playWahLose() { playTone(311.13, 'sawtooth', 0.25, 0.15, 0); playTone(293.66, 'sawtooth', 0.25, 0.15, 0.22); playTone(277.18, 'sawtooth', 0.45, 0.15, 0.44); }
+function fireConfetti() { const c = document.getElementById('confettiCanvas'), ctx = c.getContext('2d'); c.width = window.innerWidth; c.height = window.innerHeight; const cols = ['#ffd700','#e94560','#00b894','#0984e3','#ffe066','#ffffff']; const ps = Array.from({length:90},()=>({x:Math.random()*c.width,y:Math.random()*c.height-c.height,w:Math.random()*8+5,h:Math.random()*5+3,color:cols[Math.floor(Math.random()*cols.length)],vy:Math.random()*3+2.5,vx:Math.random()*2-1,rot:Math.random()*360,vrot:Math.random()*6-3})); let f=0; function loop(){ ctx.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.rot+=p.vrot;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();}); if(++f<130) requestAnimationFrame(loop); else ctx.clearRect(0,0,c.width,c.height); } loop(); }
+function nowH() { const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+function fmtH(h) { return `${String(Math.floor(h)%24).padStart(2,'0')}:${String(Math.round((h-Math.floor(h))*60)).padStart(2,'0')}`; }
+function isOpenNow(s) { const cur = nowH(); return s.close > s.open ? (cur >= s.open && cur < s.close) : (cur >= s.open || cur < s.close); }
+function updateClock() { const d = new Date(); document.getElementById('liveClock').textContent = `🕒 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; updateCount(); }
+function getPool() { const cat = document.getElementById('catSelect').value, onlyOpen = document.getElementById('openCheck').checked; return shopsV6.filter(s => (cat === 'all' || s.cat === cat) && (!onlyOpen || isOpenNow(s))); }
+function updateCount() { const p = getPool(); document.getElementById('countText').textContent = `符合條件：${p.length} 家名店（${p.length * 5} 道菜）`; }
+function pickWeighted(pool) { const t = pool.reduce((a,s)=>a+(s.w||1),0); let r = Math.random()*t; for(const s of pool){ r-=(s.w||1); if(r<=0) return s; } return pool[pool.length-1]; }
+function buildReel(id, items, fin) { const st = document.getElementById(id), list = [...items, fin]; st.innerHTML = list.map(h=>`<div class="reel-item">${h}</div>`).join(''); st.style.transition='none'; st.style.transform='translateY(0px)'; return list.length-1; }
+function animateReel(id, idx, dur, step) { return new Promise(res=>{ const st = document.getElementById(id); let tc=0; const tm = setInterval(()=>{ if(++tc%2===0) playTickSound(); },85); requestAnimationFrame(()=>requestAnimationFrame(()=>{ st.style.transition=`transform ${dur}ms cubic-bezier(0.15,0.85,0.25,1)`; st.style.transform=`translateY(-${idx*106}px)`; })); setTimeout(()=>{ clearInterval(tm); playStopSound(step); res(); }, dur); }); }
+async function spinV6() {
+  if (isSpinning) return; const pool = getPool(); if (!pool.length) { alert('目前時段沒有符合條件的營業中店家！'); return; }
+  initAudio(); isSpinning = true; const btn = document.getElementById('spinBtn'), mac = document.getElementById('machineBox'), box = document.getElementById('resBox');
+  btn.disabled = true; btn.textContent = '🎰 命運轉動中...'; mac.classList.remove('win-glow'); box.style.display = 'none';
+  const chosen = pickWeighted(pool), hitDish = chosen.dishes[Math.floor(Math.random()*chosen.dishes.length)], openSt = isOpenNow(chosen);
+  const d1 = Array.from({length:14},()=>{ const r=shopsV6[Math.floor(Math.random()*shopsV6.length)]; return `🍽️<br>${r.dishes[Math.floor(Math.random()*r.dishes.length)]}`; });
+  const d2 = Array.from({length:18},()=>`🏪<br>${shopsV6[Math.floor(Math.random()*shopsV6.length)].shop}`);
+  const d3 = Array.from({length:22},(_,i)=>i%2===0?'🟢<br>營業中':'🔴<br>休息中');
+  const i1 = buildReel('st1',d1,`🍽️<br>${hitDish}`), i2 = buildReel('st2',d2,`🏪<br>${chosen.shop}`), i3 = buildReel('st3',d3,openSt?'🟢<br>營業中':'🔴<br>休息中');
+  await Promise.all([animateReel('st1',i1,1300,0), animateReel('st2',i2,1800,1), animateReel('st3',i3,2300,2)]);
+  box.style.display='block'; box.className = openSt ? 'result-card' : 'result-card closed';
+  document.getElementById('resText').innerHTML = openSt ? `🎉 恭喜抽中：【${chosen.shop}】的「<span style="color:#ffd700;">${hitDish}</span>」！` : `😅 抽中【${chosen.shop}】的「${hitDish}」，但目前非營業時間`;
+  document.getElementById('resHours').textContent = `${chosen.cat}｜${chosen.area}｜營業時間：${fmtH(chosen.open)} - ${fmtH(chosen.close)}`;
+  document.getElementById('resTags').innerHTML = chosen.dishes.map(d=>`<span class="dtag ${d===hitDish?'hit':''}">${d===hitDish?'★ '+d:d}</span>`).join('');
+  const mq = encodeURIComponent(`桃園市龜山區 ${chosen.shop}`), sm = `我剛在【SpinLife 轉生活・龜山百大美食拉霸機】抽中「${chosen.shop}」的招牌菜【${hitDish}】！`;
+  document.getElementById('resAction').innerHTML = `<a class="btn-map" href="https://google.com{mq}" target="_blank">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText('${sm.replace(/'/g,"\\'")}')">📤 分享給朋友</button>`;
+  if (openSt) { mac.classList.add('win-glow'); playJackpotSound(); fireConfetti(); } else playWahLose();
+  btn.disabled = false; btn.textContent = '龜山美食，再轉一次！'; isSpinning = false;
+}
+function copyShareText(t) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>alert('✅ 已複製美食戰果！')).catch(()=>fallbackCopy(t)); else fallbackCopy(t); }
+function fallbackCopy(t) { const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');alert('✅ 已複製美食戰果！');}catch(e){alert(t);} document.body.removeChild(ta); }
+updateClock(); setInterval(updateClock, 15000);
+</script>
+</body>
+</html>
