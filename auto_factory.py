@@ -33,7 +33,7 @@ def get_short_name(d):
 
 def generate_data(c, d):
     prompt = f"""
-請為「{c}{d}」生成百大美食拉霸機的 JSON 資料。
+請為「{c}{d}」生成百大美食拉霸機的 JSON 物件（最外層必須是 {{ }} 物件，不可為陣列）。
 嚴格要求：
 1. `areas` 陣列：必須剛好 9 個「{d}」真實存在且具代表性的在地商圈、老街、市場、車站或景點名稱（字數 4~8 字）。
 2. `shops` 陣列：必須剛好 100 家餐廳，嚴格按照以下 5 大分類各 20 家排列：
@@ -51,7 +51,7 @@ def generate_data(c, d):
    - `vip`: false
    - `w`: 1
    - `dishes`: 剛好 5 道該店真實且具代表性的招牌菜色陣列
-請直接輸出合法 JSON，不要有任何 Markdown 標記或額外說明文字。
+請直接輸出合法 JSON 物件，不要有任何 Markdown 標記或額外說明文字。
 """
     candidates = [
         "gemini-3.5-flash-lite",
@@ -70,12 +70,16 @@ def generate_data(c, d):
                         temperature=0.7
                     )
                 )
-                return json.loads(res.text)
+                parsed = json.loads(res.text)
+                if isinstance(parsed, list) and len(parsed) > 0:
+                    parsed = parsed[0]
+                if isinstance(parsed, dict) and "areas" in parsed and "shops" in parsed:
+                    return parsed
             except Exception as e:
                 print(f"⚠️ {m} 暫時受限 ({e})")
-        print("⏳ 遇到速率限制，自動冷卻 35 秒後重試...")
-        time.sleep(35)
-    raise RuntimeError("連續重試 3 次皆達今日免費額度上限，請明天再續傳")
+        print("⏳ 自動冷卻 25 秒後重試...")
+        time.sleep(25)
+    raise RuntimeError("連續重試 3 次皆失敗")
 def build_html(c, d, short_name, areas, shops):
     left_ads = "\n".join([
         f'    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">{a}</div><div class="ad-sub">限額 10 席洽談</div></a>'
@@ -259,5 +263,6 @@ if __name__ == "__main__":
             print(f"✅ 成功存檔：{filepath}")
             time.sleep(10)
         except Exception as e:
-            print(f"⚠️ {city}{d} 暫停（下次重跑會自動續傳）：{e}")
-            break
+            print(f"⚠️ {city}{d} 跳過並繼續下一區：{e}")
+            time.sleep(10)
+            continue
