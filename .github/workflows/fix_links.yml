@@ -13,16 +13,13 @@ jobs:
       - name: 1. 讀取倉庫所有網頁
         uses: actions/checkout@v4
 
-      - name: 2. 掃描全台所有資料夾並強制重建導航按鈕
+      - name: 2. 精準替換全站所有 btn-map 導航行
         run: |
           python3 << 'EOF'
-          import glob, os, re
+          import glob, os
           from collections import Counter
 
-          clean_block = """  const areaPrefix = document.title.replace('SpinLife 轉生活｜', '').replace('・百大美食拉霸機', '');
-            const mapUrl = 'https://google.com' + encodeURIComponent(areaPrefix + ' ' + chosen.shop);
-            const shareMsg = '我剛在【' + document.title + '】抽中「' + chosen.shop + '」的招牌菜【' + hitDish + '】！';
-            document.getElementById('resAction').innerHTML = '<a class="btn-map" href="' + mapUrl + '" target="_blank" rel="noopener">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText(\\'' + shareMsg.replace(/'/g, "\\\\'") + '\\')">📤 分享給朋友</button>';"""
+          new_line = """  const areaPrefix = document.title.replace('SpinLife 轉生活｜', '').replace('・百大美食拉霸機', ''); const mapUrl = 'https://google.com' + encodeURIComponent(areaPrefix + ' ' + chosen.shop); const shareMsg = '我剛在【' + document.title + '】抽中「' + chosen.shop + '」的招牌菜【' + hitDish + '】！'; document.getElementById('resAction').innerHTML = '<a class="btn-map" href="' + mapUrl + '" target="_blank" rel="noopener">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText(\\'' + shareMsg.replace(/'/g, "\\\\'") + '\\')">📤 分享給朋友</button>';\n"""
 
           files = sorted(glob.glob("SpinLife 轉生活/01_食_每日美味館/**/*.html", recursive=True))
           city_stats = Counter()
@@ -32,23 +29,26 @@ jobs:
               parts = fp.split(os.sep)
               city_name = parts[2] if len(parts) > 2 else "未知縣市"
               with open(fp, "r", encoding="utf-8") as f:
-                  content = f.read()
+                  lines = f.readlines()
 
-              new_content = re.sub(
-                  r"(?:const areaPrefix[\s\S]*?)?document\.getElementById\('resAction'\)\.innerHTML\s*=.*?;",
-                  clean_block.strip(),
-                  content
-              )
+              changed = False
+              out_lines = []
+              for line in lines:
+                  if 'class="btn-map"' in line or "class='btn-map'" in line:
+                      out_lines.append(new_line)
+                      changed = True
+                  else:
+                      out_lines.append(line)
 
-              if new_content != content:
+              if changed:
                   with open(fp, "w", encoding="utf-8") as f:
-                      f.write(new_content)
+                      f.writelines(out_lines)
                   total_fixed += 1
               city_stats[city_name] += 1
 
-          print(f"📊 全台掃描總計：{len(files)} 個網頁，本次強制更新：{total_fixed} 個網頁")
+          print(f"📊 全台掃描總計：{len(files)} 個網頁，本次成功替換：{total_fixed} 個網頁")
           for c, count in city_stats.items():
-              print(f"   ✅ {c}：共 {count} 區已全數驗證標準化")
+              print(f"   ✅ {c}：共 {count} 區已全數修復")
           EOF
 
       - name: 3. 自動存檔並推送回 GitHub
@@ -56,5 +56,5 @@ jobs:
           git config user.name "SpinLife-Bot"
           git config user.email "bot@spinlife.tw"
           git add .
-          git commit -m "🔧 全台所有縣市網頁導航連結總體檢修復" || exit 0
+          git commit -m "🔧 精準替換全站 btn-map 導航連結" || exit 0
           git push
