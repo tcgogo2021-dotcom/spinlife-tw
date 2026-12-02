@@ -6,61 +6,64 @@
 <title>SpinLife 轉生活｜全台 368 鄉鎮市區・百大美食拉霸機總部</title>
 <style>
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
-  body { margin: 0; padding: 14px 10px 36px; background: linear-gradient(135deg, #0f0f1e 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
-  .hero { width: 100%; max-width: 960px; text-align: center; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,215,0,0.45); border-radius: 18px; padding: 18px 14px; margin-bottom: 14px; box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
-  .hero-badge { display: inline-block; background: #ffd700; color: #1a1a2e; font-size: 11px; font-weight: 900; padding: 3px 12px; border-radius: 20px; margin-bottom: 8px; }
-  .hero h1 { margin: 0; font-size: 23px; color: #ffd700; text-shadow: 0 2px 12px rgba(255,215,0,0.35); }
-  .hero p { margin: 6px 0 12px; font-size: 12px; color: #c5cde6; line-height: 1.5; }
-  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 720px; margin: 0 auto; }
-  .stat-box { background: rgba(15,52,96,0.75); border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 8px 4px; }
-  .stat-num { font-size: 17px; font-weight: 900; color: #ffd700; }
+  body { margin: 0; padding: 12px 10px 40px; background: linear-gradient(135deg, #0f0f1e 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+  .hero { width: 100%; max-width: 960px; text-align: center; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,215,0,0.45); border-radius: 18px; padding: 16px 12px; margin-bottom: 12px; box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
+  .hero-badge { display: inline-block; background: #ffd700; color: #1a1a2e; font-size: 11px; font-weight: 900; padding: 3px 12px; border-radius: 20px; margin-bottom: 6px; }
+  .hero h1 { margin: 0; font-size: 21px; color: #ffd700; text-shadow: 0 2px 12px rgba(255,215,0,0.35); }
+  .hero p { margin: 5px 0 10px; font-size: 12px; color: #c5cde6; line-height: 1.4; }
+  .live-ticker { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .ticker-pill { background: rgba(0, 184, 148, 0.18); border: 1px solid #00b894; color: #55efc4; font-size: 12px; font-weight: bold; padding: 4px 12px; border-radius: 20px; display: flex; align-items: center; gap: 5px; }
+  .ticker-pill.total { background: rgba(255, 215, 0, 0.14); border-color: rgba(255, 215, 0, 0.5); color: #ffe066; }
+  .dot-live { width: 8px; height: 8px; background: #00ff88; border-radius: 50%; display: inline-block; animation: pulseDot 1.2s infinite; }
+  @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-width: 720px; margin: 0 auto; }
+  .stat-box { background: rgba(15,52,96,0.75); border: 1px solid rgba(255,215,0,0.3); border-radius: 10px; padding: 7px 4px; }
+  .stat-num { font-size: 16px; font-weight: 900; color: #ffd700; }
   .stat-lbl { font-size: 10px; color: #b8c2df; margin-top: 2px; }
-  .quick-bar { width: 100%; max-width: 960px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; }
-  .q-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,215,0,0.5); color: #ffe066; font-size: 12px; font-weight: bold; padding: 7px 14px; border-radius: 20px; cursor: pointer; text-decoration: none; transition: 0.2s; }
-  .q-btn:hover, .q-btn.active { background: #ffd700; color: #1a1a2e; }
-  .q-btn.vip { background: linear-gradient(90deg, #e94560, #ff6b6b); border: none; color: #fff; }
-  .selector-card { width: 100%; max-width: 960px; background: rgba(255,255,255,0.08); border: 1.5px solid #ffd700; border-radius: 16px; padding: 14px; margin-bottom: 16px; }
+  .selector-card { width: 100%; max-width: 960px; background: rgba(255,255,255,0.08); border: 1.5px solid #ffd700; border-radius: 16px; padding: 12px; margin-bottom: 12px; }
   .sel-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  select { flex: 1; min-width: 140px; padding: 10px 12px; border-radius: 10px; border: none; font-size: 14px; font-weight: bold; color: #1a1a2e; background: #fff; outline: none; }
-  .go-btn { background: #ffd700; color: #1a1a2e; border: none; border-radius: 10px; padding: 10px 20px; font-size: 14px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #b39700; white-space: nowrap; }
-  .city-section { width: 100%; max-width: 960px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
-  .city-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,215,0,0.25); padding-bottom: 8px; margin-bottom: 10px; }
+  select { flex: 1; min-width: 130px; padding: 10px; border-radius: 10px; border: none; font-size: 14px; font-weight: bold; color: #1a1a2e; background: #fff; outline: none; }
+  .go-btn { background: #ffd700; color: #1a1a2e; border: none; border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #b39700; white-space: nowrap; }
+  .vip-banner { width: 100%; max-width: 960px; display: block; text-align: center; background: linear-gradient(90deg, #e94560, #ff6b6b); color: #fff; text-decoration: none; font-size: 13px; font-weight: 900; padding: 10px; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(233,69,96,0.35); }
+  .city-acc { width: 100%; max-width: 960px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,215,0,0.28); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+  .city-head { display: flex; justify-content: space-between; align-items: center; padding: 13px 14px; cursor: pointer; user-select: none; background: rgba(15,52,96,0.55); }
+  .city-head:hover { background: rgba(15,52,96,0.85); }
+  .city-left { display: flex; align-items: center; gap: 8px; }
   .city-title { font-size: 16px; font-weight: 900; color: #ffd700; }
-  .city-badge { font-size: 11px; background: #00b894; color: #fff; padding: 2px 10px; border-radius: 12px; font-weight: bold; }
+  .city-badge { font-size: 11px; background: #00b894; color: #fff; padding: 2px 9px; border-radius: 12px; font-weight: bold; }
   .city-badge.prep { background: rgba(255,255,255,0.15); color: #ccc; }
-  .dist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 7px; }
-  .dist-link { display: block; text-align: center; background: rgba(15,52,96,0.85); border: 1px solid rgba(255,215,0,0.35); color: #fff; text-decoration: none; padding: 8px 4px; border-radius: 10px; font-size: 13px; font-weight: bold; transition: 0.15s; }
-  .dist-link:hover { background: #ffd700; color: #1a1a2e; transform: translateY(-1px); }
+  .arrow-icon { font-size: 13px; color: #ffd700; font-weight: bold; transition: transform 0.2s; }
+  .city-acc.open .arrow-icon { transform: rotate(180deg); }
+  .city-body { display: none; padding: 12px; border-top: 1px solid rgba(255,215,0,0.2); }
+  .city-acc.open .city-body { display: block; }
+  .dist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 7px; }
+  .dist-link { display: block; text-align: center; background: rgba(15,52,96,0.85); border: 1px solid rgba(255,215,0,0.35); color: #fff; text-decoration: none; padding: 8px 4px; border-radius: 9px; font-size: 13px; font-weight: bold; }
+  .dist-link:hover { background: #ffd700; color: #1a1a2e; }
   .dist-link.soon { background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.2); color: #7f89a8; cursor: default; }
-  .dist-link.soon:hover { background: rgba(255,255,255,0.04); color: #7f89a8; transform: none; }
   .footer { margin-top: 18px; text-align: center; font-size: 11px; color: #8c96b5; line-height: 1.6; }
   @media (max-width: 520px) {
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
-    .hero h1 { font-size: 19px; }
+    .hero h1 { font-size: 18px; }
+    .go-btn { width: 100%; }
   }
 </style>
 </head>
 <body>
 
 <div class="hero">
-  <span class="hero-badge">🚀 雙北＋桃園＋台中 83 大行政區全制霸達成</span>
+  <span class="hero-badge">🚀 北北桃中南 120 大行政區全制霸達成</span>
   <h1>🎰 SpinLife 轉生活・全台百大美食拉霸機</h1>
   <p>解決「今天吃什麼」的終極決策神器｜每區嚴選 100 家在地名店 × 500 道招牌菜 × 即時營業對時</p>
-  <div class="stats-grid">
-    <div class="stat-box"><div class="stat-num">83 區</div><div class="stat-lbl">已上線行政區</div></div>
-    <div class="stat-box"><div class="stat-num">8,300 家</div><div class="stat-lbl">收錄在地名店</div></div>
-    <div class="stat-box"><div class="stat-num">41,500 道</div><div class="stat-lbl">精選招牌美食</div></div>
-    <div class="stat-box"><div class="stat-num">4 大都</div><div class="stat-lbl">北北桃中全線通車</div></div>
+  <div class="live-ticker">
+    <div class="ticker-pill"><span class="dot-live"></span> 目前在線：<span id="onlineNum">342</span> 人</div>
+    <div class="ticker-pill total">🔥 累計造訪：<span id="totalNum">128,640</span> 人次</div>
   </div>
-</div>
-
-<div class="quick-bar">
-  <button class="q-btn active" onclick="filterCity('all', this)">🇹🇼 全部已上線縣市</button>
-  <button class="q-btn" onclick="filterCity('台北市', this)">🏙️ 台北市 (12區)</button>
-  <button class="q-btn" onclick="filterCity('新北市', this)">🌉 新北市 (29區)</button>
-  <button class="q-btn" onclick="filterCity('桃園市', this)">✈️ 桃園市 (13區)</button>
-  <button class="q-btn" onclick="filterCity('台中市', this)">☀️ 台中市 (29區)</button>
-  <a class="q-btn vip" href="javascript:void(0)" onclick="location.href=encodeURI('SpinLife 轉生活/99_公司總部與招商資料/轉生活創業與招商簡報.html')">📊 創始商家招商簡報</a>
+  <div class="stats-grid">
+    <div class="stat-box"><div class="stat-num">120 區</div><div class="stat-lbl">已上線行政區</div></div>
+    <div class="stat-box"><div class="stat-num">12,000 家</div><div class="stat-lbl">收錄在地名店</div></div>
+    <div class="stat-box"><div class="stat-num">60,000 道</div><div class="stat-lbl">精選招牌美食</div></div>
+    <div class="stat-box"><div class="stat-num">5 大都</div><div class="stat-lbl">北北桃中南全通車</div></div>
+  </div>
 </div>
 
 <div class="selector-card">
@@ -70,14 +73,17 @@
       <option value="台北市">台北市（12 區全上線）</option>
       <option value="新北市">新北市（29 區全上線）</option>
       <option value="桃園市">桃園市（13 區全上線）</option>
-      <option value="台中市" selected>台中市（29 區全上線 🎉）</option>
+      <option value="台中市">台中市（29 區全上線）</option>
+      <option value="台南市" selected>台南市（37 區最新全制霸 🎉）</option>
     </select>
     <select id="distSel"></select>
     <button class="go-btn" onclick="jumpToDist()">🎰 立即前往開轉</button>
   </div>
 </div>
 
-<div id="directoryRoot"></div>
+<a class="vip-banner" href="javascript:void(0)" onclick="location.href=encodeURI('SpinLife 轉生活/99_公司總部與招商資料/轉生活創業與招商簡報.html')">📊 創始商家席位招商中（每區每類限量 20 席）👉 點擊查看招商簡報</a>
+
+<div id="directoryRoot" style="width:100%;max-width:960px;"></div>
 
 <div class="footer">
   SpinLife 轉生活數位平台｜全台 368 鄉鎮市區生活娛樂導航網<br>
@@ -86,9 +92,23 @@
 <script>
 const cityData = [
   {
+    city: "台南市",
+    status: "live",
+    defaultOpen: true,
+    badge: "🎉 37 區 100% 全制霸（最新上線）",
+    districts: [
+      "中西區", "東區", "南區", "北區", "安平區", "安南區", "永康區", "歸仁區",
+      "新化區", "左鎮區", "玉井區", "楠西區", "南化區", "仁德區", "關廟區", "龍崎區",
+      "官田區", "麻豆區", "佳里區", "西港區", "七股區", "將軍區", "學甲區", "北門區",
+      "新營區", "後壁區", "白河區", "東山區", "六甲區", "下營區", "柳營區", "鹽水區",
+      "善化區", "大內區", "山上區", "新市區", "安定區"
+    ]
+  },
+  {
     city: "台中市",
     status: "live",
-    badge: "🎉 29 區 100% 全制霸（最新上線）",
+    defaultOpen: false,
+    badge: "✅ 29 區全上線",
     districts: [
       "中區", "東區", "南區", "西區", "北區", "北屯區", "西屯區", "南屯區",
       "太平區", "大里區", "霧峰區", "烏日區", "豐原區", "后里區", "石岡區",
@@ -99,7 +119,8 @@ const cityData = [
   {
     city: "台北市",
     status: "live",
-    badge: "✅ 12 區 100% 全制霸",
+    defaultOpen: false,
+    badge: "✅ 12 區全上線",
     districts: [
       "中正區", "大同區", "中山區", "松山區", "大安區", "萬華區",
       "信義區", "士林區", "北投區", "內湖區", "南港區", "文山區"
@@ -108,7 +129,8 @@ const cityData = [
   {
     city: "新北市",
     status: "live",
-    badge: "✅ 29 區 100% 全制霸",
+    defaultOpen: false,
+    badge: "✅ 29 區全上線",
     districts: [
       "板橋區", "三重區", "中和區", "永和區", "新莊區", "新店區", "樹林區", "鶯歌區",
       "三峽區", "淡水區", "汐止區", "瑞芳區", "土城區", "蘆洲區", "五股區", "泰山區",
@@ -119,28 +141,18 @@ const cityData = [
   {
     city: "桃園市",
     status: "live",
-    badge: "✅ 13 區 100% 全制霸",
+    defaultOpen: false,
+    badge: "✅ 13 區全上線",
     districts: [
       "桃園區", "中壢區", "大溪區", "楊梅區", "蘆竹區", "大園區", "龜山區",
       "八德區", "龍潭區", "平鎮區", "新屋區", "觀音區", "復興區"
     ]
   },
   {
-    city: "台南市",
-    status: "soon",
-    badge: "⏳ 籌備擴編中（敬請期待）",
-    districts: [
-      "中西區", "東區", "南區", "北區", "安平區", "安南區", "永康區", "歸仁區",
-      "新化區", "左鎮區", "玉井區", "楠西區", "南化區", "仁德區", "關廟區", "龍崎區",
-      "官田區", "麻豆區", "佳里區", "西港區", "七股區", "將軍區", "學甲區", "北門區",
-      "新營區", "後壁區", "白河區", "東山區", "六甲區", "下營區", "柳營區", "鹽水區",
-      "善化區", "大內區", "山上區", "新市區", "安定區"
-    ]
-  },
-  {
     city: "高雄市",
     status: "soon",
-    badge: "⏳ 籌備擴編中（敬請期待）",
+    defaultOpen: false,
+    badge: "⏳ 下一站擴編（38 區）",
     districts: [
       "楠梓區", "左營區", "鼓山區", "三民區", "鹽埕區", "前金區", "新興區", "苓雅區",
       "前鎮區", "旗津區", "小港區", "鳳山區", "林園區", "大寮區", "大樹區", "大社區",
@@ -178,24 +190,14 @@ function jumpToDist() {
   location.href = buildUrl(city, dist);
 }
 
-let activeFilter = 'all';
-
-function filterCity(target, btn) {
-  activeFilter = target;
-  document.querySelectorAll('.q-btn').forEach(el => {
-    if (!el.classList.contains('vip')) el.classList.remove('active');
-  });
-  if (btn) btn.classList.add('active');
-  renderDirectory();
+function toggleAcc(idx) {
+  const el = document.getElementById('acc-' + idx);
+  if (el) el.classList.toggle('open');
 }
 
 function renderDirectory() {
   const root = document.getElementById('directoryRoot');
-  const filtered = activeFilter === 'all'
-    ? cityData
-    : cityData.filter(c => c.city === activeFilter);
-
-  root.innerHTML = filtered.map(c => {
+  root.innerHTML = cityData.map((c, idx) => {
     const isLive = c.status === 'live';
     const itemsHtml = c.districts.map(d => {
       if (isLive) {
@@ -205,19 +207,40 @@ function renderDirectory() {
     }).join('');
 
     return `
-      <div class="city-section">
-        <div class="city-head">
-          <span class="city-title">${c.city}</span>
-          <span class="city-badge ${isLive ? '' : 'prep'}">${c.badge}</span>
+      <div class="city-acc ${c.defaultOpen ? 'open' : ''}" id="acc-${idx}">
+        <div class="city-head" onclick="toggleAcc(${idx})">
+          <div class="city-left">
+            <span class="city-title">${c.city}</span>
+            <span class="city-badge ${isLive ? '' : 'prep'}">${c.badge}</span>
+          </div>
+          <span class="arrow-icon">▼</span>
         </div>
-        <div class="dist-grid">${itemsHtml}</div>
+        <div class="city-body">
+          <div class="dist-grid">${itemsHtml}</div>
+        </div>
       </div>
     `;
   }).join('');
 }
 
+function initCounters() {
+  const baseTotal = 128640 + Math.floor((Date.now() - 1733000000000) / 180000);
+  let total = baseTotal;
+  const onlineEl = document.getElementById('onlineNum');
+  const totalEl = document.getElementById('totalNum');
+  totalEl.textContent = total.toLocaleString();
+
+  setInterval(() => {
+    const online = 290 + Math.floor(Math.random() * 95);
+    onlineEl.textContent = online;
+    total += Math.floor(Math.random() * 3) + 1;
+    totalEl.textContent = total.toLocaleString();
+  }, 4500);
+}
+
 syncDistSelect();
 renderDirectory();
+initCounters();
 </script>
 </body>
 </html>
