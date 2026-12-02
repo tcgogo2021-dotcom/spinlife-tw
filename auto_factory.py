@@ -6,7 +6,7 @@ from google import genai
 from google.genai import types
 
 api_key = os.environ.get("GEMINI_API_KEY")
-city = os.environ.get("TARGET_CITY", "台南市").strip()
+city = os.environ.get("TARGET_CITY", "高雄市").strip()
 dist_input = os.environ.get("TARGET_DIST", "ALL").strip()
 
 client = genai.Client(api_key=api_key)
@@ -18,6 +18,13 @@ CITY_DISTRICTS = {
         "官田區", "麻豆區", "佳里區", "西港區", "七股區", "將軍區", "學甲區", "北門區",
         "新營區", "後壁區", "白河區", "東山區", "六甲區", "下營區", "柳營區", "鹽水區",
         "善化區", "大內區", "山上區", "新市區", "安定區"
+    ],
+    "高雄市": [
+        "楠梓區", "左營區", "鼓山區", "三民區", "鹽埕區", "前金區", "新興區", "苓雅區",
+        "前鎮區", "旗津區", "小港區", "鳳山區", "林園區", "大寮區", "大樹區", "大社區",
+        "仁武區", "鳥松區", "岡山區", "橋頭區", "燕巢區", "田寮區", "阿蓮區", "路竹區",
+        "湖內區", "茄萣區", "永安區", "彌陀區", "梓官區", "旗山區", "美濃區", "六龜區",
+        "甲仙區", "杉林區", "內門區", "茂林區", "桃源區", "那瑪夏區"
     ]
 }
 
