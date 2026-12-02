@@ -16,18 +16,27 @@ jobs:
       - name: 2. 批量修復所有 HTML 的地圖與分享語法
         run: |
           python3 -c '
-          import os, glob
+          import os, glob, re
           files = glob.glob("SpinLife 轉生活/**/*.html", recursive=True)
           fixed = 0
           for fp in files:
               with open(fp, "r", encoding="utf-8") as f:
                   content = f.read()
-              new_content = content.replace("query={mq}", "query=${mq}").replace("google.com{mq}", "://google.com{mq}").replace("copyShareText(\x27{sm", "copyShareText(\x27${sm")
+              new_content = re.sub(
+                  r"href=\"https?://[^\"]*google\.com[^\"]*\"",
+                  "href=\"https://google.com\" + mq + \"\"",
+                  content
+              )
+              new_content = new_content.replace("` + mq + `", "${mq}").replace("\" + mq + \"", "${mq}")
+              new_content = re.sub(r"\$\{\{+\s*mq\s*\}\}+", "${mq}", new_content)
+              new_content = re.sub(r"\{+\s*mq\s*\}+", "${mq}", new_content)
+              new_content = re.sub(r"\$\{\{+\s*sm\.", "${sm.", new_content)
+              new_content = re.sub(r"\{+\s*sm\.", "${sm.", new_content)
               if new_content != content:
                   with open(fp, "w", encoding="utf-8") as f:
                       f.write(new_content)
                   fixed += 1
-          print(f"✅ 成功修復 {fixed} 個網頁的 Google 地圖導航連結！")
+          print(f"✅ 成功將 {fixed} 個網頁的地圖連結徹底淨化修復！")
           '
 
       - name: 3. 自動存檔並推送回 GitHub
@@ -35,5 +44,5 @@ jobs:
           git config user.name "SpinLife-Bot"
           git config user.email "bot@spinlife.tw"
           git add .
-          git commit -m "🔧 批量修復全站 Google 地圖導航連結" || exit 0
+          git commit -m "🔧 徹底淨化修復全站 Google 地圖導航連結" || exit 0
           git push
