@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpinLife 轉生活｜高雄市甲仙區・百大美食拉霸機</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
+  body { margin: 0; padding: 12px 6px; background: linear-gradient(135deg, #141424 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+  .top-bar { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 6px; gap: 4px; }
+  .home-btn { background: #ffd700; color: #1a1a2e; font-size: 12px; font-weight: 900; padding: 4px 10px; border-radius: 20px; text-decoration: none; white-space: nowrap; }
+  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; }
+  .snd-btn { background: rgba(255,255,255,0.15); border: 1px solid #ffd700; color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+  .header { text-align: center; margin-bottom: 10px; }
+  .header h1 { margin: 0; font-size: 20px; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.4); }
+  .header p { margin: 3px 0 0; font-size: 11px; color: #b0b8d1; }
+  .main-arena { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 6px; width: 100%; max-width: 960px; }
+  .ad-column { flex: 0 0 21%; max-width: 175px; min-width: 72px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .ad-card { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.4); border-radius: 10px; padding: 6px 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-decoration: none; color: #fff; min-height: 72px; }
+  .ad-card.vacant { border: 1px dashed rgba(255,255,255,0.3); background: rgba(255,255,255,0.03); cursor: pointer; }
+  .ad-tag { font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 6px; margin-bottom: 3px; background: #ffd700; color: #1a1a2e; }
+  .ad-card.vacant .ad-tag { background: rgba(255,255,255,0.15); color: #bbb; }
+  .ad-title { font-size: 11px; font-weight: bold; line-height: 1.2; margin-bottom: 2px; }
+  .ad-sub { font-size: 9px; color: #ffe066; }
+  .center-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .filter-panel { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 10px; width: 100%; margin-bottom: 10px; }
+  select { width: 100%; padding: 8px; border-radius: 8px; border: none; background: #fff; color: #1a1a2e; font-size: 13px; font-weight: bold; outline: none; }
+  .open-row { margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .machine { background: #e94560; padding: 14px 8px; border-radius: 18px; width: 100%; border: 3px solid #ffd700; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+  .machine.win-glow { animation: winPulse 0.6s ease-in-out 3; }
+  @keyframes winPulse { 0%, 100% { box-shadow: 0 0 15px #ffd700; } 50% { box-shadow: 0 0 38px #fff, 0 0 55px #ffd700; } }
+  .slots { display: flex; gap: 5px; background: #0f3460; padding: 10px 6px; border-radius: 10px; }
+  .slot-win { flex: 1; background: #fff; color: #1a1a2e; border-radius: 8px; height: 106px; position: relative; overflow: hidden; box-shadow: inset 0 8px 10px -6px rgba(0,0,0,0.4), inset 0 -8px 10px -6px rgba(0,0,0,0.4); }
+  .slot-label { font-size: 9px; color: #fff; background: rgba(15,52,96,0.9); padding: 1px 6px; border-radius: 6px; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-weight: bold; z-index: 5; white-space: nowrap; }
+  .reel-strip { position: absolute; top: 0; left: 0; width: 100%; will-change: transform; }
+  .reel-item { height: 106px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16px 3px 4px; font-size: 13px; font-weight: 900; line-height: 1.2; color: #1a1a2e; }
+  .btn-spin { width: 100%; margin-top: 14px; padding: 14px; font-size: 16px; font-weight: bold; color: #1a1a2e; background: #ffd700; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 0 #b39700; }
+  .btn-spin:disabled { background: #888; box-shadow: none; color: #ccc; }
+  .result-card { display: none; margin-top: 12px; background: rgba(255,255,255,0.12); border: 1.5px solid #ffd700; border-radius: 12px; padding: 12px; width: 100%; text-align: center; }
+  .result-card.closed { border-color: #ff6b6b; background: rgba(255,75,75,0.15); }
+  .dish-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 8px 0; }
+  .dtag { background: rgba(255,255,255,0.15); padding: 2px 7px; border-radius: 10px; font-size: 11px; }
+  .dtag.hit { background: #ffd700; color: #1a1a2e; font-weight: bold; }
+  .act-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .btn-map { display: inline-block; background: #00b894; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+  .btn-share { background: #0984e3; color: #fff; border: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .footer-biz { margin-top: 16px; text-align: center; font-size: 11px; color: #8c96b5; }
+  .footer-biz a { color: #ffd700; text-decoration: underline; font-weight: bold; }
+  #confettiCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="top-bar">
+  <a class="home-btn" href="../../../../index.html">🏠 回總部大廳</a>
+  <span class="clock-badge" id="liveClock">🕒 --:--</span>
+  <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
+</div>
+<div class="header">
+  <h1>🎰 高雄市甲仙區・百大美食拉霸機</h1>
+  <p>5 大精選分類 × 每類限量 20 席 × 嚴選 500 道招牌菜</p>
+</div>
+<div class="main-arena">
+  <div class="ad-column">
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">甲仙創始席位</div><div class="ad-sub">點擊加LINE洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">甲仙文化路商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">甲仙林森路老街</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">甲仙親水公園區</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">甲仙大橋週邊區</div><div class="ad-sub">限額 10 席洽談</div></a>
+  </div>
+  <div class="center-stage">
+    <div class="filter-panel">
+      <select id="catSelect" onchange="updateCount()">
+        <option value="all">🎲 1. 美食隨機抽（全區 100 家總池）</option>
+        <option value="人氣小吃">🥢 2. 人氣小吃（限量 20 家）</option>
+        <option value="台味合菜">🇹🇼 3. 台味合菜（限量 20 家）</option>
+        <option value="鍋物燒烤">🍲 4. 鍋物燒烤（限量 20 家）</option>
+        <option value="異國美饌">🌍 5. 異國美饌（限量 20 家）</option>
+        <option value="咖啡午茶">☕ 6. 咖啡午茶（限量 20 家）</option>
+      </select>
+      <div class="open-row">
+        <label style="display:flex; align-items:center; gap:5px; font-size:12px; color:#ffe066; font-weight:bold; cursor:pointer;"><input type="checkbox" id="openCheck" onchange="updateCount()" style="width:15px;height:15px;"> 🟢 僅抽目前營業中</label>
+        <span id="countText" style="font-size:11px; color:#b0b8d1; align-self:flex-end;">統計中...</span>
+      </div>
+    </div>
+    <div class="machine" id="machineBox">
+      <div class="slots">
+        <div class="slot-win"><span class="slot-label">第一軸・菜色</span><div class="reel-strip" id="st1"><div class="reel-item">🍽️<br>準備開轉</div></div></div>
+        <div class="slot-win"><span class="slot-label">第二軸・店家</span><div class="reel-strip" id="st2"><div class="reel-item">🏪<br>甲仙好店</div></div></div>
+        <div class="slot-win"><span class="slot-label">第三軸・狀態</span><div class="reel-strip" id="st3"><div class="reel-item">⏰<br>即時對時</div></div></div>
+      </div>
+      <button class="btn-spin" id="spinBtn" onclick="spinV6()">甲仙美食，開轉！</button>
+    </div>
+    <div class="result-card" id="resBox">
+      <div id="resText" style="font-weight:bold;font-size:14px;"></div>
+      <div id="resHours" style="font-size:12px;color:#ccc;margin-top:4px;"></div>
+      <div class="dish-tags" id="resTags"></div>
+      <div class="act-row" id="resAction"></div>
+    </div>
+  </div>
+  <div class="ad-column">
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">小林紀念公園區</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">甲仙和安老街區</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">仙埔路美食聚落</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">東安客家聚落區</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">甲仙形象商圈區</div><div class="ad-sub">限額 10 席洽談</div></a>
+  </div>
+</div>
+<div class="footer-biz">營運示範站：高雄市甲仙區｜<a href="javascript:void(0)" onclick="location.href=encodeURI('../../../99_公司總部與招商資料/轉生活創業與招商簡報.html')">📊 查看創始商家招商簡報</a></div>
+<script>
+const shopsV6 = [
+  {"shop": "三冠王芋冰城", "cat": "人氣小吃", "area": "甲仙文化路商圈", "open": 8.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["特調芋頭冰", "芋泥餅", "手工芋圓", "甲仙脆筍湯", "炸芋條"]},
+  {"shop": "第一家芋冰城", "cat": "人氣小吃", "area": "甲仙文化路商圈", "open": 8.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["古早味芋冰", "芋頭西米露", "紫芋酥", "香酥溪蝦", "脆筍包"]},
+  {"shop": "小李芋冰老店", "cat": "人氣小吃", "area": "甲仙林森路老街", "open": 9.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["招牌芋冰", "甲仙梅子香腸", "炸芋丸", "鮮筍大湯", "芋頭冰棒"]},
+  {"shop": "仙香古早味小吃", "cat": "人氣小吃", "area": "甲仙形象商圈區", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["仙草芋圓", "芋香米粉羹", "炸溪魚", "古早味筍包", "梅子綠茶"]},
+  {"shop": "甲仙芋仔餅專賣", "cat": "人氣小吃", "area": "甲仙和安老街區", "open": 8.5, "close": 18.5, "vip": false, "w": 1, "dishes": ["現烤芋泥餅", "芋頭蛋黃酥", "芋香麻糬", "芋頭片", "地瓜酥"]},
+  {"shop": "皇香芋冰總店", "cat": "人氣小吃", "area": "甲仙文化路商圈", "open": 8.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["皇香濃郁芋冰", "芋泥大福", "香酥炸芋條", "竹筍肉包", "芋頭冰淇淋"]},
+  {"shop": "統帥芋冰城", "cat": "人氣小吃", "area": "甲仙大橋週邊區", "open": 9.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["統帥芋頭冰", "芋香大餅", "梅子茶", "清蒸筍仔包", "炸芋頭球"]},
+  {"shop": "阿財山產小吃", "cat": "人氣小吃", "area": "仙埔路美食聚落", "open": 10.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["炸蜂蜂蛹", "香酥溪蝦", "竹筍炒肉絲", "炒山豬肉", "山芋頭湯"]},
+  {"shop": "甲仙老街煎餅", "cat": "人氣小吃", "area": "甲仙林森路老街", "open": 7.5, "close": 17.0, "vip": false, "w": 1, "dishes": ["古早味芋頭煎餅", "菜頭粿", "蔥肉餅", "芋香豆漿", "米漿"]},
+  {"shop": "仙山酥炸溪蝦", "cat": "人氣小吃", "area": "甲仙親水公園區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["鹽酥溪蝦", "酥炸溪魚", "椒鹽芋條", "烤山豬肉香腸", "冷泡梅子茶"]},
+  {"shop": "芋見古早味小吃", "cat": "人氣小吃", "area": "甲仙形象商圈區", "open": 9.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["芋頭肉羹", "古早味肉粽", "芋頭油飯", "竹筍貢丸湯", "梅汁番茄"]},
+  {"shop": "楠梓仙溪小吃店", "cat": "人氣小吃", "area": "甲仙親水公園區", "open": 10.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["溪魚天婦羅", "筍絲排骨湯", "芋頭鹹粥", "炒野苦瓜", "涼拌梅子筍"]},
+  {"shop": "和安古早味筍包", "cat": "人氣小吃", "area": "甲仙和安老街區", "open": 6.5, "close": 18.0, "vip": false, "w": 1, "dishes": ["鮮筍肉包", "芋泥甜包", "高麗菜包", "古早味紅茶", "芋香豆漿"]},
+  {"shop": "仙埔古早味米粉", "cat": "人氣小吃", "area": "仙埔路美食聚落", "open": 7.0, "close": 14.0, "vip": false, "w": 1, "dishes": ["芋頭炒米粉", "客家大湯圓", "滷豬腳", "脆筍湯", "燙山蘇"]},
+  {"shop": "甲仙大橋草仔粿", "cat": "人氣小吃", "area": "甲仙大橋週邊區", "open": 8.0, "close": 17.5, "vip": false, "w": 1, "dishes": ["蘿蔔絲草仔粿", "芋角草仔粿", "紅龜粿", "手工芋圓湯", "高山茶"]},
+  {"shop": "溪畔香酥溪魚", "cat": "人氣小吃", "area": "甲仙親水公園區", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["炸溪魚", "炸溪蝦", "炸山芋餅", "烤香腸", "竹筍湯"]},
+  {"shop": "林森路手工芋圓", "cat": "人氣小吃", "area": "甲仙林森路老街", "open": 10.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["招牌綜合芋圓", "芋泥冰沙", "芋頭地瓜球", "紅豆芋圓湯", "仙草凍芋圓"]},
+  {"shop": "東安梅子香腸", "cat": "人氣小吃", "area": "東安客家聚落區", "open": 9.5, "close": 18.5, "vip": false, "w": 1, "dishes": ["甲仙梅子香腸", "山豬肉香腸", "糯米腸", "烤大腸包小腸", "酸梅湯"]},
+  {"shop": "甲仙特色筍仔包", "cat": "人氣小吃", "area": "甲仙文化路商圈", "open": 7.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["麻辣筍仔包", "香菇筍仔包", "芋頭起司包", "竹筍排骨湯", "鮮奶茶"]},
+  {"shop": "山城芋頭西米露", "cat": "人氣小吃", "area": "小林紀念公園區", "open": 10.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["招牌芋頭西米露", "椰奶芋泥紫米", "芋頭鮮奶", "仙草嫩凍", "綠豆芋圓"]},
+  {"shop": "仙香飯店", "cat": "台味合菜", "area": "甲仙文化路商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["芋香扣肉", "梅汁溪蝦", "脆筍土雞湯", "炒山蘇", "薑絲炒木耳"]},
+  {"shop": "甲仙皇香台菜館", "cat": "台味合菜", "area": "甲仙形象商圈區", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["芋頭雞煲", "白斬土雞", "筍干封肉", "清蒸溪魚", "炒野苦瓜"]},
+  {"shop": "三冠王海鮮餐廳", "cat": "台味合菜", "area": "甲仙大橋週邊區", "open": 10.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["三杯山豬肉", "芋頭海鮮鍋", "清蒸鱸魚", "蒜泥白肉", "炒川七"]},
+  {"shop": "山城傳統合菜", "cat": "台味合菜", "area": "甲仙林森路老街", "open": 11.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["古早味芋頭排骨", "梅子雞", "炒過貓", "金沙苦瓜", "剝皮辣椒雞湯"]},
+  {"shop": "楠溪山產海鮮館", "cat": "台味合菜", "area": "甲仙親水公園區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["清蒸鱘龍魚", "炒鹿肉", "椒鹽溪蝦", "芋頭鴨煲", "山藥排骨湯"]},
+  {"shop": "甲仙古早味台菜", "cat": "台味合菜", "area": "甲仙和安老街區", "open": 10.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["客家小炒", "芋頭燜豬腳", "筍干扣肉", "鳳梨蝦球", "蛤蜊冬瓜湯"]},
+  {"shop": "仙山家常菜館", "cat": "台味合菜", "area": "仙埔路美食聚落", "open": 11.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["紅燒豆腐", "菜脯蛋", "炒高麗菜", "芋頭米粉湯", "薑絲大腸"]},
+  {"shop": "東安客家庄合菜", "cat": "台味合菜", "area": "東安客家聚落區", "open": 10.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["客家小炒", "梅干扣肉", "薑絲炒大腸", "客家釀豆腐", "福菜筍片湯"]},
+  {"shop": "甲仙溪畔景觀餐廳", "cat": "台味合菜", "area": "甲仙親水公園區", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["梅子蒸雞", "芋香牛腩煲", "清蒸高山鱒魚", "炒高山水蓮", "竹筍海鮮湯"]},
+  {"shop": "和安客家小館", "cat": "台味合菜", "area": "甲仙和安老街區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["鹽腸炒芹菜", "梅干封肉", "芋頭炒肉絲", "客家小炒", "刈菜雞湯"]},
+  {"shop": "林森山產特色館", "cat": "台味合菜", "area": "甲仙林森路老街", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["鐵板山豬肉", "炒蜂蛹", "芋頭燉排骨", "清蒸高山魚", "麻油雞湯"]},
+  {"shop": "仙埔鄉土風味館", "cat": "台味合菜", "area": "仙埔路美食聚落", "open": 10.5, "close": 19.5, "vip": false, "w": 1, "dishes": ["土雞二吃", "芋頭米粉鍋", "梅汁排骨", "炒山蘇", "鮮筍炒肉片"]},
+  {"shop": "新小林風味餐廳", "cat": "台味合菜", "area": "小林紀念公園區", "open": 11.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["原民烤山豬肉", "竹筒飯", "芋頭燉雞", "炒野蔬菜", "樹豆排骨湯"]},
+  {"shop": "甲仙大樓小館", "cat": "台味合菜", "area": "甲仙文化路商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["三杯雞", "芋頭海鮮粥", "蒜泥白肉", "金沙中卷", "酸菜豬血湯"]},
+  {"shop": "綠谷台菜風味館", "cat": "台味合菜", "area": "甲仙形象商圈區", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["清蒸鯘魚", "芋泥香酥鴨", "炒高山龍鬚菜", "梅子雞湯", "紅燒牛腩"]},
+  {"shop": "芋香客家大排檔", "cat": "台味合菜", "area": "東安客家聚落區", "open": 16.5, "close": 24.0, "vip": false, "w": 1, "dishes": ["客家鹽雞", "炒螺肉", "椒鹽蝦", "芋頭海鮮鍋", "炒空心菜"]},
+  {"shop": "楠梓仙溪海鮮樓", "cat": "台味合菜", "area": "甲仙大橋週邊區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["清蒸石斑魚", "芋頭海鮮羹", "蒜泥蒸蝦", "三杯中卷", "山藥燉雞湯"]},
+  {"shop": "甲仙香樟台菜館", "cat": "台味合菜", "area": "甲仙林森路老街", "open": 10.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["香樟燻雞", "芋頭封肉", "炒山芹菜", "破布子蒸魚", "竹筍香菇湯"]},
+  {"shop": "山水合菜活魚館", "cat": "台味合菜", "area": "甲仙親水公園區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["活魚三吃", "清蒸草魚", "砂鍋魚頭", "芋頭滾牛腩", "炒高麗菜"]},
+  {"shop": "仙境古早味宴席", "cat": "台味合菜", "area": "仙埔路美食聚落", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["海鮮庚羹", "芋頭八寶飯", "紅燒蹄膀", "古早味米粉煲", "四神豬腸湯"]},
+  {"shop": "甲仙竹筍土雞鍋", "cat": "鍋物燒烤", "area": "仙埔路美食聚落", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["脆筍土雞鍋", "燒酒雞鍋", "炭烤山豬肉", "烤大腸", "金針菇盤"]},
+  {"shop": "山城石頭火鍋", "cat": "鍋物燒烤", "area": "甲仙文化路商圈", "open": 11.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["爆炒牛肉石頭鍋", "芋頭豬肉鍋", "海鮮拼盤", "手作芋丸", "霜降牛肉片"]},
+  {"shop": "楠溪野生菌菇鍋", "cat": "鍋物燒烤", "area": "甲仙親水公園區", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["野生綜合菌菇鍋", "養生藥膳鍋", "特級五花牛", "鮮蔬拼盤", "手工蝦仁漿"]},
+  {"shop": "仙埔麻辣鴛鴦鍋", "cat": "鍋物燒烤", "area": "仙埔路美食聚落", "open": 12.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["川味麻辣鍋", "酸菜白肉鍋", "滷鴨血豆腐", "安格斯牛小排", "手工芋頭丸"]},
+  {"shop": "芋香老鴨湯鍋", "cat": "鍋物燒烤", "area": "甲仙形象商圈區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["甲仙芋頭老鴨鍋", "薑母鴨", "炭烤秋刀魚", "鴨肉丸", "高麗菜盤"]},
+  {"shop": "林森路炭火燒肉", "cat": "鍋物燒烤", "area": "甲仙林森路老街", "open": 17.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["炭烤五花肉", "醬燒牛肉片", "烤草蝦", "烤芋頭片", "奶油玉米"]},
+  {"shop": "甲仙原味燒烤", "cat": "鍋物燒烤", "area": "甲仙大橋週邊區", "open": 17.5, "close": 0.5, "vip": false, "w": 1, "dishes": ["原味烤山豬肉", "烤雞翅", "烤甜不辣", "鹽烤溪魚", "四季豆"]},
+  {"shop": "仙山藥膳涮涮鍋", "cat": "鍋物燒烤", "area": "東安客家聚落區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["當歸羊肉鍋", "十全藥膳雞鍋", "海鮮涮涮鍋", "手工芋頭餃", "精選培根豬"]},
+  {"shop": "東安串燒居酒屋", "cat": "鍋物燒烤", "area": "東安客家聚落區", "open": 18.0, "close": 1.0, "vip": false, "w": 1, "dishes": ["日式雞肉串", "鹽烤牛小排", "烤芋頭餅", "關東煮火鍋", "生啤酒"]},
+  {"shop": "和安路烤雞專賣", "cat": "鍋物燒烤", "area": "甲仙和安老街區", "open": 10.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["甕仔雞", "竹筍雞湯", "烤地瓜", "香烤芋頭", "炒高麗菜"]},
+  {"shop": "甲仙海陸火鍋城", "cat": "鍋物燒烤", "area": "甲仙文化路商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["極品海陸火鍋", "昆布大骨鍋", "鯛魚片", "梅花豬肉片", "芋頭花枝丸"]},
+  {"shop": "山谷日式燒肉", "cat": "鍋物燒烤", "area": "甲仙親水公園區", "open": 17.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["上等牛舌", "日式燒肉組合", "烤大蝦", "烤飯糰", "味噌海鮮湯"]},
+  {"shop": "仙境酸菜白肉鍋", "cat": "鍋物燒烤", "area": "甲仙形象商圈區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["東北酸菜白肉鍋", "手作川丸子", "凍豆腐", "精選酸菜", "薄切五花肉"]},
+  {"shop": "溪畔原民竹筒燒烤", "cat": "鍋物燒烤", "area": "小林紀念公園區", "open": 11.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["竹筒烤肉", "原民烤魚", "烤地瓜芋頭", "竹筒蝦", "小米酒火鍋"]},
+  {"shop": "楠梓仙溪桶仔雞", "cat": "鍋物燒烤", "area": "甲仙親水公園區", "open": 10.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["木炭桶仔雞", "雞油脆筍湯", "烤芋仔", "炒山蘇", "手工香腸"]},
+  {"shop": "甲仙香草麻辣鍋", "cat": "鍋物燒烤", "area": "甲仙林森路老街", "open": 11.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["香草麻辣鍋", "牛奶起司鍋", "滷肥腸", "雪花牛肉", "芋丸拼盤"]},
+  {"shop": "仙城韓式燒肉", "cat": "鍋物燒烤", "area": "甲仙大橋週邊區", "open": 12.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["韓式厚切五花肉", "秘製牛卡比", "泡菜豆腐鍋", "韓式海鮮煎餅", "包肉生菜"]},
+  {"shop": "綠谷養生藥膳鍋", "cat": "鍋物燒烤", "area": "東安客家聚落區", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["何首烏烏骨雞鍋", "枸杞人蔘鍋", "養生蔬菜盤", "優質羊肉片", "芋頭花枝漿"]},
+  {"shop": "仙山古早味砂鍋魚頭", "cat": "鍋物燒烤", "area": "仙埔路美食聚落", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["正宗砂鍋魚頭", "手工蛋餃", "炸芋頭塊", "大白菜盤", "豆皮"]},
+  {"shop": "甲仙老字號羊肉炉", "cat": "鍋物燒烤", "area": "甲仙和安老街區", "open": 15.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["紅燒羊肉爐", "藥膳羊肉鍋", "炒羊肉", "涼拌羊太監", "麵線"]},
+  {"shop": "仙城義大利麵館", "cat": "異國美饌", "area": "甲仙文化路商圈", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["奶油芋泥培根麵", "青醬海鮮燉飯", "番茄肉醬義大利麵", "大蒜麵包", "玉米濃湯"]},
+  {"shop": "楠溪越式料理", "cat": "異國美饌", "area": "甲仙和安老街區", "open": 10.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["越式牛肉河粉", "炸春捲", "越式法國麵包", "涼拌木瓜絲", "滴漏咖啡"]},
+  {"shop": "甲仙泰式風味館", "cat": "異國美饌", "area": "甲仙形象商圈區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["泰式酸辣蝦湯", "月亮蝦餅", "綠咖哩雞", "打拋豬肉飯", "泰式奶茶"]},
+  {"shop": "林森路美式漢堡", "cat": "異國美饌", "area": "甲仙林森路老街", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["手打花生牛肉堡", "香酥薯條", "洋蔥圈", "炸雞翅", "可樂雪碧"]},
+  {"shop": "和安印度咖哩專賣", "cat": "異國美饌", "area": "甲仙和安老街區", "open": 11.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["印度奶油雞咖哩", "蒜味烤餅", "羊肉瑪薩拉", "印度香料茶", "薑黃飯"]},
+  {"shop": "仙埔日式拉麵屋", "cat": "異國美饌", "area": "仙埔路美食聚落", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["豚骨叉燒拉麵", "地獄麻辣拉麵", "日式煎餃", "溏心蛋", "唐揚炸雞"]},
+  {"shop": "甲仙日式定食館", "cat": "異國美饌", "area": "甲仙文化路商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["藍帶豬排定食", "照燒雞腿定食", "烤鯖魚定食", "茶碗蒸", "味噌湯"]},
+  {"shop": "東安墨西哥烤餅", "cat": "異國美饌", "area": "東安客家聚落區", "open": 11.5, "close": 19.5, "vip": false, "w": 1, "dishes": ["牛肉塔可", "雞肉起司烤餅", "墨式玉米餅", "莎莎醬薯片", "吉事果"]},
+  {"shop": "溪畔南洋風味餐", "cat": "異國美饌", "area": "甲仙親水公園區", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["海南雞飯", "叻沙海鮮麵", "巴嗲牛肉串", "椰汁芋頭甜湯", "斑蘭冰茶"]},
+  {"shop": "山城韓式料理", "cat": "異國美饌", "area": "甲仙形象商圈區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["石鍋拌飯", "韓式炸雞", "辣炒年糕", "海鮮泡菜湯", "柚子茶"]},
+  {"shop": "甲仙德式香腸屋", "cat": "異國美饌", "area": "甲仙大橋週邊區", "open": 11.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["德式脆皮香腸拼盤", "德國豬腳", "酸菜馬鈴薯泥", "黑啤酒", "椒鹽黑麥麵包"]},
+  {"shop": "仙山法式小館", "cat": "異國美饌", "area": "小林紀念公園區", "open": 12.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["法式紅酒燉牛肉", "香煎鴨胸", "奶油南瓜濃湯", "法式法棍麵包", "烤布蕾"]},
+  {"shop": "楠梓仙溪地中海餐廳", "cat": "異國美饌", "area": "甲仙親水公園區", "open": 11.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["希臘沙拉", "西班牙海鮮燉飯", "烤羊排", "橄欖油蒜香蝦", "水果特調"]},
+  {"shop": "甲仙西班牙塔帕斯", "cat": "異國美饌", "area": "甲仙林森路老街", "open": 12.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["西班牙烘蛋", "蒜味辣炒蝦", "伊比利豬火腿", "吉利丁水果酒", "炸花枝圈"]},
+  {"shop": "和安日式丼飯", "cat": "異國美饌", "area": "甲仙和安老街區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["勝丼豬排飯", "牛丼", "親子丼", "炸蝦天婦羅", "海苔味噌湯"]},
+  {"shop": "仙埔泰國船麵", "cat": "異國美饌", "area": "仙埔路美食聚落", "open": 10.5, "close": 19.5, "vip": false, "w": 1, "dishes": ["泰國黑湯船麵", "酸辣豬肉米粉", "炸豬皮", "泰式涼拌海鮮", "椰子水"]},
+  {"shop": "林森路義式披薩", "cat": "異國美饌", "area": "甲仙林森路老街", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["瑪格麗特披薩", "甲仙芋泥起司披薩", "海鮮總匯披薩", "烤雞翅", "凱薩沙拉"]},
+  {"shop": "東安美式排餐", "cat": "異國美饌", "area": "東安客家聚落區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["肋眼牛排", "美式碳烤豬肋排", "酥皮濃湯", "香蒜麵包", "自助沙拉吧"]},
+  {"shop": "山城新加坡肉骨茶", "cat": "異國美饌", "area": "甲仙形象商圈區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["胡椒肉骨茶", "海南雞飯", "油條沾湯", "滷豬腳", "薏米水"]},
+  {"shop": "甲仙土耳其烤肉", "cat": "異國美饌", "area": "甲仙大橋週邊區", "open": 11.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["土耳其旋轉烤肉堡", "香料烤雞肉捲", "中東鷹嘴豆泥", "薯條拼盤", "土耳其紅茶"]},
+  {"shop": "甲仙芋香咖啡館", "cat": "咖啡午茶", "area": "甲仙文化路商圈", "open": 9.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["招牌芋香拿鐵", "芋泥戚風蛋糕", "手沖單品咖啡", "芋頭司康", "起司拿破崙"]},
+  {"shop": "仙山手作甜點屋", "cat": "咖啡午茶", "area": "甲仙形象商圈區", "open": 10.0, "close": 18.5, "vip": false, "w": 1, "dishes": ["芋泥千層蛋糕", "法式檸檬塔", "美式黑咖啡", "焦糖瑪奇朵", "水果鬆餅"]},
+  {"shop": "溪畔景觀咖啡", "cat": "咖啡午茶", "area": "甲仙親水公園區", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["特調冰拿鐵", "鬆餅佐芋泥", "熱卡布奇諾", "梅子氣泡水", "手工餅乾"]},
+  {"shop": "林森路下午茶", "cat": "咖啡午茶", "area": "甲仙林森路老街", "open": 10.5, "close": 18.0, "vip": false, "w": 1, "dishes": ["英式雙人下午茶", "芋頭巴斯克", "伯爵紅茶", "維也納咖啡", "藍莓塔"]},
+  {"shop": "和安好食甜品", "cat": "咖啡午茶", "area": "甲仙和安老街區", "open": 11.0, "close": 18.5, "vip": false, "w": 1, "dishes": ["手作芋圓豆花", "芋泥刨冰", "熱紅豆湯芋圓", "鮮奶燉蛋", "冬瓜檸檬"]},
+  {"shop": "東安樟樹下咖啡", "cat": "咖啡午茶", "area": "東安客家聚落區", "open": 9.5, "close": 17.5, "vip": false, "w": 1, "dishes": ["樟樹冷萃咖啡", "黑糖珍珠拿鐵", "抹茶紅豆蛋糕", "芋泥泡芙", "花草茶"]},
+  {"shop": "楠溪手沖咖啡館", "cat": "咖啡午茶", "area": "甲仙親水公園區", "open": 8.5, "close": 17.5, "vip": false, "w": 1, "dishes": ["阿里山手沖咖啡", "淺焙耶加雪菲", "肉桂捲", "芋頭瑞士卷", "冷泡高山茶"]},
+  {"shop": "仙埔芋泥烘焙坊", "cat": "咖啡午茶", "area": "仙埔路美食聚落", "open": 8.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["爆漿芋泥吐司", "芋頭菠蘿包", "鮮奶拿鐵", "美式咖啡", "芋泥可頌"]},
+  {"shop": "山城貓咪咖啡館", "cat": "咖啡午茶", "area": "小林紀念公園區", "open": 10.5, "close": 18.5, "vip": false, "w": 1, "dishes": ["貓咪拉花拿鐵", "芋泥杯子蛋糕", "冰淇淋布朗尼", "洋甘菊茶", "巧克酥餅"]},
+  {"shop": "甲仙大橋鬆餅屋", "cat": "咖啡午茶", "area": "甲仙大橋週邊區", "open": 10.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["芋泥冰淇淋鬆餅", "蜂蜜比利時鬆餅", "拿鐵咖啡", "水果歐蕾", "微翠綠茶"]},
+  {"shop": "仙城老宅咖啡", "cat": "咖啡午茶", "area": "甲仙林森路老街", "open": 11.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["古早味麵包咖啡", "芋香布丁", "西西里檸檬咖啡", "香草拿鐵", "手工曲奇"]},
+  {"shop": "綠谷庭園咖啡", "cat": "咖啡午茶", "area": "仙埔路美食聚落", "open": 10.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["庭園特調咖啡", "芋泥派", "綜合水果茶", "卡士達千層", "焦糖布丁"]},
+  {"shop": "芋見幸福甜點專賣", "cat": "咖啡午茶", "area": "甲仙文化路商圈", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["幸福芋泥塔", "芋頭蒙布朗", "摩卡咖啡", "玫瑰蜜桃茶", "舒芙蕾鬆餅"]},
+  {"shop": "和安手作鬆餅", "cat": "咖啡午茶", "area": "甲仙和安老街區", "open": 11.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["鮮奶油芋泥鬆餅", "巧克力香蕉鬆餅", "美式黑咖啡", "柚子氣泡飲", "奶蓋綠茶"]},
+  {"shop": "仙山微風茶館", "cat": "咖啡午茶", "area": "甲仙形象商圈區", "open": 9.5, "close": 18.0, "vip": false, "w": 1, "dishes": ["高山烏龍茶", "芋香綠豆糕", "梅子茶點", "東方美人茶", "客家擂茶"]},
+  {"shop": "甲仙梅子冰品茶飲", "cat": "咖啡午茶", "area": "甲仙文化路商圈", "open": 9.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["甲仙梅汁剉冰", "梅子綠茶", "芋頭冰沙", "檸檬愛玉", "黑糖粉圓冰"]},
+  {"shop": "東安藝文咖啡", "cat": "咖啡午茶", "area": "東安客家聚落區", "open": 10.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["藝妓手沖咖啡", "芋香磅蛋糕", "榛果拿鐵", "日月潭紅茶", "司康三合一"]},
+  {"shop": "楠溪古早味甜湯", "cat": "咖啡午茶", "area": "甲仙親水公園區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["熱芋頭花生湯", "燒仙草", "芋圓紅豆湯", "黑糖銀耳湯", "桂圓蓮子湯"]},
+  {"shop": "仙埔精品咖啡", "cat": "咖啡午茶", "area": "仙埔路美食聚落", "open": 9.0, "close": 17.5, "vip": false, "w": 1, "dishes": ["精品耶加雪菲", "義式濃縮咖啡", "法式可頌", "芋泥吐司盒子", "抹茶拿鐵"]},
+  {"shop": "山城午後時光咖啡", "cat": "咖啡午茶", "area": "甲仙大橋週邊區", "open": 10.5, "close": 18.5, "vip": false, "w": 1, "dishes": ["午後拿鐵", "芋頭生乳卷", "焦糖泡芙", "桂花烏龍茶", "巧克力拿鐵"]}
+];
+let audioCtx = null, soundOn = true, isSpinning = false;
+function initAudio() { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }
+function togSnd() { soundOn = !soundOn; document.getElementById('sndBtn').textContent = soundOn ? '🔊 音效開' : '🔇 音效關'; if (soundOn) { initAudio(); playTone(523.25, 'sine', 0.08, 0.15); } }
+function playTone(freq, type, dur, vol = 0.2, delay = 0) { if (!soundOn) return; initAudio(); if (!audioCtx) return; const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay); gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(audioCtx.currentTime + delay); osc.stop(audioCtx.currentTime + delay + dur); }
+function playTickSound() { playTone(800, 'triangle', 0.03, 0.08); }
+function playStopSound(s) { const f = [330, 392, 523.25]; playTone(f[s] || 440, 'sine', 0.14, 0.22); }
+function playJackpotSound() { [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50].forEach((f, i) => playTone(f, 'triangle', 0.18, 0.25, i * 0.1)); }
+function playWahLose() { playTone(311.13, 'sawtooth', 0.25, 0.15, 0); playTone(293.66, 'sawtooth', 0.25, 0.15, 0.22); playTone(277.18, 'sawtooth', 0.45, 0.15, 0.44); }
+function fireConfetti() { const c = document.getElementById('confettiCanvas'), ctx = c.getContext('2d'); c.width = window.innerWidth; c.height = window.innerHeight; const cols = ['#ffd700','#e94560','#00b894','#0984e3','#ffe066','#ffffff']; const ps = Array.from({length:90},()=>({x:Math.random()*c.width,y:Math.random()*c.height-c.height,w:Math.random()*8+5,h:Math.random()*5+3,color:cols[Math.floor(Math.random()*cols.length)],vy:Math.random()*3+2.5,vx:Math.random()*2-1,rot:Math.random()*360,vrot:Math.random()*6-3})); let f=0; function loop(){ ctx.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.rot+=p.vrot;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();}); if(++f<130) requestAnimationFrame(loop); else ctx.clearRect(0,0,c.width,c.height); } loop(); }
+function nowH() { const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+function fmtH(h) { return `${String(Math.floor(h)%24).padStart(2,'0')}:${String(Math.round((h-Math.floor(h))*60)).padStart(2,'0')}`; }
+function isOpenNow(s) { const cur = nowH(); return s.close > s.open ? (cur >= s.open && cur < s.close) : (cur >= s.open || cur < s.close); }
+function updateClock() { const d = new Date(); document.getElementById('liveClock').textContent = `🕒 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; updateCount(); }
+function getPool() { const cat = document.getElementById('catSelect').value, onlyOpen = document.getElementById('openCheck').checked; return shopsV6.filter(s => (cat === 'all' || s.cat === cat) && (!onlyOpen || isOpenNow(s))); }
+function updateCount() { const p = getPool(); document.getElementById('countText').textContent = `符合條件：${p.length} 家名店（${p.length * 5} 道菜）`; }
+function pickWeighted(pool) { const t = pool.reduce((a,s)=>a+(s.w||1),0); let r = Math.random()*t; for(const s of pool){ r-=(s.w||1); if(r<=0) return s; } return pool[pool.length-1]; }
+function buildReel(id, items, fin) { const st = document.getElementById(id), list = [...items, fin]; st.innerHTML = list.map(h=>`<div class="reel-item">${h}</div>`).join(''); st.style.transition='none'; st.style.transform='translateY(0px)'; return list.length-1; }
+function animateReel(id, idx, dur, step) { return new Promise(res=>{ const st = document.getElementById(id); let tc=0; const tm = setInterval(()=>{ if(++tc%2===0) playTickSound(); },85); requestAnimationFrame(()=>requestAnimationFrame(()=>{ st.style.transition=`transform ${dur}ms cubic-bezier(0.15,0.85,0.25,1)`; st.style.transform=`translateY(-${idx*106}px)`; })); setTimeout(()=>{ clearInterval(tm); playStopSound(step); res(); }, dur); }); }
+async function spinV6() {
+  if (isSpinning) return; const pool = getPool(); if (!pool.length) { alert('目前時段沒有符合條件的營業中店家！'); return; }
+  initAudio(); isSpinning = true; const btn = document.getElementById('spinBtn'), mac = document.getElementById('machineBox'), box = document.getElementById('resBox');
+  btn.disabled = true; btn.textContent = '🎰 命運轉動中...'; mac.classList.remove('win-glow'); box.style.display = 'none';
+  const chosen = pickWeighted(pool), hitDish = chosen.dishes[Math.floor(Math.random()*chosen.dishes.length)], openSt = isOpenNow(chosen);
+  const d1 = Array.from({length:14},()=>{ const r=shopsV6[Math.floor(Math.random()*shopsV6.length)]; return `🍽️<br>${r.dishes[Math.floor(Math.random()*r.dishes.length)]}`; });
+  const d2 = Array.from({length:18},()=>`🏪<br>${shopsV6[Math.floor(Math.random()*shopsV6.length)].shop}`);
+  const d3 = Array.from({length:22},(_,i)=>i%2===0?'🟢<br>營業中':'🔴<br>休息中');
+  const i1 = buildReel('st1',d1,`🍽️<br>${hitDish}`), i2 = buildReel('st2',d2,`🏪<br>${chosen.shop}`), i3 = buildReel('st3',d3,openSt?'🟢<br>營業中':'🔴<br>休息中');
+  await Promise.all([animateReel('st1',i1,1300,0), animateReel('st2',i2,1800,1), animateReel('st3',i3,2300,2)]);
+  box.style.display='block'; box.className = openSt ? 'result-card' : 'result-card closed';
+  document.getElementById('resText').innerHTML = openSt ? `🎉 恭喜抽中：【${chosen.shop}】的「<span style="color:#ffd700;">${hitDish}</span>」！` : `😅 抽中【${chosen.shop}】的「${hitDish}」，但目前非營業時間`;
+  document.getElementById('resHours').textContent = `${chosen.cat}｜${chosen.area}｜營業時間：${fmtH(chosen.open)} - ${fmtH(chosen.close)}`;
+  document.getElementById('resTags').innerHTML = chosen.dishes.map(d=>`<span class="dtag ${d===hitDish?'hit':''}">${d===hitDish?'★ '+d:d}</span>`).join('');
+  const mq = encodeURIComponent(`高雄市甲仙區 ${chosen.shop}`), sm = `我剛在【SpinLife 轉生活・甲仙百大美食拉霸機】抽中「${chosen.shop}」的招牌菜【${hitDish}】！`;
+  document.getElementById('resAction').innerHTML = `<a class="btn-map" href="https://google.com{mq}" target="_blank">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText('${sm.replace(/'/g,"\\'")}')">📤 分享給朋友</button>`;
+  if (openSt) { mac.classList.add('win-glow'); playJackpotSound(); fireConfetti(); } else playWahLose();
+  btn.disabled = false; btn.textContent = '甲仙美食，再轉一次！'; isSpinning = false;
+}
+function copyShareText(t) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>alert('✅ 已複製美食戰果！')).catch(()=>fallbackCopy(t)); else fallbackCopy(t); }
+function fallbackCopy(t) { const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');alert('✅ 已複製美食戰果！');}catch(e){alert(t);} document.body.removeChild(ta); }
+updateClock(); setInterval(updateClock, 15000);
+</script>
+</body>
+</html>

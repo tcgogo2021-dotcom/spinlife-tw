@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpinLife 轉生活｜高雄市旗津區・百大美食拉霸機</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
+  body { margin: 0; padding: 12px 6px; background: linear-gradient(135deg, #141424 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+  .top-bar { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 6px; gap: 4px; }
+  .home-btn { background: #ffd700; color: #1a1a2e; font-size: 12px; font-weight: 900; padding: 4px 10px; border-radius: 20px; text-decoration: none; white-space: nowrap; }
+  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; }
+  .snd-btn { background: rgba(255,255,255,0.15); border: 1px solid #ffd700; color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+  .header { text-align: center; margin-bottom: 10px; }
+  .header h1 { margin: 0; font-size: 20px; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.4); }
+  .header p { margin: 3px 0 0; font-size: 11px; color: #b0b8d1; }
+  .main-arena { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 6px; width: 100%; max-width: 960px; }
+  .ad-column { flex: 0 0 21%; max-width: 175px; min-width: 72px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .ad-card { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.4); border-radius: 10px; padding: 6px 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-decoration: none; color: #fff; min-height: 72px; }
+  .ad-card.vacant { border: 1px dashed rgba(255,255,255,0.3); background: rgba(255,255,255,0.03); cursor: pointer; }
+  .ad-tag { font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 6px; margin-bottom: 3px; background: #ffd700; color: #1a1a2e; }
+  .ad-card.vacant .ad-tag { background: rgba(255,255,255,0.15); color: #bbb; }
+  .ad-title { font-size: 11px; font-weight: bold; line-height: 1.2; margin-bottom: 2px; }
+  .ad-sub { font-size: 9px; color: #ffe066; }
+  .center-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .filter-panel { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 10px; width: 100%; margin-bottom: 10px; }
+  select { width: 100%; padding: 8px; border-radius: 8px; border: none; background: #fff; color: #1a1a2e; font-size: 13px; font-weight: bold; outline: none; }
+  .open-row { margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .machine { background: #e94560; padding: 14px 8px; border-radius: 18px; width: 100%; border: 3px solid #ffd700; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+  .machine.win-glow { animation: winPulse 0.6s ease-in-out 3; }
+  @keyframes winPulse { 0%, 100% { box-shadow: 0 0 15px #ffd700; } 50% { box-shadow: 0 0 38px #fff, 0 0 55px #ffd700; } }
+  .slots { display: flex; gap: 5px; background: #0f3460; padding: 10px 6px; border-radius: 10px; }
+  .slot-win { flex: 1; background: #fff; color: #1a1a2e; border-radius: 8px; height: 106px; position: relative; overflow: hidden; box-shadow: inset 0 8px 10px -6px rgba(0,0,0,0.4), inset 0 -8px 10px -6px rgba(0,0,0,0.4); }
+  .slot-label { font-size: 9px; color: #fff; background: rgba(15,52,96,0.9); padding: 1px 6px; border-radius: 6px; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-weight: bold; z-index: 5; white-space: nowrap; }
+  .reel-strip { position: absolute; top: 0; left: 0; width: 100%; will-change: transform; }
+  .reel-item { height: 106px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16px 3px 4px; font-size: 13px; font-weight: 900; line-height: 1.2; color: #1a1a2e; }
+  .btn-spin { width: 100%; margin-top: 14px; padding: 14px; font-size: 16px; font-weight: bold; color: #1a1a2e; background: #ffd700; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 0 #b39700; }
+  .btn-spin:disabled { background: #888; box-shadow: none; color: #ccc; }
+  .result-card { display: none; margin-top: 12px; background: rgba(255,255,255,0.12); border: 1.5px solid #ffd700; border-radius: 12px; padding: 12px; width: 100%; text-align: center; }
+  .result-card.closed { border-color: #ff6b6b; background: rgba(255,75,75,0.15); }
+  .dish-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 8px 0; }
+  .dtag { background: rgba(255,255,255,0.15); padding: 2px 7px; border-radius: 10px; font-size: 11px; }
+  .dtag.hit { background: #ffd700; color: #1a1a2e; font-weight: bold; }
+  .act-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .btn-map { display: inline-block; background: #00b894; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+  .btn-share { background: #0984e3; color: #fff; border: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .footer-biz { margin-top: 16px; text-align: center; font-size: 11px; color: #8c96b5; }
+  .footer-biz a { color: #ffd700; text-decoration: underline; font-weight: bold; }
+  #confettiCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="top-bar">
+  <a class="home-btn" href="../../../../index.html">🏠 回總部大廳</a>
+  <span class="clock-badge" id="liveClock">🕒 --:--</span>
+  <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
+</div>
+<div class="header">
+  <h1>🎰 高雄市旗津區・百大美食拉霸機</h1>
+  <p>5 大精選分類 × 每類限量 20 席 × 嚴選 500 道招牌菜</p>
+</div>
+<div class="main-arena">
+  <div class="ad-column">
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">旗津創始席位</div><div class="ad-sub">點擊加LINE洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">旗津老街商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">旗津海產街區</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">旗津輪渡站周邊</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">旗后觀光市場</div><div class="ad-sub">限額 10 席洽談</div></a>
+  </div>
+  <div class="center-stage">
+    <div class="filter-panel">
+      <select id="catSelect" onchange="updateCount()">
+        <option value="all">🎲 1. 美食隨機抽（全區 100 家總池）</option>
+        <option value="人氣小吃">🥢 2. 人氣小吃（限量 20 家）</option>
+        <option value="台味合菜">🇹🇼 3. 台味合菜（限量 20 家）</option>
+        <option value="鍋物燒烤">🍲 4. 鍋物燒烤（限量 20 家）</option>
+        <option value="異國美饌">🌍 5. 異國美饌（限量 20 家）</option>
+        <option value="咖啡午茶">☕ 6. 咖啡午茶（限量 20 家）</option>
+      </select>
+      <div class="open-row">
+        <label style="display:flex; align-items:center; gap:5px; font-size:12px; color:#ffe066; font-weight:bold; cursor:pointer;"><input type="checkbox" id="openCheck" onchange="updateCount()" style="width:15px;height:15px;"> 🟢 僅抽目前營業中</label>
+        <span id="countText" style="font-size:11px; color:#b0b8d1; align-self:flex-end;">統計中...</span>
+      </div>
+    </div>
+    <div class="machine" id="machineBox">
+      <div class="slots">
+        <div class="slot-win"><span class="slot-label">第一軸・菜色</span><div class="reel-strip" id="st1"><div class="reel-item">🍽️<br>準備開轉</div></div></div>
+        <div class="slot-win"><span class="slot-label">第二軸・店家</span><div class="reel-strip" id="st2"><div class="reel-item">🏪<br>旗津好店</div></div></div>
+        <div class="slot-win"><span class="slot-label">第三軸・狀態</span><div class="reel-strip" id="st3"><div class="reel-item">⏰<br>即時對時</div></div></div>
+      </div>
+      <button class="btn-spin" id="spinBtn" onclick="spinV6()">旗津美食，開轉！</button>
+    </div>
+    <div class="result-card" id="resBox">
+      <div id="resText" style="font-weight:bold;font-size:14px;"></div>
+      <div id="resHours" style="font-size:12px;color:#ccc;margin-top:4px;"></div>
+      <div class="dish-tags" id="resTags"></div>
+      <div class="act-row" id="resAction"></div>
+    </div>
+  </div>
+  <div class="ad-column">
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">旗津海岸公園區</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">風車公園周邊區</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">中洲漁港周邊</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">旗津海水浴場區</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">旗后燈塔景點區</div><div class="ad-sub">限額 10 席洽談</div></a>
+  </div>
+</div>
+<div class="footer-biz">營運示範站：高雄市旗津區｜<a href="javascript:void(0)" onclick="location.href=encodeURI('../../../99_公司總部與招商資料/轉生活創業與招商簡報.html')">📊 查看創始商家招商簡報</a></div>
+<script>
+const shopsV6 = [
+  {"shop": "旗津番茄切盤老店", "cat": "人氣小吃", "area": "旗津老街商圈", "open": 10.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["薑汁番茄切盤", "古早味黑輪", "赤肉羹", "烤魷魚", "地瓜球"]},
+  {"shop": "正家興波士頓派", "cat": "人氣小吃", "area": "旗津輪渡站周邊", "open": 9.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["藍莓波士頓派", "巧克力波士頓派", "鮮奶波士頓派", "草莓波士頓派", "橘子波士頓派"]},
+  {"shop": "旗津鴨角白糖粿", "cat": "人氣小吃", "area": "旗津老街商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["花生白糖粿", "芝麻白糖粿", "抹茶白糖粿", "古早味番薯餅", "炸地瓜"]},
+  {"shop": "旗津椪騷椪餅", "cat": "人氣小吃", "area": "旗津老街商圈", "open": 10.5, "close": 19.5, "vip": false, "w": 1, "dishes": ["傳統黑糖椪餅", "芝麻椪餅", "鮮奶椪餅", "蔥花椪餅", "花生椪餅"]},
+  {"shop": "旗津老街胡椒餅", "cat": "人氣小吃", "area": "旗津輪渡站周邊", "open": 12.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["炭烤胡椒餅", "芝麻蔥花餅", "鮮肉胡椒餅", "咖哩肉餅", "甜豆沙餅"]},
+  {"shop": "旗津手工花枝丸店", "cat": "人氣小吃", "area": "旗后觀光市場", "open": 9.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["現炸花枝丸", "花枝蝦餅", "花枝排", "墨魚丸", "香菇丸"]},
+  {"shop": "旗津香烤魷魚專賣", "cat": "人氣小吃", "area": "旗津老街商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["醬燒大魷魚", "蒜味烤魷魚", "辣味烤魷魚", "烤魷魚頭", "烤花枝軟絲"]},
+  {"shop": "旗后老牌切仔麵", "cat": "人氣小吃", "area": "旗后觀光市場", "open": 7.0, "close": 15.0, "vip": false, "w": 1, "dishes": ["古早味切仔麵", "燙魷魚", "骨仔肉湯", "滷豬腳", "生腸切盤"]},
+  {"shop": "旗津海鮮肉圓店", "cat": "人氣小吃", "area": "旗津老街商圈", "open": 10.5, "close": 19.0, "vip": false, "w": 1, "dishes": ["蝦仁肉圓", "鮮肉肉圓", "香菇肉羹", "四神湯", "貢丸湯"]},
+  {"shop": "旗津渡船頭肉羹麵", "cat": "人氣小吃", "area": "旗津輪渡站周邊", "open": 6.5, "close": 14.0, "vip": false, "w": 1, "dishes": ["赤肉羹麵", "香菇肉羹米粉", "滷肉飯", "燙青菜", "滷蛋豆干"]},
+  {"shop": "旗津老街大腸包小腸", "cat": "人氣小吃", "area": "旗津老街商圈", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["炭烤大腸包小腸", "蒜味香腸", "烤糯米腸", "酸菜香腸", "辣味香腸"]},
+  {"shop": "旗津手工麵線羹", "cat": "人氣小吃", "area": "旗后觀光市場", "open": 8.0, "close": 17.0, "vip": false, "w": 1, "dishes": ["蚵仔大腸麵線", "魚丸麵線羹", "花枝羹麵線", "肉羹麵線", "綜合麵線羹"]},
+  {"shop": "旗津海岸涼麵店", "cat": "人氣小吃", "area": "旗津海岸公園區", "open": 9.5, "close": 18.0, "vip": false, "w": 1, "dishes": ["麻醬涼麵", "蒜味涼麵", "蒸肉圓", "竹筍湯", "貢丸菜頭湯"]},
+  {"shop": "中洲漁港鮮魚湯", "cat": "人氣小吃", "area": "中洲漁港周邊", "open": 6.0, "close": 14.0, "vip": false, "w": 1, "dishes": ["鮮魚味噌湯", "薑絲鱸魚湯", "海鮮粥", "煎魚肚", "肉燥飯"]},
+  {"shop": "中洲古早味米粉湯", "cat": "人氣小吃", "area": "中洲漁港周邊", "open": 6.5, "close": 13.5, "vip": false, "w": 1, "dishes": ["旗魚米粉湯", "炸紅糟肉", "炸豆腐", "燙花枝", "燙蚵仔"]},
+  {"shop": "旗津沙灘炸雞排", "cat": "人氣小吃", "area": "旗津海水浴場區", "open": 14.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["酥皮大雞排", "鹽酥雞", "炸魷魚圈", "甘梅地瓜", "炸四季豆"]},
+  {"shop": "旗津香酥臭豆腐", "cat": "人氣小吃", "area": "旗后觀光市場", "open": 14.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["香酥臭豆腐", "泡菜臭豆腐", "麻辣臭豆腐", "豆腐羹", "炸天婦羅"]},
+  {"shop": "旗津小林水煎包", "cat": "人氣小吃", "area": "旗津老街商圈", "open": 6.0, "close": 12.0, "vip": false, "w": 1, "dishes": ["高麗菜水煎包", "鮮肉水煎包", "韭菜水煎包", "蔥花大餅", "豆漿"]},
+  {"shop": "旗津燈塔古早味肉燥飯", "cat": "人氣小吃", "area": "旗后燈塔景點區", "open": 10.0, "close": 18.5, "vip": false, "w": 1, "dishes": ["古早味肉燥飯", "爌肉飯", "虱目魚皮湯", "滷豆腐", "滷貢丸"]},
+  {"shop": "旗津老街蚵仔煎", "cat": "人氣小吃", "area": "旗津老街商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["脆皮蚵仔煎", "蝦仁煎", "花枝煎", "綜合煎", "蛤蜊湯"]},
+  {"shop": "鴨角海產餐廳", "cat": "台味合菜", "area": "旗津老街商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["蒜泥蒸大蝦", "清蒸龍虎斑", "炒海瓜子", "蜂巢蝦", "海鮮炒麵"]},
+  {"shop": "旗津海產街旗角餐廳", "cat": "台味合菜", "area": "旗津海產街區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["鹽蒸大蝦", "清蒸海鮮魚", "避風塘炒蟹", "炒水蓮", "海鮮火鍋"]},
+  {"shop": "金聖春海產", "cat": "台味合菜", "area": "中洲漁港周邊", "open": 11.0, "close": 14.5, "vip": false, "w": 1, "dishes": ["螃蟹粥", "烤文蛤", "清蒸鮮魚", "酥炸銀魚", "炒大蚵"]},
+  {"shop": "旗后海產大飯店", "cat": "台味合菜", "area": "旗后觀光市場", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["鐵板干貝", "蒜泥龍蝦", "鳳梨蝦球", "生魚片拼盤", "鮮魚湯"]},
+  {"shop": "萬三小吃部", "cat": "台味合菜", "area": "風車公園周邊區", "open": 10.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["熱炒海瓜子", "炸蝦捲", "白灼蝦", "蔥爆牛肉", "炒高麗菜"]},
+  {"shop": "萬二小吃館", "cat": "台味合菜", "area": "風車公園周邊區", "open": 10.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["炒螺肉", "酥炸小卷", "清蒸花蟹", "三杯雞", "炒山蘇"]},
+  {"shop": "海產大王旗津店", "cat": "台味合菜", "area": "旗津海產街區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["清蒸石斑魚", "蒜泥鮑魚", "紅燒海參", "炒花枝", "吻仔魚羹"]},
+  {"shop": "旗津風車海產", "cat": "台味合菜", "area": "風車公園周邊區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["鹽烤大蝦", "炒海鮮麵", "宮保雞丁", "海鮮卷", "白灼風螺"]},
+  {"shop": "中洲漁港海鮮餐廳", "cat": "台味合菜", "area": "中洲漁港周邊", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["龍蝦三吃", "生魚片總匯", "清蒸紅頭仔", "炒蛤蜊", "海鮮羹"]},
+  {"shop": "旗津老街海鮮館", "cat": "台味合菜", "area": "旗津老街商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["醬爆小卷", "九層塔炒蛤蜊", "蒜泥大蝦", "蒸螃蟹", "炒空心菜"]},
+  {"shop": "旗津海岸合菜館", "cat": "台味合菜", "area": "旗津海岸公園區", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["烤軟絲", "三杯小卷", "清蒸鮮魚", "海鮮炒飯", "蒜泥豬腳"]},
+  {"shop": "中洲海鮮合菜莊", "cat": "台味合菜", "area": "中洲漁港周邊", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["炒螃蟹", "蒜燒鮮魚", "鹽酥蝦", "三杯中卷", "海鮮豆腐煲"]},
+  {"shop": "旗后老牌海產館", "cat": "台味合菜", "area": "旗后觀光市場", "open": 10.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["五柳枝鮮魚", "生魚片拼盤", "烤大蝦", "鹽酥小卷", "石斑魚湯"]},
+  {"shop": "旗津港邊海產店", "cat": "台味合菜", "area": "旗津輪渡站周邊", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["炒風螺", "清蒸包公魚", "蒜泥白肉", "炒高麗菜", "海鮮炒米粉"]},
+  {"shop": "旗津灣合菜餐廳", "cat": "台味合菜", "area": "旗津海水浴場區", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["鐵板牛柳", "糖醋鮮魚", "蒜泥蝦", "炒野蓮", "薑絲蛤蜊湯"]},
+  {"shop": "旗津海味合菜館", "cat": "台味合菜", "area": "旗津海產街區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["鹽焗蝦", "炒海瓜子", "香煎白帶魚", "三杯花枝", "海菜蛋花湯"]},
+  {"shop": "旗津燈塔海產餐廳", "cat": "台味合菜", "area": "旗后燈塔景點區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["清蒸活蝦", "酥炸蚵仔酥", "鐵板豆腐", "蔥爆羊肉", "魚骨湯"]},
+  {"shop": "旗津澎坊合菜店", "cat": "台味合菜", "area": "旗津輪渡站周邊", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["金沙中卷", "鳳梨蝦球", "鹽烤鮮魚", "炒大腸", "蛤蜊冬瓜湯"]},
+  {"shop": "旗津第一海產店", "cat": "台味合菜", "area": "旗津老街商圈", "open": 10.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["蒜泥九孔", "清蒸龍膽石斑", "避風塘蝦", "炒水蓮", "鮮魚薑絲湯"]},
+  {"shop": "中洲海味合菜店", "cat": "台味合菜", "area": "中洲漁港周邊", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["炒風螺", "清蒸三點蟹", "酥炸魚排", "蔥爆牛肉", "鮮蚵豆腐湯"]},
+  {"shop": "旗津海岸石頭火鍋", "cat": "鍋物燒烤", "area": "旗津海岸公園區", "open": 11.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["招牌石頭火鍋", "海鮮總匯盤", "霜降牛火鍋", "炒牛肉", "手工花枝漿"]},
+  {"shop": "旗津老街海鮮燒烤", "cat": "鍋物燒烤", "area": "旗津老街商圈", "open": 16.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["烤生蠔", "烤大蝦", "烤軟絲", "烤牛肉串", "烤玉蜀黍"]},
+  {"shop": "風車海鮮燒烤場", "cat": "鍋物燒烤", "area": "風車公園周邊區", "open": 17.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["炭烤海鮮拼盤", "烤草蝦", "烤蛤蜊", "烤雞肉串", "烤秋刀魚"]},
+  {"shop": "旗津海港日式燒肉", "cat": "鍋物燒烤", "area": "旗津輪渡站周邊", "open": 17.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["鹽選和牛燒肉", "烤豬五花", "醬燒大腸頭", "炭烤草蝦", "烤干貝"]},
+  {"shop": "旗津海鮮麻辣鍋", "cat": "鍋物燒烤", "area": "旗津海產街區", "open": 11.5, "close": 23.0, "vip": false, "w": 1, "dishes": ["麻辣鴨血鍋", "酸菜白肉鍋", "海鮮總匯火鍋", "麻辣牛五花", "手工蝦仁漿"]},
+  {"shop": "旗津火烤兩吃專賣店", "cat": "鍋物燒烤", "area": "旗津海水浴場區", "open": 12.0, "close": 22.5, "vip": false, "w": 1, "dishes": ["鮮蝦火烤兩吃", "烤牛肉片", "韓式五花肉", "海鮮鍋底", "烤小卷"]},
+  {"shop": "中洲漁港海鮮鍋", "cat": "鍋物燒烤", "area": "中洲漁港周邊", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["龍蝦海鮮鍋", "鮮魚味噌鍋", "牛肉涮涮鍋", "豬肉切片鍋", "海鮮蔬菜盤"]},
+  {"shop": "旗津海風露天燒烤", "cat": "鍋物燒烤", "area": "旗津海岸公園區", "open": 17.5, "close": 24.0, "vip": false, "w": 1, "dishes": ["炭烤鮮蚵", "炭烤牛排", "烤香腸", "烤泰國蝦", "烤雞翅"]},
+  {"shop": "旗津海景精緻火鍋", "cat": "鍋物燒烤", "area": "旗后燈塔景點區", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["日式昆布海鮮鍋", "香濃牛奶鍋", "霜降牛肉鍋", "梅花豬肉鍋", "海鮮大拼盤"]},
+  {"shop": "旗后串燒屋", "cat": "鍋物燒烤", "area": "旗后觀光市場", "open": 17.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["醬燒雞肉串", "烤豬肉蔥卷", "烤鯖魚", "烤玉米筍", "炭烤大腸包小腸"]},
+  {"shop": "旗津原味海鮮燒烤", "cat": "鍋物燒烤", "area": "旗津老街商圈", "open": 16.5, "close": 23.5, "vip": false, "w": 1, "dishes": ["原味烤生蠔", "烤風螺", "烤花枝", "烤大蝦", "烤四季豆"]},
+  {"shop": "旗津海鮮砂鍋魚頭", "cat": "鍋物燒烤", "area": "旗津海產街區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["沙茶砂鍋魚頭", "鮮蝦拼盤", "豬肉片", "手工魚餃", "高麗菜"]},
+  {"shop": "旗津平價小火鍋", "cat": "鍋物燒烤", "area": "旗津輪渡站周邊", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["大腸臭臭鍋", "海鮮豆腐鍋", "泡菜豬肉鍋", "麻辣牛肉鍋", "沙茶牛肉鍋"]},
+  {"shop": "旗津海灣燒烤 Bar", "cat": "鍋物燒烤", "area": "旗津海水浴場區", "open": 18.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["美式烤豬肋排", "烤大蝦", "炭烤牛肉串", "烤雞腿肉", "醬烤魷魚"]},
+  {"shop": "旗津港式打邊爐", "cat": "鍋物燒烤", "area": "中洲漁港周邊", "open": 17.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["港式海鮮邊爐", "手工打蝦滑", "招牌牛肉片", "鮮魚切片", "炸響鈴"]},
+  {"shop": "風車燒肉亭", "cat": "鍋物燒烤", "area": "風車公園周邊區", "open": 17.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["牛五花燒肉丼", "烤豚肉", "烤鯖魚", "炭烤香腸", "烤杏鮑菇"]},
+  {"shop": "旗津炭火海鮮燒烤", "cat": "鍋物燒烤", "area": "旗津老街商圈", "open": 17.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["炭烤生蠔", "炭烤海蝦", "炭烤蛤蜊", "醬燒中卷", "烤豬肉串"]},
+  {"shop": "旗津石頭鴛鴦鍋", "cat": "鍋物燒烤", "area": "旗后觀光市場", "open": 11.5, "close": 22.5, "vip": false, "w": 1, "dishes": ["麻辣鴛鴦鍋", "石頭爆炒牛肉鍋", "鮮蝦海鮮盤", "手工花枝丸", "凍豆腐"]},
+  {"shop": "旗津渡船頭日式串燒", "cat": "鍋物燒烤", "area": "旗津輪渡站周邊", "open": 17.5, "close": 24.0, "vip": false, "w": 1, "dishes": ["鹽烤雞翅", "明太子雞肉串", "烤秋刀魚", "烤筊白筍", "醬燒豬肉串"]},
+  {"shop": "旗津海濱薑母鴨", "cat": "鍋物燒烤", "area": "中洲漁港周邊", "open": 16.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["炭燒薑母鴨", "鴨肉丸", "高麗菜", "麵線", "鴨血"]},
+  {"shop": "旗津泰式海鮮料理", "cat": "異國美饌", "area": "旗津老街商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["泰式酸辣蝦湯", "月亮蝦餅", "椒麻雞", "涼拌海鮮", "泰式空心菜"]},
+  {"shop": "旗津義式海鮮餐廳", "cat": "異國美饌", "area": "旗津海岸公園區", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["西西里海鮮義大利麵", "青醬鮮蝦燉飯", "瑪格麗特披薩", "白酒蛤蜊麵", "主廚濃湯"]},
+  {"shop": "旗津美式海景餐廳", "cat": "異國美饌", "area": "旗津海水浴場區", "open": 11.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["巨無霸海鮮堡", "美式炸雞籃", "雙層起司牛肉堡", "烤 BBQ 豬肋排", "松露薯條"]},
+  {"shop": "旗津海灣越南美食", "cat": "異國美饌", "area": "旗津輪渡站周邊", "open": 10.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["越式鮮蝦河粉", "越南法國麵包", "涼拌木瓜絲", "炸春捲", "鮮蝦生春捲"]},
+  {"shop": "旗津日式海鮮居酒屋", "cat": "異國美饌", "area": "旗津老街商圈", "open": 17.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["綜合生魚片丼", "烤鯖魚定食", "炸蝦天婦羅", "唐揚雞塊", "鮭魚握壽司"]},
+  {"shop": "旗津墨西哥海鮮餐廳", "cat": "異國美饌", "area": "旗津海水浴場區", "open": 12.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["鮮蝦塔可餅", "海鮮起司薄餅", "墨西哥捲餅", "莎莎醬玉米片", "烤雞肉塔可"]},
+  {"shop": "旗津印尼海鮮小店", "cat": "異國美饌", "area": "中洲漁港周邊", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["印尼炒飯", "巴東牛肉", "串燒沙嗲", "印尼炒麵", "炸香蕉"]},
+  {"shop": "旗津韓式海鮮料理", "cat": "異國美饌", "area": "旗津老街商圈", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["韓式海鮮煎餅", "豆腐海鮮鍋", "韓式炸雞", "石鍋拌飯", "泡菜炒豬肉"]},
+  {"shop": "旗津地中海海鮮餐廳", "cat": "異國美饌", "area": "旗津海岸公園區", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["西班牙海鮮燉飯", "地中海烤魚", "蒜味炒蝦", "地中海沙拉", "烤麵包"]},
+  {"shop": "旗津義式窯烤披薩", "cat": "異國美饌", "area": "旗津老街商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["海鮮總匯披薩", "辣味培根披薩", "燻雞起司披薩", "四起司披薩", "蒜味麵包"]},
+  {"shop": "旗津日式拉麵館", "cat": "異國美饌", "area": "旗津輪渡站周邊", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["海鮮豚骨拉麵", "地獄麻辣拉麵", "日式叉燒拉麵", "日式煎餃", "溏心蛋"]},
+  {"shop": "旗津新加坡海鮮食堂", "cat": "異國美饌", "area": "中洲漁港周邊", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["星洲辣椒蟹", "海南雞飯", "肉骨茶", "叻沙海鮮麵", "炒蘿蔔糕"]},
+  {"shop": "旗津土耳其烤肉專賣", "cat": "異國美饌", "area": "旗津老街商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["沙威瑪沙拉", "烤牛肉沙威瑪", "烤雞肉捲餅", "土耳其香料薯條", "土耳其奶茶"]},
+  {"shop": "旗津美式餐酒館", "cat": "異國美饌", "area": "旗津海水浴場區", "open": 17.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["水牛城辣雞翅", "炸魚薯條", "醬燒牛肉堡", "海鮮拼盤", "洋蔥圈"]},
+  {"shop": "旗津法式小館", "cat": "異國美饌", "area": "旗后燈塔景點區", "open": 12.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["法式白酒蒸蛤蜊", "主廚海鮮濃湯", "煎鱸魚佐奶油醬", "羅勒牛排", "油封鴨腿"]},
+  {"shop": "旗津泰國蝦海鮮專賣", "cat": "異國美饌", "area": "風車公園周邊區", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["泰式檸檬蝦", "泰式胡椒蝦", "泰式冬蔭功湯", "打拋豬肉飯", "綠咖哩雞"]},
+  {"shop": "旗津印度咖哩專賣", "cat": "異國美饌", "area": "旗津輪渡站周邊", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["海鮮奶油咖哩", "印度烤餅", "雞肉瑪薩拉", "印度香料飯", "炸蔬菜餅"]},
+  {"shop": "旗津夏威夷Poke飯", "cat": "異國美饌", "area": "旗津海水浴場區", "open": 10.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["鮭魚波奇飯", "鮪魚波奇飯", "鮮蝦波奇飯", "雞肉波奇飯", "豆腐波奇飯"]},
+  {"shop": "旗津西班牙Tapas館", "cat": "異國美饌", "area": "旗津老街商圈", "open": 12.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["西班牙蒜味蝦", "烤墨魚飯", "西班牙馬鈴薯蛋餅", "炸花枝圈", "桑格利亞燉肉"]},
+  {"shop": "旗津港式茶餐廳", "cat": "異國美饌", "area": "旗后觀光市場", "open": 10.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["港式臘味煲仔飯", "鮮蝦燒賣", "水晶蝦餃", "冰火菠蘿油", "港式絲襪奶茶"]},
+  {"shop": "旗津海景咖啡館", "cat": "咖啡午茶", "area": "旗津海岸公園區", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["冰美式咖啡", "拿鐵咖啡", "鬆餅塔", "焦糖瑪奇朵", "檸檬塔"]},
+  {"shop": "旗后燈塔咖啡廳", "cat": "咖啡午茶", "area": "旗后燈塔景點區", "open": 9.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["手沖單品咖啡", "戚風蛋糕", "氣泡特調", "肉桂捲", "巴斯克起司蛋糕"]},
+  {"shop": "旗津渡船頭甜品店", "cat": "咖啡午茶", "area": "旗津輪渡站周邊", "open": 10.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["芒果雪花冰", "古早味八寶冰", "珍珠奶茶冰", "紅豆牛奶冰", "芋頭冰沙"]},
+  {"shop": "旗津老街刨冰店", "cat": "咖啡午茶", "area": "旗津老街商圈", "open": 10.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["大碗公水果冰", "招牌黑糖冰", "仙草凍奶茶", "愛玉檸檬", "綠豆湯"]},
+  {"shop": "旗津海邊甜點小館", "cat": "咖啡午茶", "area": "旗津海水浴場區", "open": 11.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["法式草莓塔", "巧克力慕斯", "熱拿鐵", "水果千層蛋糕", "抹茶歐蕾"]},
+  {"shop": "風車公園咖啡館", "cat": "咖啡午茶", "area": "風車公園周邊區", "open": 10.0, "close": 18.5, "vip": false, "w": 1, "dishes": ["冰滴咖啡", "拿鐵", "水果鬆餅", "鮪魚三明治", "冰淇淋紅茶"]},
+  {"shop": "旗津夕陽咖啡廳", "cat": "咖啡午茶", "area": "旗津海岸公園區", "open": 12.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["夕陽特調氣泡飲", "卡布奇諾", "起司蛋糕", "香蕉巧克力鬆餅", "伯爵紅茶"]},
+  {"shop": "旗津黑糖珍珠鮮奶", "cat": "咖啡午茶", "area": "旗津老街商圈", "open": 10.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["招牌黑糖珍珠鮮奶", "芋頭鮮奶", "芋圓仙草凍", "泰式奶茶", "翡翠檸檬"]},
+  {"shop": "旗津手工豆花店", "cat": "咖啡午茶", "area": "旗后觀光市場", "open": 9.5, "close": 19.0, "vip": false, "w": 1, "dishes": ["珍珠豆花", "花生豆花", "綠豆豆花", "古早味紅茶", "檸檬豆花"]},
+  {"shop": "旗津海風冰品專賣", "cat": "咖啡午茶", "area": "旗津海水浴場區", "open": 10.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["綜合水果刨冰", "草莓雪花冰", "宇治金時雪花冰", "木瓜牛奶", "綠豆沙牛奶"]},
+  {"shop": "旗津手作烘焙坊", "cat": "咖啡午茶", "area": "旗津老街商圈", "open": 8.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["鮮奶泡芙", "葡式蛋塔", "香草可頌", "大蒜麵包", "巧克力戚風"]},
+  {"shop": "中洲港邊咖啡", "cat": "咖啡午茶", "area": "中洲漁港周邊", "open": 10.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["美式咖啡", "海鹽拿鐵", "水果茶", "提拉米蘇", "奶油鬆餅"]},
+  {"shop": "旗津古早味冷飲店", "cat": "咖啡午茶", "area": "旗津輪渡站周邊", "open": 9.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["冬瓜檸檬", "楊桃汁", "青草茶", "蓮藕茶", "仙草蜜"]},
+  {"shop": "旗津港灣茶飲店", "cat": "咖啡午茶", "area": "旗津老街商圈", "open": 9.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["高山烏龍茶", "熟成紅茶", "奶蓋青茶", "珍珠綠奶茶", "檸檬翡翠"]},
+  {"shop": "旗津貓咪主題咖啡館", "cat": "咖啡午茶", "area": "旗津海岸公園區", "open": 11.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["貓咪拉花拿鐵", "貓爪雞蛋糕", "巧克力布朗尼", "冰美式", "熱水果茶"]},
+  {"shop": "旗津海角甜品屋", "cat": "咖啡午茶", "area": "旗后燈塔景點區", "open": 10.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["水果舒芙蕾鬆餅", "抹茶拿鐵", "熱可可", "藍莓起司塔", "肉桂捲"]},
+  {"shop": "旗津冰淇淋專賣店", "cat": "咖啡午茶", "area": "旗津海水浴場區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["海鹽黑糖冰淇淋", "芒果義式冰淇淋", "巧克力冰淇淋", "抹茶冰淇淋", "香草聖代"]},
+  {"shop": "旗津海產街甜品", "cat": "咖啡午茶", "area": "旗津海產街區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["綜合芋圓湯", "燒仙草", "八寶甜湯", "桂花酒釀湯圓", "紅豆紫米粥"]},
+  {"shop": "旗津文青咖啡館", "cat": "咖啡午茶", "area": "旗津輪渡站周邊", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["耶加雪菲手沖", "燕麥奶拿鐵", "巴斯克乳酪蛋糕", "可頌三明治", "水果氣泡水"]},
+  {"shop": "旗津沙灘冰 bar", "cat": "咖啡午茶", "area": "旗津海水浴場區", "open": 12.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["芒果冰沙", "熱帶水果特調", "椰子汁", "冰美式", "水果冷飲"]}
+];
+let audioCtx = null, soundOn = true, isSpinning = false;
+function initAudio() { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }
+function togSnd() { soundOn = !soundOn; document.getElementById('sndBtn').textContent = soundOn ? '🔊 音效開' : '🔇 音效關'; if (soundOn) { initAudio(); playTone(523.25, 'sine', 0.08, 0.15); } }
+function playTone(freq, type, dur, vol = 0.2, delay = 0) { if (!soundOn) return; initAudio(); if (!audioCtx) return; const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay); gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(audioCtx.currentTime + delay); osc.stop(audioCtx.currentTime + delay + dur); }
+function playTickSound() { playTone(800, 'triangle', 0.03, 0.08); }
+function playStopSound(s) { const f = [330, 392, 523.25]; playTone(f[s] || 440, 'sine', 0.14, 0.22); }
+function playJackpotSound() { [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50].forEach((f, i) => playTone(f, 'triangle', 0.18, 0.25, i * 0.1)); }
+function playWahLose() { playTone(311.13, 'sawtooth', 0.25, 0.15, 0); playTone(293.66, 'sawtooth', 0.25, 0.15, 0.22); playTone(277.18, 'sawtooth', 0.45, 0.15, 0.44); }
+function fireConfetti() { const c = document.getElementById('confettiCanvas'), ctx = c.getContext('2d'); c.width = window.innerWidth; c.height = window.innerHeight; const cols = ['#ffd700','#e94560','#00b894','#0984e3','#ffe066','#ffffff']; const ps = Array.from({length:90},()=>({x:Math.random()*c.width,y:Math.random()*c.height-c.height,w:Math.random()*8+5,h:Math.random()*5+3,color:cols[Math.floor(Math.random()*cols.length)],vy:Math.random()*3+2.5,vx:Math.random()*2-1,rot:Math.random()*360,vrot:Math.random()*6-3})); let f=0; function loop(){ ctx.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.rot+=p.vrot;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();}); if(++f<130) requestAnimationFrame(loop); else ctx.clearRect(0,0,c.width,c.height); } loop(); }
+function nowH() { const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+function fmtH(h) { return `${String(Math.floor(h)%24).padStart(2,'0')}:${String(Math.round((h-Math.floor(h))*60)).padStart(2,'0')}`; }
+function isOpenNow(s) { const cur = nowH(); return s.close > s.open ? (cur >= s.open && cur < s.close) : (cur >= s.open || cur < s.close); }
+function updateClock() { const d = new Date(); document.getElementById('liveClock').textContent = `🕒 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; updateCount(); }
+function getPool() { const cat = document.getElementById('catSelect').value, onlyOpen = document.getElementById('openCheck').checked; return shopsV6.filter(s => (cat === 'all' || s.cat === cat) && (!onlyOpen || isOpenNow(s))); }
+function updateCount() { const p = getPool(); document.getElementById('countText').textContent = `符合條件：${p.length} 家名店（${p.length * 5} 道菜）`; }
+function pickWeighted(pool) { const t = pool.reduce((a,s)=>a+(s.w||1),0); let r = Math.random()*t; for(const s of pool){ r-=(s.w||1); if(r<=0) return s; } return pool[pool.length-1]; }
+function buildReel(id, items, fin) { const st = document.getElementById(id), list = [...items, fin]; st.innerHTML = list.map(h=>`<div class="reel-item">${h}</div>`).join(''); st.style.transition='none'; st.style.transform='translateY(0px)'; return list.length-1; }
+function animateReel(id, idx, dur, step) { return new Promise(res=>{ const st = document.getElementById(id); let tc=0; const tm = setInterval(()=>{ if(++tc%2===0) playTickSound(); },85); requestAnimationFrame(()=>requestAnimationFrame(()=>{ st.style.transition=`transform ${dur}ms cubic-bezier(0.15,0.85,0.25,1)`; st.style.transform=`translateY(-${idx*106}px)`; })); setTimeout(()=>{ clearInterval(tm); playStopSound(step); res(); }, dur); }); }
+async function spinV6() {
+  if (isSpinning) return; const pool = getPool(); if (!pool.length) { alert('目前時段沒有符合條件的營業中店家！'); return; }
+  initAudio(); isSpinning = true; const btn = document.getElementById('spinBtn'), mac = document.getElementById('machineBox'), box = document.getElementById('resBox');
+  btn.disabled = true; btn.textContent = '🎰 命運轉動中...'; mac.classList.remove('win-glow'); box.style.display = 'none';
+  const chosen = pickWeighted(pool), hitDish = chosen.dishes[Math.floor(Math.random()*chosen.dishes.length)], openSt = isOpenNow(chosen);
+  const d1 = Array.from({length:14},()=>{ const r=shopsV6[Math.floor(Math.random()*shopsV6.length)]; return `🍽️<br>${r.dishes[Math.floor(Math.random()*r.dishes.length)]}`; });
+  const d2 = Array.from({length:18},()=>`🏪<br>${shopsV6[Math.floor(Math.random()*shopsV6.length)].shop}`);
+  const d3 = Array.from({length:22},(_,i)=>i%2===0?'🟢<br>營業中':'🔴<br>休息中');
+  const i1 = buildReel('st1',d1,`🍽️<br>${hitDish}`), i2 = buildReel('st2',d2,`🏪<br>${chosen.shop}`), i3 = buildReel('st3',d3,openSt?'🟢<br>營業中':'🔴<br>休息中');
+  await Promise.all([animateReel('st1',i1,1300,0), animateReel('st2',i2,1800,1), animateReel('st3',i3,2300,2)]);
+  box.style.display='block'; box.className = openSt ? 'result-card' : 'result-card closed';
+  document.getElementById('resText').innerHTML = openSt ? `🎉 恭喜抽中：【${chosen.shop}】的「<span style="color:#ffd700;">${hitDish}</span>」！` : `😅 抽中【${chosen.shop}】的「${hitDish}」，但目前非營業時間`;
+  document.getElementById('resHours').textContent = `${chosen.cat}｜${chosen.area}｜營業時間：${fmtH(chosen.open)} - ${fmtH(chosen.close)}`;
+  document.getElementById('resTags').innerHTML = chosen.dishes.map(d=>`<span class="dtag ${d===hitDish?'hit':''}">${d===hitDish?'★ '+d:d}</span>`).join('');
+  const mq = encodeURIComponent(`高雄市旗津區 ${chosen.shop}`), sm = `我剛在【SpinLife 轉生活・旗津百大美食拉霸機】抽中「${chosen.shop}」的招牌菜【${hitDish}】！`;
+  document.getElementById('resAction').innerHTML = `<a class="btn-map" href="https://google.com{mq}" target="_blank">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText('${sm.replace(/'/g,"\\'")}')">📤 分享給朋友</button>`;
+  if (openSt) { mac.classList.add('win-glow'); playJackpotSound(); fireConfetti(); } else playWahLose();
+  btn.disabled = false; btn.textContent = '旗津美食，再轉一次！'; isSpinning = false;
+}
+function copyShareText(t) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>alert('✅ 已複製美食戰果！')).catch(()=>fallbackCopy(t)); else fallbackCopy(t); }
+function fallbackCopy(t) { const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');alert('✅ 已複製美食戰果！');}catch(e){alert(t);} document.body.removeChild(ta); }
+updateClock(); setInterval(updateClock, 15000);
+</script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpinLife 轉生活｜高雄市梓官區・百大美食拉霸機</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
+  body { margin: 0; padding: 12px 6px; background: linear-gradient(135deg, #141424 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+  .top-bar { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 6px; gap: 4px; }
+  .home-btn { background: #ffd700; color: #1a1a2e; font-size: 12px; font-weight: 900; padding: 4px 10px; border-radius: 20px; text-decoration: none; white-space: nowrap; }
+  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; }
+  .snd-btn { background: rgba(255,255,255,0.15); border: 1px solid #ffd700; color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+  .header { text-align: center; margin-bottom: 10px; }
+  .header h1 { margin: 0; font-size: 20px; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.4); }
+  .header p { margin: 3px 0 0; font-size: 11px; color: #b0b8d1; }
+  .main-arena { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 6px; width: 100%; max-width: 960px; }
+  .ad-column { flex: 0 0 21%; max-width: 175px; min-width: 72px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .ad-card { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.4); border-radius: 10px; padding: 6px 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-decoration: none; color: #fff; min-height: 72px; }
+  .ad-card.vacant { border: 1px dashed rgba(255,255,255,0.3); background: rgba(255,255,255,0.03); cursor: pointer; }
+  .ad-tag { font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 6px; margin-bottom: 3px; background: #ffd700; color: #1a1a2e; }
+  .ad-card.vacant .ad-tag { background: rgba(255,255,255,0.15); color: #bbb; }
+  .ad-title { font-size: 11px; font-weight: bold; line-height: 1.2; margin-bottom: 2px; }
+  .ad-sub { font-size: 9px; color: #ffe066; }
+  .center-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .filter-panel { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 10px; width: 100%; margin-bottom: 10px; }
+  select { width: 100%; padding: 8px; border-radius: 8px; border: none; background: #fff; color: #1a1a2e; font-size: 13px; font-weight: bold; outline: none; }
+  .open-row { margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .machine { background: #e94560; padding: 14px 8px; border-radius: 18px; width: 100%; border: 3px solid #ffd700; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+  .machine.win-glow { animation: winPulse 0.6s ease-in-out 3; }
+  @keyframes winPulse { 0%, 100% { box-shadow: 0 0 15px #ffd700; } 50% { box-shadow: 0 0 38px #fff, 0 0 55px #ffd700; } }
+  .slots { display: flex; gap: 5px; background: #0f3460; padding: 10px 6px; border-radius: 10px; }
+  .slot-win { flex: 1; background: #fff; color: #1a1a2e; border-radius: 8px; height: 106px; position: relative; overflow: hidden; box-shadow: inset 0 8px 10px -6px rgba(0,0,0,0.4), inset 0 -8px 10px -6px rgba(0,0,0,0.4); }
+  .slot-label { font-size: 9px; color: #fff; background: rgba(15,52,96,0.9); padding: 1px 6px; border-radius: 6px; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-weight: bold; z-index: 5; white-space: nowrap; }
+  .reel-strip { position: absolute; top: 0; left: 0; width: 100%; will-change: transform; }
+  .reel-item { height: 106px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16px 3px 4px; font-size: 13px; font-weight: 900; line-height: 1.2; color: #1a1a2e; }
+  .btn-spin { width: 100%; margin-top: 14px; padding: 14px; font-size: 16px; font-weight: bold; color: #1a1a2e; background: #ffd700; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 0 #b39700; }
+  .btn-spin:disabled { background: #888; box-shadow: none; color: #ccc; }
+  .result-card { display: none; margin-top: 12px; background: rgba(255,255,255,0.12); border: 1.5px solid #ffd700; border-radius: 12px; padding: 12px; width: 100%; text-align: center; }
+  .result-card.closed { border-color: #ff6b6b; background: rgba(255,75,75,0.15); }
+  .dish-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 8px 0; }
+  .dtag { background: rgba(255,255,255,0.15); padding: 2px 7px; border-radius: 10px; font-size: 11px; }
+  .dtag.hit { background: #ffd700; color: #1a1a2e; font-weight: bold; }
+  .act-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .btn-map { display: inline-block; background: #00b894; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+  .btn-share { background: #0984e3; color: #fff; border: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .footer-biz { margin-top: 16px; text-align: center; font-size: 11px; color: #8c96b5; }
+  .footer-biz a { color: #ffd700; text-decoration: underline; font-weight: bold; }
+  #confettiCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="top-bar">
+  <a class="home-btn" href="../../../../index.html">🏠 回總部大廳</a>
+  <span class="clock-badge" id="liveClock">🕒 --:--</span>
+  <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
+</div>
+<div class="header">
+  <h1>🎰 高雄市梓官區・百大美食拉霸機</h1>
+  <p>5 大精選分類 × 每類限量 20 席 × 嚴選 500 道招牌菜</p>
+</div>
+<div class="main-arena">
+  <div class="ad-column">
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">梓官創始席位</div><div class="ad-sub">點擊加LINE洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">蚵仔寮漁港觀光魚市</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">蚵仔寮濱海親水公園</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">梓官城隍廟特色商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">梓官中正路在地商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+  </div>
+  <div class="center-stage">
+    <div class="filter-panel">
+      <select id="catSelect" onchange="updateCount()">
+        <option value="all">🎲 1. 美食隨機抽（全區 100 家總池）</option>
+        <option value="人氣小吃">🥢 2. 人氣小吃（限量 20 家）</option>
+        <option value="台味合菜">🇹🇼 3. 台味合菜（限量 20 家）</option>
+        <option value="鍋物燒烤">🍲 4. 鍋物燒烤（限量 20 家）</option>
+        <option value="異國美饌">🌍 5. 異國美饌（限量 20 家）</option>
+        <option value="咖啡午茶">☕ 6. 咖啡午茶（限量 20 家）</option>
+      </select>
+      <div class="open-row">
+        <label style="display:flex; align-items:center; gap:5px; font-size:12px; color:#ffe066; font-weight:bold; cursor:pointer;"><input type="checkbox" id="openCheck" onchange="updateCount()" style="width:15px;height:15px;"> 🟢 僅抽目前營業中</label>
+        <span id="countText" style="font-size:11px; color:#b0b8d1; align-self:flex-end;">統計中...</span>
+      </div>
+    </div>
+    <div class="machine" id="machineBox">
+      <div class="slots">
+        <div class="slot-win"><span class="slot-label">第一軸・菜色</span><div class="reel-strip" id="st1"><div class="reel-item">🍽️<br>準備開轉</div></div></div>
+        <div class="slot-win"><span class="slot-label">第二軸・店家</span><div class="reel-strip" id="st2"><div class="reel-item">🏪<br>梓官好店</div></div></div>
+        <div class="slot-win"><span class="slot-label">第三軸・狀態</span><div class="reel-strip" id="st3"><div class="reel-item">⏰<br>即時對時</div></div></div>
+      </div>
+      <button class="btn-spin" id="spinBtn" onclick="spinV6()">梓官美食，開轉！</button>
+    </div>
+    <div class="result-card" id="resBox">
+      <div id="resText" style="font-weight:bold;font-size:14px;"></div>
+      <div id="resHours" style="font-size:12px;color:#ccc;margin-top:4px;"></div>
+      <div class="dish-tags" id="resTags"></div>
+      <div class="act-row" id="resAction"></div>
+    </div>
+  </div>
+  <div class="ad-column">
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">赤崁古厝海濱聚落</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">蚵仔寮港東路海鮮街</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">梓官路傳統老街</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">典寶溪濕地公園</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">大舍南路交通樞紐</div><div class="ad-sub">限額 10 席洽談</div></a>
+  </div>
+</div>
+<div class="footer-biz">營運示範站：高雄市梓官區｜<a href="javascript:void(0)" onclick="location.href=encodeURI('../../../99_公司總部與招商資料/轉生活創業與招商簡報.html')">📊 查看創始商家招商簡報</a></div>
+<script>
+const shopsV6 = [
+  {"shop": "蚵仔寮蚵仔煎小吃", "cat": "人氣小吃", "area": "蚵仔寮漁港觀光魚市", "open": 10.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["蚵仔煎", "海鮮粥", "蚵仔湯", "炸花枝丸", "蝦仁煎"]},
+  {"shop": "梓官赤崁花枝丸", "cat": "人氣小吃", "area": "赤崁古厝海濱聚落", "open": 9.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["炸花枝丸", "花枝漿", "蚵仔捲", "虱目魚丸湯", "鹽酥蝦"]},
+  {"shop": "港東路海鮮麵線", "cat": "人氣小吃", "area": "蚵仔寮港東路海鮮街", "open": 8.5, "close": 19.0, "vip": false, "w": 1, "dishes": ["海鮮麵線", "小卷湯", "蚵仔麵線", "魚皮湯", "蚵仔酥"]},
+  {"shop": "蚵子寮九丈丸魚丸", "cat": "人氣小吃", "area": "蚵仔寮漁港觀光魚市", "open": 7.0, "close": 17.5, "vip": false, "w": 1, "dishes": ["旗魚丸湯", "虱目魚肚湯", "肉燥飯", "滷魚頭", "燙青菜"]},
+  {"shop": "赤崁古厝蚵捲", "cat": "人氣小吃", "area": "赤崁古厝海濱聚落", "open": 10.5, "close": 18.5, "vip": false, "w": 1, "dishes": ["現炸蚵捲", "花枝捲", "海蝦捲", "虱目魚皮湯", "海鮮炒麵"]},
+  {"shop": "梓官城隍廟肉圓", "cat": "人氣小吃", "area": "梓官城隍廟特色商圈", "open": 6.5, "close": 14.0, "vip": false, "w": 1, "dishes": ["彰化肉圓", "貢丸湯", "四神湯", "筒仔米糕", "肉燥飯"]},
+  {"shop": "典寶溪魚皮湯老店", "cat": "人氣小吃", "area": "典寶溪濕地公園", "open": 6.0, "close": 13.5, "vip": false, "w": 1, "dishes": ["魚皮湯", "魚肚湯", "肉燥飯", "滷蛋", "油豆腐"]},
+  {"shop": "大舍南路鵝肉麵", "cat": "人氣小吃", "area": "大舍南路交通樞紐", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["鹽水鵝肉", "鵝肉麵", "鵝米血", "下水湯", "筍絲"]},
+  {"shop": "蚵寮港海鮮燒烤攤", "cat": "人氣小吃", "area": "蚵仔寮港東路海鮮街", "open": 15.0, "close": 22.5, "vip": false, "w": 1, "dishes": ["烤大蝦", "烤小卷", "烤牡蠣", "烤胡椒魚", "烤秋刀魚"]},
+  {"shop": "中正路陽春麵", "cat": "人氣小吃", "area": "梓官中正路在地商圈", "open": 7.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["古早味陽春麵", "麻醬麵", "餛飩湯", "滷味拼盤", "紅燒肉"]},
+  {"shop": "赤崁海濱烤魷魚", "cat": "人氣小吃", "area": "蚵仔寮濱海親水公園", "open": 14.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["碳烤大魷魚", "醬烤花枝", "烤香腸", "烤玉米", "甜不辣"]},
+  {"shop": "梓官路古早味米粉湯", "cat": "人氣小吃", "area": "梓官路傳統老街", "open": 6.0, "close": 13.0, "vip": false, "w": 1, "dishes": ["大腸米粉湯", "肝連肉", "嘴邊肉", "油豆腐", "燙豬心"]},
+  {"shop": "港東路生蚵鮮湯", "cat": "人氣小吃", "area": "蚵仔寮港東路海鮮街", "open": 9.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["現剝生蚵", "海鮮粥", "魚肚粥", "蛤蜊湯", "炒米粉"]},
+  {"shop": "蚵仔寮八寶冰", "cat": "人氣小吃", "area": "蚵仔寮漁港觀光魚市", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["八寶冰", "芒果雪花冰", "紅豆牛奶冰", "芋頭冰", "豆花"]},
+  {"shop": "大舍南路牛肉麵", "cat": "人氣小吃", "area": "大舍南路交通樞紐", "open": 10.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["紅燒牛肉麵", "牛肉湯", "水餃", "滷牛腱", "小菜"]},
+  {"shop": "梓官城隍廟口當歸鴨", "cat": "人氣小吃", "area": "梓官城隍廟特色商圈", "open": 16.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["當歸鴨麵線", "鴨肉飯", "鴨米血", "鴨心湯", "燙青菜"]},
+  {"shop": "典寶溪虱目魚專賣店", "cat": "人氣小吃", "area": "典寶溪濕地公園", "open": 6.5, "close": 14.0, "vip": false, "w": 1, "dishes": ["煎虱目魚肚", "魚丸湯", "魚皮粥", "滷肉飯", "燙青菜"]},
+  {"shop": "赤崁老街炸海鮮", "cat": "人氣小吃", "area": "赤崁古厝海濱聚落", "open": 11.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["炸花枝條", "炸土魠魚", "炸蝦餅", "蚵仔酥", "炸地瓜"]},
+  {"shop": "中正路筒仔米糕", "cat": "人氣小吃", "area": "梓官中正路在地商圈", "open": 6.0, "close": 13.5, "vip": false, "w": 1, "dishes": ["筒仔米糕", "排骨酥湯", "苦瓜排骨湯", "四神湯", "滷蛋"]},
+  {"shop": "蚵寮觀光魚市黑輪", "cat": "人氣小吃", "area": "蚵仔寮漁港觀光魚市", "open": 10.0, "close": 18.5, "vip": false, "w": 1, "dishes": ["關東煮黑輪", "烤香腸", "大腸包小腸", "魚丸湯", "菜頭"]},
+  {"shop": "蚵仔寮代客料理海鮮餐廳", "cat": "台味合菜", "area": "蚵仔寮漁港觀光魚市", "open": 10.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["螃蟹蒸蛋", "清蒸石斑魚", "蒜泥大蝦", "炒海瓜子", "海鮮火鍋"]},
+  {"shop": "港東路海鮮大酒樓", "cat": "台味合菜", "area": "蚵仔寮港東路海鮮街", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["紅蟳米糕", "白灼蝦", "清蒸鮮魚", "蚵仔酥", "烏魚子拼盤"]},
+  {"shop": "赤崁海鮮會館", "cat": "台味合菜", "area": "赤崁古厝海濱聚落", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["海鮮羹", "清蒸龍蝦", "鹽酥白蝦", "炒水蓮", "鳳梨蝦球"]},
+  {"shop": "梓官城隍海鮮餐廳", "cat": "台味合菜", "area": "梓官城隍廟特色商圈", "open": 10.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["避風塘炒蟹", "清蒸樹子魚", "蒜蓉蒸蝦", "炒蛤蜊", "海鮮海苔湯"]},
+  {"shop": "典寶溪產直海鮮會館", "cat": "台味合菜", "area": "典寶溪濕地公園", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["五味魷魚", "川燙鮮蝦", "清蒸鱸魚", "炒聖子貝", "海鮮羹"]},
+  {"shop": "大舍南路海鮮台菜", "cat": "台味合菜", "area": "大舍南路交通樞紐", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["三杯中卷", "糖醋黃魚", "白斬雞", "炒大腸", "蚵仔煎"]},
+  {"shop": "蚵寮濱海景觀餐廳", "cat": "台味合菜", "area": "蚵仔寮濱海親水公園", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["清蒸紅頭蟹", "蒜泥蒸扇貝", "泰式蒸魚", "薑絲蛤蜊湯", "炒山蘇"]},
+  {"shop": "梓官中正路海鮮熱炒", "cat": "台味合菜", "area": "梓官中正路在地商圈", "open": 17.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["蔥爆牛肉", "鹹蛋苦瓜", "炒海瓜子", "椒鹽排骨", "三杯雞"]},
+  {"shop": "赤崁古厝海鮮餐廳", "cat": "台味合菜", "area": "赤崁古厝海濱聚落", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["古早味海鮮羹", "清蒸午仔魚", "鹽蒸白蝦", "三杯花枝", "炒高麗菜"]},
+  {"shop": "港東路龍蝦海鮮餐廳", "cat": "台味合菜", "area": "蚵仔寮港東路海鮮街", "open": 10.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["奶油蒜香龍蝦", "清蒸石斑", "避風塘炒蝦", "蔥爆花枝", "海鮮炒飯"]},
+  {"shop": "蚵仔寮活海鮮熱炒", "cat": "台味合菜", "area": "蚵仔寮漁港觀光魚市", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["生魚片拼盤", "烤大蝦", "清蒸螃蟹", "炒風螺", "炒麵"]},
+  {"shop": "大舍南路老字號台菜", "cat": "台味合菜", "area": "大舍南路交通樞紐", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["佛跳牆", "魷魚螺肉蒜", "櫻花蝦油飯", "白斬土雞", "蒸石斑魚"]},
+  {"shop": "梓官路傳統海鮮合菜", "cat": "台味合菜", "area": "梓官路傳統老街", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["蒜蓉小卷", "海鮮痛風鍋", "鹽烤蛤蜊", "炒山蘇", "水煮蝦"]},
+  {"shop": "典寶溪生態莊園海鮮", "cat": "台味合菜", "area": "典寶溪濕地公園", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["清蒸龍膽石斑", "薑蔥炒蟹", "蒜泥大蝦", "海鮮烏龍麵", "炒野蓮"]},
+  {"shop": "蚵寮親水海鮮城", "cat": "台味合菜", "area": "蚵仔寮濱海親水公園", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["九孔鮑蒸蒜蓉", "鹽焗大蝦", "蒸螃蟹", "三杯小卷", "鮮魚湯"]},
+  {"shop": "赤崁海岸熱炒店", "cat": "台味合菜", "area": "赤崁古厝海濱聚落", "open": 16.5, "close": 23.5, "vip": false, "w": 1, "dishes": ["鹹酥九層塔花枝", "蔥爆羊肉", "宮保雞丁", "海瓜子", "蚵仔酥"]},
+  {"shop": "中正路辦桌海鮮", "cat": "台味合菜", "area": "梓官中正路在地商圈", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["白豚二層肉", "魚翅羹", "蒜泥白肉", "櫻花蝦米糕", "雙拼拼盤"]},
+  {"shop": "梓官城隍老牌台菜", "cat": "台味合菜", "area": "梓官城隍廟特色商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["五柳枝魚", "傳統海鮮羹", "麻油豬肝", "炒高麗菜", "肉燥米粉"]},
+  {"shop": "港東路鮮魚海鮮餐廳", "cat": "台味合菜", "area": "蚵仔寮港東路海鮮街", "open": 10.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["鹽烤大午仔魚", "清蒸龍蝦", "炒小卷", "薑絲魚頭湯", "金沙豆腐"]},
+  {"shop": "蚵仔寮海港城會館", "cat": "台味合菜", "area": "蚵仔寮漁港觀光魚市", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["避風塘泰國蝦", "蒜香鮑魚", "清蒸海鱸魚", "海鮮炒麵", "炒皇宮菜"]},
+  {"shop": "蚵仔寮海鮮大火鍋", "cat": "鍋物燒烤", "area": "蚵仔寮漁港觀光魚市", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["海鮮極品鍋", "霜降牛肉片", "石斑魚片", "海鮮拼盤", "手工魚餃"]},
+  {"shop": "赤崁海濱碳烤燒肉", "cat": "鍋物燒烤", "area": "蚵仔寮濱海親水公園", "open": 17.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["原味烤牛小排", "碳烤大生蚵", "椒鹽烤蝦", "烤草蝦", "醬燒豬肉"]},
+  {"shop": "港東路汕頭海鮮砂鍋火鍋", "cat": "鍋物燒烤", "area": "蚵仔寮港東路海鮮街", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["扁魚沙茶鍋", "現切牛肉片", "鮮蝦盤", "蛤蜊盛合", "手工花枝丸"]},
+  {"shop": "梓官中正路石頭火鍋", "cat": "鍋物燒烤", "area": "梓官中正路在地商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["爆炒豬肉鍋", "海鮮拼盤", "霜降牛", "現炸豆皮", "綜合蔬菜盤"]},
+  {"shop": "典寶溪日式火鍋", "cat": "鍋物燒烤", "area": "典寶溪濕地公園", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["昆布海鮮鍋", "和牛火鍋", "海鮮拼盤", "日式拉麵", "野菜拼盤"]},
+  {"shop": "大舍南路日式炭火燒肉", "cat": "鍋物燒烤", "area": "大舍南路交通樞紐", "open": 17.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["特選牛五花", "鹽選牛舌", "烤生蚵", "醬燒雞腿肉", "奶油干貝"]},
+  {"shop": "梓官城隍韓式燒肉", "cat": "鍋物燒烤", "area": "梓官城隍廟特色商圈", "open": 11.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["韓式五花肉", "醃漬牛肋條", "海鮮煎餅", "辣炒年糕", "石鍋拌飯"]},
+  {"shop": "蚵寮濱海烤肉攤", "cat": "鍋物燒烤", "area": "蚵仔寮濱海親水公園", "open": 16.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["碳烤大魷魚", "鹽烤大蝦", "烤玉米", "醬烤雞翅", "烤秋刀魚"]},
+  {"shop": "赤崁古厝麻辣火鍋", "cat": "鍋物燒烤", "area": "赤崁古厝海濱聚落", "open": 11.5, "close": 22.5, "vip": false, "w": 1, "dishes": ["麻辣鴨血鍋", "酸菜白肉鍋", "海鮮總匯", "滷肥腸", "霜降牛肉"]},
+  {"shop": "梓官路個人小火鍋", "cat": "鍋物燒烤", "area": "梓官路傳統老街", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["大腸臭臭鍋", "海鮮豆腐鍋", "泡菜豬肉鍋", "牛肉鍋", "滷鴨血"]},
+  {"shop": "港東路海鮮痛風鍋", "cat": "鍋物燒烤", "area": "蚵仔寮港東路海鮮街", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["極品海鮮痛風鍋", "龍蝦海鮮鍋", "生食級干貝", "澳洲和牛", "綜合菜盤"]},
+  {"shop": "典寶溪海鮮燒烤酒吧", "cat": "鍋物燒烤", "area": "典寶溪濕地公園", "open": 17.5, "close": 24.0, "vip": false, "w": 1, "dishes": ["蒜香烤牡蠣", "烤胡椒魚", "烤牛肉串", "烤羊肉串", "啤酒蝦"]},
+  {"shop": "大舍南路日式串燒", "cat": "鍋物燒烤", "area": "大舍南路交通樞紐", "open": 18.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["鹽烤雞肉串", "明太子雞翅", "烤大蝦", "醬燒豬五花", "烤飯糰"]},
+  {"shop": "蚵仔寮鮮魚牛奶鍋", "cat": "鍋物燒烤", "area": "蚵仔寮漁港觀光魚市", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["濃郁牛奶鮮魚鍋", "南瓜海鮮鍋", "梅花豬肉片", "蝦仁漿", "鯛魚片"]},
+  {"shop": "中正路極品涮涮鍋", "cat": "鍋物燒烤", "area": "梓官中正路在地商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["安格斯牛小排鍋", "海鮮大霸王鍋", "鮮蝦鍋", "鮮蚵鍋", "手工麵"]},
+  {"shop": "赤崁海濱直火燒肉", "cat": "鍋物燒烤", "area": "赤崁古厝海濱聚落", "open": 17.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["極上牛五花", "厚切豬五花", "烤生蠔", "烤干貝", "日式烤飯糰"]},
+  {"shop": "梓官城隍汕頭羊肉鍋", "cat": "鍋物燒烤", "area": "梓官城隍廟特色商圈", "open": 16.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["當歸羊肉鍋", "清燉羊肉鍋", "炒羊肉", "烤羊排", "羊肉麵線"]},
+  {"shop": "蚵寮親水石頭烤肉", "cat": "鍋物燒烤", "area": "蚵仔寮濱海親水公園", "open": 17.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["碳烤海鮮拼盤", "烤松坂豬", "醬烤香腸", "鹽烤草蝦", "烤時蔬"]},
+  {"shop": "港東路老牌燒肉火鍋", "cat": "鍋物燒烤", "area": "蚵仔寮港東路海鮮街", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["燒肉火鍋雙拼", "烤牛五花", "昆布海鮮湯", "手工蛋餃", "鮮蝦"]},
+  {"shop": "梓官路養生藥膳鍋", "cat": "鍋物燒烤", "area": "梓官路傳統老街", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["藥膳烏骨雞鍋", "養生蔬食鍋", "鮮魚片", "海鮮總匯", "麻油米血"]},
+  {"shop": "蚵仔寮日式壽司海鮮丼", "cat": "異國美饌", "area": "蚵仔寮漁港觀光魚市", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["鮭魚親子公司", "海鮮豪華丼", "生魚片握壽司", "炙燒比目魚", "味噌湯"]},
+  {"shop": "赤崁海濱義式餐廳", "cat": "異國美饌", "area": "赤崁古厝海濱聚落", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["海鮮青醬義大利麵", "奶油培根燉飯", "瑪格麗特披薩", "蒜香炒蛤蜊", "主廚濃湯"]},
+  {"shop": "港東路泰式海鮮料理", "cat": "異國美饌", "area": "蚵仔寮港東路海鮮街", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["泰式酸辣海鮮湯", "椒麻雞", "月亮蝦餅", "打拋豬", "空心菜"]},
+  {"shop": "梓官中正路美式漢堡", "cat": "異國美饌", "area": "梓官中正路在地商圈", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["牛肉起司堡", "酥炸海鮮堡", "美式薯條", "炸雞翅", "洋蔥圈"]},
+  {"shop": "典寶溪越式美食", "cat": "異國美饌", "area": "典寶溪濕地公園", "open": 10.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["越式海鮮牛肉河粉", "炸春捲", "鮮蝦生春捲", "法國麵包", "越式咖啡"]},
+  {"shop": "大舍南路韓式料理", "cat": "異國美饌", "area": "大舍南路交通樞紐", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["海鮮泡菜鍋", "韓式炸雞", "石鍋拌飯", "海鮮煎餅", "辣炒年糕"]},
+  {"shop": "梓官城隍印尼風味餐", "cat": "異國美饌", "area": "梓官城隍廟特色商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["印尼炒飯", "巴東牛肉", "沙嗲雞肉串", "印尼印香蝦", "印尼炸雞"]},
+  {"shop": "蚵寮濱海日式居酒屋", "cat": "異國美饌", "area": "蚵仔寮濱海親水公園", "open": 17.5, "close": 24.0, "vip": false, "w": 1, "dishes": ["日式生魚片", "烤明太子柳葉魚", "炸軟殼蟹", "日式炒烏龍", "揚出豆腐"]},
+  {"shop": "赤崁古厝義式手工披薩", "cat": "異國美饌", "area": "赤崁古厝海濱聚落", "open": 11.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["海鮮豪華披薩", "夏威夷披薩", "松露野菇披薩", "炸雞塊", "凱薩沙拉"]},
+  {"shop": "梓官路墨西哥餐廳", "cat": "異國美饌", "area": "梓官路傳統老街", "open": 12.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["海鮮塔可餅", "牛肉起司餅", "墨式玉米餅", "莎莎醬片", "墨式烤雞"]},
+  {"shop": "港東路波士頓龍蝦美式餐廳", "cat": "異國美饌", "area": "蚵仔寮港東路海鮮街", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["波士頓龍蝦拼盤", "炸魚薯條", "海鮮巧達濃湯", "美式牛排", "烤玉米"]},
+  {"shop": "典寶溪日式拉麵", "cat": "異國美饌", "area": "典寶溪濕地公園", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["海鮮豚骨拉麵", "醬油拉麵", "叉燒肉", "糖心蛋", "日式炸雞"]},
+  {"shop": "大舍南路義式披薩燉飯", "cat": "異國美饌", "area": "大舍南路交通樞紐", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["松露干貝燉飯", "海鮮墨魚麵", "羅勒雞肉披薩", "巧達濃湯", "提拉米蘇"]},
+  {"shop": "蚵仔寮法式海鮮小館", "cat": "異國美饌", "area": "蚵仔寮漁港觀光魚市", "open": 12.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["煎干貝佐白醬", "法式焗烤龍蝦", "海鮮濃湯", "油封鴨腿", "烤法棍"]},
+  {"shop": "中正路印式咖哩", "cat": "異國美饌", "area": "梓官中正路在地商圈", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["海鮮香料咖哩", "奶油雞肉咖哩", "烤餅", "薑黃飯", "印度奶茶"]},
+  {"shop": "赤崁海濱地中海料理", "cat": "異國美饌", "area": "赤崁古厝海濱聚落", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["地中海烤魚", "蒜香海鮮燉飯", "西班牙海鮮燉飯", "希臘沙拉", "烤蔬菜"]},
+  {"shop": "梓官城隍韓式炸雞", "cat": "異國美饌", "area": "梓官城隍廟特色商圈", "open": 12.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["甜辣韓式炸雞", "起司炸雞", "海鮮煎餅", "韓式冬粉", "醃蘿蔔"]},
+  {"shop": "蚵寮親水泰式海鮮熱炒", "cat": "異國美饌", "area": "蚵仔寮濱海親水公園", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["檸檬清蒸魚", "綠咖哩海鮮", "泰國蝦", "涼拌海鮮", "蝦餅"]},
+  {"shop": "港東路日式刺身專賣店", "cat": "異國美饌", "area": "蚵仔寮港東路海鮮街", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["特上生魚片盛合", "炙燒鮭魚丼", "甜蝦握壽司", "海膽手卷", "魚骨味噌湯"]},
+  {"shop": "梓官路德式啤酒餐廳", "cat": "異國美饌", "area": "梓官路傳統老街", "open": 17.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["德式豬腳", "德式香腸拼盤", "炸海鮮拼盤", "德式酸菜", "精釀啤酒"]},
+  {"shop": "蚵仔寮海景咖啡館", "cat": "咖啡午茶", "area": "蚵仔寮漁港觀光魚市", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["手沖單品咖啡", "拿鐵咖啡", "海鹽奶蓋綠", "海鮮鬆餅", "水果塔"]},
+  {"shop": "赤崁海濱下午茶", "cat": "咖啡午茶", "area": "赤崁古厝海濱聚落", "open": 11.0, "close": 18.5, "vip": false, "w": 1, "dishes": ["英式下午茶套餐", "巴斯克起司蛋糕", "抹茶拿鐵", "水果鬆餅", "水蜜桃茶"]},
+  {"shop": "港東路傳統冰果室", "cat": "咖啡午茶", "area": "蚵仔寮港東路海鮮街", "open": 10.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["黑糖刨冰", "水果冰", "芒果雪花冰", "木瓜牛奶", "綜合豆花"]},
+  {"shop": "梓官中正路烘焙咖啡", "cat": "咖啡午茶", "area": "梓官中正路在地商圈", "open": 8.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["焦糖瑪奇朵", "美式咖啡", "肉桂捲", "法式可頌", "檸檬塔"]},
+  {"shop": "典寶溪景觀茶館", "cat": "咖啡午茶", "area": "典寶溪濕地公園", "open": 10.5, "close": 19.0, "vip": false, "w": 1, "dishes": ["高山烏龍茶", "鐵觀音", "茶點拼盤", "手工綠豆糕", "滷豆干"]},
+  {"shop": "大舍南路貓咪咖啡廳", "cat": "咖啡午茶", "area": "大舍南路交通樞紐", "open": 11.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["美式咖啡", "拿鐵", "貓咪造型蛋糕", "鬆餅", "氣泡水"]},
+  {"shop": "梓官城隍古早味冰品", "cat": "咖啡午茶", "area": "梓官城隍廟特色商圈", "open": 9.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["古早味清冰", "綠豆湯", "紅豆芋圓冰", "豆花", "八寶冰"]},
+  {"shop": "蚵寮濱海甜點工作室", "cat": "咖啡午茶", "area": "蚵仔寮濱海親水公園", "open": 12.0, "close": 18.5, "vip": false, "w": 1, "dishes": ["千層蛋糕", "提拉米蘇", "肉桂捲", "美式咖啡", "卡布奇諾"]},
+  {"shop": "赤崁古厝老宅咖啡", "cat": "咖啡午茶", "area": "赤崁古厝海濱聚落", "open": 10.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["手沖咖啡", "戚風蛋糕", "古早味紅茶", "烤土司", "焦糖布丁"]},
+  {"shop": "梓官路鮮果茶飲", "cat": "咖啡午茶", "area": "梓官路傳統老街", "open": 9.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["芒果綠茶", "珍珠奶茶", "百香雙響炮", "檸檬翡翠", "木瓜牛奶"]},
+  {"shop": "港東路海風咖啡", "cat": "咖啡午茶", "area": "蚵仔寮港東路海鮮街", "open": 10.5, "close": 19.0, "vip": false, "w": 1, "dishes": ["海鹽拿鐵", "卡布奇諾", "巧克力鬆餅", "司康", "伯爵紅茶"]},
+  {"shop": "典寶溪手作甜點", "cat": "咖啡午茶", "area": "典寶溪濕地公園", "open": 11.0, "close": 18.5, "vip": false, "w": 1, "dishes": ["草莓蛋糕", "藍莓塔", "手沖咖啡", "燕麥拿鐵", "舒芙蕾鬆餅"]},
+  {"shop": "大舍南路古早味豆花", "cat": "咖啡午茶", "area": "大舍南路交通樞紐", "open": 10.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["傳統花生豆花", "紅豆豆花", "綜合圓豆花", "薑汁豆花", "豆漿豆花"]},
+  {"shop": "蚵仔寮港邊雪花冰", "cat": "咖啡午茶", "area": "蚵仔寮漁港觀光魚市", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["芒果雪花冰", "巧克力雪花冰", "抹茶紅豆冰", "布丁雪花冰", "水果冰"]},
+  {"shop": "中正路文青咖啡館", "cat": "咖啡午茶", "area": "梓官中正路在地商圈", "open": 9.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["冷萃咖啡", "西西里咖啡", "巴斯克蛋糕", "肉桂捲", "燕麥奶拿鐵"]},
+  {"shop": "赤崁海濱無敵海景茶座", "cat": "咖啡午茶", "area": "蚵仔寮濱海親水公園", "open": 13.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["高山茶", "珍珠奶茶", "水果茶", "炸薯條", "雞蛋糕"]},
+  {"shop": "梓官城隍手搖飲品", "cat": "咖啡午茶", "area": "梓官城隍廟特色商圈", "open": 9.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["黑糖珍珠鮮奶", "翡翠檸檬", "四季春茶", "高山烏龍", "水果茶"]},
+  {"shop": "蚵寮親水舒芙蕾專賣", "cat": "咖啡午茶", "area": "蚵仔寮濱海親水公園", "open": 11.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["原味舒芙蕾", "抹茶舒芙蕾", "巧克力舒芙蕾", "水果茶", "美式咖啡"]},
+  {"shop": "港東路日式甜點店", "cat": "咖啡午茶", "area": "蚵仔寮港東路海鮮街", "open": 11.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["抹茶拿鐵", "日式糰子", "鯛魚燒", "銅鑼燒", "焙茶"]},
+  {"shop": "梓官路老字號冰品餅店", "cat": "咖啡午茶", "area": "梓官路傳統老街", "open": 8.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["綠豆椪", "古早味冰棒", "大餅", "麻糬", "冬瓜茶"]}
+];
+let audioCtx = null, soundOn = true, isSpinning = false;
+function initAudio() { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }
+function togSnd() { soundOn = !soundOn; document.getElementById('sndBtn').textContent = soundOn ? '🔊 音效開' : '🔇 音效關'; if (soundOn) { initAudio(); playTone(523.25, 'sine', 0.08, 0.15); } }
+function playTone(freq, type, dur, vol = 0.2, delay = 0) { if (!soundOn) return; initAudio(); if (!audioCtx) return; const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay); gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(audioCtx.currentTime + delay); osc.stop(audioCtx.currentTime + delay + dur); }
+function playTickSound() { playTone(800, 'triangle', 0.03, 0.08); }
+function playStopSound(s) { const f = [330, 392, 523.25]; playTone(f[s] || 440, 'sine', 0.14, 0.22); }
+function playJackpotSound() { [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50].forEach((f, i) => playTone(f, 'triangle', 0.18, 0.25, i * 0.1)); }
+function playWahLose() { playTone(311.13, 'sawtooth', 0.25, 0.15, 0); playTone(293.66, 'sawtooth', 0.25, 0.15, 0.22); playTone(277.18, 'sawtooth', 0.45, 0.15, 0.44); }
+function fireConfetti() { const c = document.getElementById('confettiCanvas'), ctx = c.getContext('2d'); c.width = window.innerWidth; c.height = window.innerHeight; const cols = ['#ffd700','#e94560','#00b894','#0984e3','#ffe066','#ffffff']; const ps = Array.from({length:90},()=>({x:Math.random()*c.width,y:Math.random()*c.height-c.height,w:Math.random()*8+5,h:Math.random()*5+3,color:cols[Math.floor(Math.random()*cols.length)],vy:Math.random()*3+2.5,vx:Math.random()*2-1,rot:Math.random()*360,vrot:Math.random()*6-3})); let f=0; function loop(){ ctx.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.rot+=p.vrot;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();}); if(++f<130) requestAnimationFrame(loop); else ctx.clearRect(0,0,c.width,c.height); } loop(); }
+function nowH() { const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+function fmtH(h) { return `${String(Math.floor(h)%24).padStart(2,'0')}:${String(Math.round((h-Math.floor(h))*60)).padStart(2,'0')}`; }
+function isOpenNow(s) { const cur = nowH(); return s.close > s.open ? (cur >= s.open && cur < s.close) : (cur >= s.open || cur < s.close); }
+function updateClock() { const d = new Date(); document.getElementById('liveClock').textContent = `🕒 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; updateCount(); }
+function getPool() { const cat = document.getElementById('catSelect').value, onlyOpen = document.getElementById('openCheck').checked; return shopsV6.filter(s => (cat === 'all' || s.cat === cat) && (!onlyOpen || isOpenNow(s))); }
+function updateCount() { const p = getPool(); document.getElementById('countText').textContent = `符合條件：${p.length} 家名店（${p.length * 5} 道菜）`; }
+function pickWeighted(pool) { const t = pool.reduce((a,s)=>a+(s.w||1),0); let r = Math.random()*t; for(const s of pool){ r-=(s.w||1); if(r<=0) return s; } return pool[pool.length-1]; }
+function buildReel(id, items, fin) { const st = document.getElementById(id), list = [...items, fin]; st.innerHTML = list.map(h=>`<div class="reel-item">${h}</div>`).join(''); st.style.transition='none'; st.style.transform='translateY(0px)'; return list.length-1; }
+function animateReel(id, idx, dur, step) { return new Promise(res=>{ const st = document.getElementById(id); let tc=0; const tm = setInterval(()=>{ if(++tc%2===0) playTickSound(); },85); requestAnimationFrame(()=>requestAnimationFrame(()=>{ st.style.transition=`transform ${dur}ms cubic-bezier(0.15,0.85,0.25,1)`; st.style.transform=`translateY(-${idx*106}px)`; })); setTimeout(()=>{ clearInterval(tm); playStopSound(step); res(); }, dur); }); }
+async function spinV6() {
+  if (isSpinning) return; const pool = getPool(); if (!pool.length) { alert('目前時段沒有符合條件的營業中店家！'); return; }
+  initAudio(); isSpinning = true; const btn = document.getElementById('spinBtn'), mac = document.getElementById('machineBox'), box = document.getElementById('resBox');
+  btn.disabled = true; btn.textContent = '🎰 命運轉動中...'; mac.classList.remove('win-glow'); box.style.display = 'none';
+  const chosen = pickWeighted(pool), hitDish = chosen.dishes[Math.floor(Math.random()*chosen.dishes.length)], openSt = isOpenNow(chosen);
+  const d1 = Array.from({length:14},()=>{ const r=shopsV6[Math.floor(Math.random()*shopsV6.length)]; return `🍽️<br>${r.dishes[Math.floor(Math.random()*r.dishes.length)]}`; });
+  const d2 = Array.from({length:18},()=>`🏪<br>${shopsV6[Math.floor(Math.random()*shopsV6.length)].shop}`);
+  const d3 = Array.from({length:22},(_,i)=>i%2===0?'🟢<br>營業中':'🔴<br>休息中');
+  const i1 = buildReel('st1',d1,`🍽️<br>${hitDish}`), i2 = buildReel('st2',d2,`🏪<br>${chosen.shop}`), i3 = buildReel('st3',d3,openSt?'🟢<br>營業中':'🔴<br>休息中');
+  await Promise.all([animateReel('st1',i1,1300,0), animateReel('st2',i2,1800,1), animateReel('st3',i3,2300,2)]);
+  box.style.display='block'; box.className = openSt ? 'result-card' : 'result-card closed';
+  document.getElementById('resText').innerHTML = openSt ? `🎉 恭喜抽中：【${chosen.shop}】的「<span style="color:#ffd700;">${hitDish}</span>」！` : `😅 抽中【${chosen.shop}】的「${hitDish}」，但目前非營業時間`;
+  document.getElementById('resHours').textContent = `${chosen.cat}｜${chosen.area}｜營業時間：${fmtH(chosen.open)} - ${fmtH(chosen.close)}`;
+  document.getElementById('resTags').innerHTML = chosen.dishes.map(d=>`<span class="dtag ${d===hitDish?'hit':''}">${d===hitDish?'★ '+d:d}</span>`).join('');
+  const mq = encodeURIComponent(`高雄市梓官區 ${chosen.shop}`), sm = `我剛在【SpinLife 轉生活・梓官百大美食拉霸機】抽中「${chosen.shop}」的招牌菜【${hitDish}】！`;
+  document.getElementById('resAction').innerHTML = `<a class="btn-map" href="https://google.com{mq}" target="_blank">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText('${sm.replace(/'/g,"\\'")}')">📤 分享給朋友</button>`;
+  if (openSt) { mac.classList.add('win-glow'); playJackpotSound(); fireConfetti(); } else playWahLose();
+  btn.disabled = false; btn.textContent = '梓官美食，再轉一次！'; isSpinning = false;
+}
+function copyShareText(t) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>alert('✅ 已複製美食戰果！')).catch(()=>fallbackCopy(t)); else fallbackCopy(t); }
+function fallbackCopy(t) { const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');alert('✅ 已複製美食戰果！');}catch(e){alert(t);} document.body.removeChild(ta); }
+updateClock(); setInterval(updateClock, 15000);
+</script>
+</body>
+</html>
