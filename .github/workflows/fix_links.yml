@@ -1,4 +1,4 @@
-name: 🔧 全台所有縣市網頁總體檢與導航修復
+name: 🧹 一鍵清空舊城市（僅保留北屯區黃金樣板）
 
 on:
   workflow_dispatch:
@@ -7,28 +7,42 @@ permissions:
   contents: write
 
 jobs:
-  restore-all-html:
+  clean-all-except-beitun:
     runs-on: ubuntu-latest
     steps:
-      - name: 1. 讀取完整歷史紀錄
+      - name: 1. 讀取倉庫檔案
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: 2. 一鍵還原回修復前的原始正常版本
+      - name: 2. 清空所有舊縣市（精準保留北屯區黃金樣板）
         run: |
-          FIRST_FIX=$(git log --grep="🔧" --reverse --format="%H" | head -n 1)
-          if [ -n "$FIRST_FIX" ]; then
-            git checkout "${FIRST_FIX}^" -- "SpinLife 轉生活"
-            echo "✅ 已成功將所有網頁還原至修復前的原始完美狀態！"
-          else
-            echo "⚠️ 找不到修復紀錄"
-          fi
+          python3 << 'EOF'
+          import os, shutil
+
+          base_dir = os.path.join("SpinLife 轉生活", "01_食_每日美味館")
+          keep_file = os.path.abspath(os.path.join(base_dir, "台中市", "北屯區", "北屯百大美食拉霸機.html"))
+
+          if not os.path.exists(keep_file):
+              raise RuntimeError("❌ 找不到北屯區黃金樣板，停止清理以策安全！")
+
+          deleted = 0
+          for root, dirs, files in os.walk(base_dir, topdown=False):
+              for fn in files:
+                  fp = os.path.abspath(os.path.join(root, fn))
+                  if fp != keep_file:
+                      os.remove(fp)
+                      deleted += 1
+              for d in dirs:
+                  dp = os.path.join(root, d)
+                  if not os.listdir(dp):
+                      os.rmdir(dp)
+
+          print(f"✅ 大掃除完成！已刪除 {deleted} 個舊網頁，100% 完整保留北屯區黃金樣板！")
+          EOF
 
       - name: 3. 存檔並推送回 GitHub
         run: |
           git config user.name "SpinLife-Bot"
           git config user.email "bot@spinlife.tw"
           git add .
-          git commit -m "⏪ 一鍵還原所有手動製作網頁至原始正常狀態" || exit 0
+          git commit -m "🧹 清空所有舊城市，僅保留北屯區黃金樣板" || exit 0
           git push
