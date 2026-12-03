@@ -211,63 +211,276 @@ const shopsV6 = [
   { shop: "八里觀音山靜謐茶席午茶空間", cat: "咖啡午茶", area: "觀音山八里區", open: 11.0, close: 18.5, vip: false, w: 1, dishes: ["桂花釀拿鐵", "抹茶紅豆戚風", "手沖單品咖啡", "巴斯克蛋糕", "台灣烏龍茶"] }
 ];
 let sndOn = true;
-let audioCtx = null, soundOn = true, isSpinning = false;
-function initAudio() { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }
-function togSnd() { soundOn = !soundOn; document.getElementById('sndBtn').textContent = soundOn ? '🔊 音效開' : '🔇 音效關'; if (soundOn) { initAudio(); playTone(523.25, 'sine', 0.08, 0.15); } }
-function playTone(freq, type, dur, vol = 0.2, delay = 0) { if (!soundOn) return; initAudio(); if (!audioCtx) return; const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay); gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(audioCtx.currentTime + delay); osc.stop(audioCtx.currentTime + delay + dur); }
-function playTickSound() { playTone(800, 'triangle', 0.03, 0.08); }
-function playStopSound(s) { const f = [330, 392, 523.25]; playTone(f[s] || 440, 'sine', 0.14, 0.22); }
-function playJackpotSound() { [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50].forEach((f, i) => playTone(f, 'triangle', 0.18, 0.25, i * 0.1)); }
-function playWahLose() { playTone(311.13, 'sawtooth', 0.25, 0.15, 0); playTone(293.66, 'sawtooth', 0.25, 0.15, 0.22); playTone(277.18, 'sawtooth', 0.45, 0.15, 0.44); }
-function fireConfetti() { const c = document.getElementById('confettiCanvas'), ctx = c.getContext('2d'); c.width = window.innerWidth; c.height = window.innerHeight; const cols = ['#ffd700','#e94560','#00b894','#0984e3','#ffe066','#ffffff']; const ps = Array.from({length:90},()=>({x:Math.random()*c.width,y:Math.random()*c.height-c.height,w:Math.random()*8+5,h:Math.random()*5+3,color:cols[Math.floor(Math.random()*cols.length)],vy:Math.random()*3+2.5,vx:Math.random()*2-1,rot:Math.random()*360,vrot:Math.random()*6-3})); let f=0; function loop(){ ctx.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.rot+=p.vrot;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();}); if(++f<130) requestAnimationFrame(loop); else ctx.clearRect(0,0,c.width,c.height); } loop(); }
-function nowH() { const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
-function fmtH(h) { return `${String(Math.floor(h)%24).padStart(2,'0')}:${String(Math.round((h-Math.floor(h))*60)).padStart(2,'0')}`; }
-function isOpenNow(s) { const cur = nowH(); return s.close > s.open ? (cur >= s.open && cur < s.close) : (cur >= s.open || cur < s.close); }
-function updateClock() { const d = new Date(); document.getElementById('liveClock').textContent = `🕒 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; updateCount(); }
-function getPool() { const cat = document.getElementById('catSelect').value, onlyOpen = document.getElementById('openCheck').checked; return shopsV6.filter(s => (cat === 'all' || s.cat === cat) && (!onlyOpen || isOpenNow(s))); }
-function updateCount() { const p = getPool(); document.getElementById('countText').textContent = `符合條件：${p.length} 家名店（${p.length * 5} 道菜）`; }
-function pickWeighted(pool) { const t = pool.reduce((a,s)=>a+(s.w||1),0); let r = Math.random()*t; for(const s of pool){ r-=(s.w||1); if(r<=0) return s; } return pool[pool.length-1]; }
-function buildReel(id, items, fin) { const st = document.getElementById(id), list = [...items, fin]; st.innerHTML = list.map(h=>`<div class="reel-item">${h}</div>`).join(''); st.style.transition='none'; st.style.transform='translateY(0px)'; return list.length-1; }
-function animateReel(id, idx, dur, step) { return new Promise(res=>{ const st = document.getElementById(id); let tc=0; const tm = setInterval(()=>{ if(++tc%2===0) playTickSound(); },85); requestAnimationFrame(()=>requestAnimationFrame(()=>{ st.style.transition=`transform ${dur}ms cubic-bezier(0.15,0.85,0.25,1)`; st.style.transform=`translateY(-${idx*106}px)`; })); setTimeout(()=>{ clearInterval(tm); playStopSound(step); res(); }, dur); }); }
-async function spinV6() {
-  if (isSpinning) return; const pool = getPool(); if (!pool.length) { alert('目前時段沒有符合條件的營業中店家！'); return; }
-  initAudio(); isSpinning = true; const btn = document.getElementById('spinBtn'), mac = document.getElementById('machineBox'), box = document.getElementById('resBox');
-  btn.disabled = true; btn.textContent = '🎰 命運轉動中...'; mac.classList.remove('win-glow'); box.style.display = 'none';
-  const chosen = pickWeighted(pool), hitDish = chosen.dishes[Math.floor(Math.random()*chosen.dishes.length)], openSt = isOpenNow(chosen);
-  const d1 = Array.from({length:14},()=>{ const r=shopsV6[Math.floor(Math.random()*shopsV6.length)]; return `🍽️<br>${r.dishes[Math.floor(Math.random()*r.dishes.length)]}`; });
-  const d2 = Array.from({length:18},()=>`🏪<br>${shopsV6[Math.floor(Math.random()*shopsV6.length)].shop}`);
-  const d3 = Array.from({length:22},(_,i)=>i%2===0?'🟢<br>營業中':'🔴<br>休息中');
-  const i1 = buildReel('st1',d1,`🍽️<br>${hitDish}`), i2 = buildReel('st2',d2,`🏪<br>${chosen.shop}`), i3 = buildReel('st3',d3,openSt?'🟢<br>營業中':'🔴<br>休息中');
-  await Promise.all([animateReel('st1',i1,1300,0), animateReel('st2',i2,1800,1), animateReel('st3',i3,2300,2)]);
-  box.style.display='block'; box.className = openSt ? 'result-card' : 'result-card closed';
-  document.getElementById('resText').innerHTML = openSt ? `🎉 恭喜抽中：【${chosen.shop}】的「<span style="color:#ffd700;">${hitDish}</span>」！` : `😅 抽中【${chosen.shop}】的「${hitDish}」，但目前非營業時間`;
-  document.getElementById('resHours').textContent = `${chosen.cat}｜${chosen.area}｜營業時間：${fmtH(chosen.open)} - ${fmtH(chosen.close)}`;
-  document.getElementById('resTags').innerHTML = chosen.dishes.map(d=>`<span class="dtag ${d===hitDish?'hit':''}">${d===hitDish?'★ '+d:d}</span>`).join('');
-  const areaPrefix = document.title.replace('SpinLife 轉生活｜', '').replace('・百大美食拉霸機', '');
-  const q = encodeURIComponent(areaPrefix + ' ' + chosen.shop);
-  const mapUrl = 'https://google.com' + q;
-  const shareMsg = '我剛在【' + document.title + '】抽中「' + chosen.shop + '」的招牌菜【' + hitDish + '】！';
-  const resAct = document.getElementById('resAction');
-  resAct.innerHTML = '';
-  const mapBtn = document.createElement('button');
-  mapBtn.className = 'btn-map';
-  mapBtn.style.border = 'none';
-  mapBtn.style.cursor = 'pointer';
-  mapBtn.textContent = '📍 Google 地圖導航';
-  mapBtn.onclick = function() { window.location.href = mapUrl; };
-  const shareBtn = document.createElement('button');
-  shareBtn.className = 'btn-share';
-  shareBtn.textContent = '📤 分享給朋友';
-  shareBtn.onclick = function() { copyShareText(shareMsg); };
-  resAct.appendChild(mapBtn);
-  resAct.appendChild(shareBtn);
-  if (openSt) { mac.classList.add('win-glow'); playJackpotSound(); fireConfetti(); } else playWahLose();
-  const shortTitle = areaPrefix.slice(-2).replace(/(區|鄉|鎮|市)$/, '');
-  btn.disabled = false; btn.textContent = (shortTitle || '美食') + '，再轉一次！'; isSpinning = false;
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
 }
-function copyShareText(t) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>alert('✅ 已複製美食戰果！')).catch(()=>fallbackCopy(t)); else fallbackCopy(t); }
-function fallbackCopy(t) { const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');alert('✅ 已複製美食戰果！');}catch(e){alert(t);} document.body.removeChild(ta); }
-updateClock(); setInterval(updateClock, 15000);
+function togSnd() {
+  sndOn = !sndOn;
+  document.getElementById("sndBtn").innerText = sndOn ? "🔊 音效開" : "🔇 音效關";
+  if (sndOn) initAudio();
+}
+function playTone(freq, type, dur, vol, delay = 0) {
+  if (!sndOn) return;
+  initAudio();
+  if (!audioCtx) return;
+  try {
+    const now = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  } catch (e) {}
+}
+function playTickSound(pitch = 780) { playTone(pitch, "triangle", 0.035, 0.08, 0); }
+function playStopSound(reelIdx) {
+  const freqs = [523.25, 659.25, 783.99];
+  playTone(freqs[reelIdx] || 600, "sine", 0.14, 0.14, 0);
+}
+function playJackpotSound() {
+  const notes = [523.25, 659.25, 783.99, 1046.5];
+  notes.forEach((n, idx) => {
+    playTone(n, "triangle", 0.25, 0.16, idx * 0.08);
+    playTone(n * 1.5, "sine", 0.3, 0.08, idx * 0.08 + 0.04);
+  });
+}
+function playWahLose() {
+  [392.0, 349.23, 311.13, 261.63].forEach((n, i) => playTone(n, "sawtooth", 0.18, 0.07, i * 0.13));
+}
+
+const confettiCanvas = document.getElementById("confettiCanvas");
+const cCtx = confettiCanvas.getContext("2d");
+let confettiList = [];
+let confettiTimer = null;
+function resizeConfetti() { confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; }
+window.addEventListener("resize", resizeConfetti);
+resizeConfetti();
+function fireConfetti() {
+  confettiList = [];
+  const colors = ["#ffd700", "#ff5252", "#00e676", "#40c4ff", "#ffab40", "#ea80fc"];
+  for (let i = 0; i < 85; i++) {
+    confettiList.push({
+      x: Math.random() * confettiCanvas.width,
+      y: -20 - Math.random() * 140,
+      w: 6 + Math.random() * 7,
+      h: 4 + Math.random() * 5,
+      vx: (Math.random() - 0.5) * 4,
+      vy: 2.5 + Math.random() * 4.5,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.2,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    });
+  }
+  if (confettiTimer) cancelAnimationFrame(confettiTimer);
+  function step() {
+    cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    let alive = 0;
+    confettiList.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.rot += p.vRot; p.vy += 0.05;
+      if (p.y < confettiCanvas.height + 30) {
+        alive++;
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+      }
+    });
+    if (alive > 0) confettiTimer = requestAnimationFrame(step);
+    else cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  }
+  step();
+}
+
+function nowH() { const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+function fmtH(h) {
+  let hr = Math.floor(h) % 24;
+  let mn = Math.round((h - Math.floor(h)) * 60);
+  if (mn === 60) { hr = (hr + 1) % 24; mn = 0; }
+  return String(hr).padStart(2, "0") + ":" + String(mn).padStart(2, "0");
+}
+function isOpenNow(s) {
+  const h = nowH();
+  if (s.close > 24) return h >= s.open || h < (s.close - 24);
+  return h >= s.open && h < s.close;
+}
+function fmtHours(s) {
+  let cStr = s.close > 24 ? "翌日 " + fmtH(s.close - 24) : fmtH(s.close);
+  return fmtH(s.open) + " ～ " + cStr;
+}
+function updateClock() {
+  const d = new Date();
+  const w = ["日", "一", "二", "三", "四", "五", "六"][d.getDay()];
+  document.getElementById("liveClock").innerText = "🕒 週" + w + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+function getPool() {
+  const cat = document.getElementById("catSelect").value;
+  const onlyOpen = document.getElementById("openCheck").checked;
+  return shopsV6.filter(s => (cat === "all" || s.cat === cat) && (!onlyOpen || isOpenNow(s)));
+}
+function updateCount() {
+  const pool = getPool();
+  const openCnt = pool.filter(isOpenNow).length;
+  document.getElementById("countText").innerText = "符合條件：" + pool.length + " 家（目前營業中：" + openCnt + " 家）";
+}
+updateCount();
+
+function pickWeighted(list) {
+  const totalW = list.reduce((sum, item) => sum + (item.w || 1), 0);
+  let r = Math.random() * totalW;
+  for (let i = 0; i < list.length; i++) {
+    r -= (list[i].w || 1);
+    if (r <= 0) return list[i];
+  }
+  return list[list.length - 1];
+}
+
+let spinning = false;
+const ITEM_H = 106;
+
+function buildReel(stripEl, items, finalHtml) {
+  const list = [];
+  for (let i = 0; i < 14; i++) list.push(items[Math.floor(Math.random() * items.length)]);
+  list.push(finalHtml);
+  stripEl.innerHTML = list.map(txt => `<div class="reel-item">${txt}</div>`).join("");
+  stripEl.style.transition = "none";
+  stripEl.style.transform = "translateY(0px)";
+  stripEl.getBoundingClientRect();
+  return (list.length - 1) * ITEM_H;
+}
+
+function animateReel(stripEl, targetY, duration, reelIdx, onDone) {
+  const start = performance.now();
+  let lastStep = 0;
+  function frame(now) {
+    const elapsed = now - start;
+    const t = Math.min(1, elapsed / duration);
+    const ease = 1 - Math.pow(1 - t, 3);
+    const curY = targetY * ease;
+    stripEl.style.transform = `translateY(-${curY.toFixed(1)}px)`;
+    const stepIdx = Math.floor(curY / (ITEM_H * 0.7));
+    if (stepIdx > lastStep && t < 0.92) {
+      lastStep = stepIdx;
+      playTickSound(720 + (reelIdx * 90) + (t * 180));
+    }
+    if (t < 1) requestAnimationFrame(frame);
+    else {
+      stripEl.style.transform = `translateY(-${targetY}px)`;
+      playStopSound(reelIdx);
+      if (onDone) onDone();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+function spinV6() {
+  if (spinning) return;
+  const pool = getPool();
+  if (pool.length === 0) {
+    alert("目前沒有符合條件的八里店家，請取消「僅抽目前營業中」或更換分類！");
+    return;
+  }
+  initAudio();
+  spinning = true;
+  const btn = document.getElementById("spinBtn");
+  const box = document.getElementById("resBox");
+  const machine = document.getElementById("machineBox");
+  btn.disabled = true;
+  box.style.display = "none";
+  machine.classList.remove("win-glow");
+
+  const chosenShop = pickWeighted(pool);
+  const chosenDish = chosenShop.dishes[Math.floor(Math.random() * chosenShop.dishes.length)];
+  const openNow = isOpenNow(chosenShop);
+
+  const dishPool = [];
+  shopsV6.forEach(s => s.dishes.forEach(d => dishPool.push(d)));
+  const shopPool = shopsV6.map(s => (s.vip ? "👑 " : "") + s.shop);
+  const stPool = ["🟢 營業中", "🔴 休息中", "🔥 熱門必吃", "📍 八里精選"];
+
+  const st1 = document.getElementById("st1");
+  const st2 = document.getElementById("st2");
+  const st3 = document.getElementById("st3");
+
+  const y1 = buildReel(st1, dishPool, `🍽️<br>${chosenDish}`);
+  const y2 = buildReel(st2, shopPool, `${chosenShop.vip ? "👑 " : "🏪 "}<br>${chosenShop.shop}`);
+  const y3 = buildReel(st3, stPool, openNow ? "🟢<br>營業中" : "🔴<br>休息中");
+
+  let doneCount = 0;
+  function checkAllDone() {
+    doneCount++;
+    if (doneCount < 3) return;
+    spinning = false;
+    btn.disabled = false;
+
+    box.style.display = "block";
+    const vipBadge = chosenShop.vip ? " 👑【創始VIP】" : "";
+    const statusBadge = openNow ? "🟢【營業中】" : "🔴【目前休息中】";
+    document.getElementById("resText").innerHTML = `${statusBadge}${vipBadge} <b>${chosenShop.shop}</b>（${chosenShop.area}・${chosenShop.cat}）<br>👉 抽中必點招牌：<b><span style="color:#ffd700;">${chosenDish}</span></b>`;
+    document.getElementById("resHours").innerText = "本日營業時間：" + fmtHours(chosenShop);
+
+    let tagsHtml = "";
+    chosenShop.dishes.forEach(d => {
+      tagsHtml += `<span class="dtag ${d === chosenDish ? "hit" : ""}">${d === chosenDish ? "★ " : ""}${d}</span>`;
+    });
+    document.getElementById("resTags").innerHTML = tagsHtml;
+
+    const q = encodeURIComponent(chosenShop.shop + " 新北市八里區");
+    const shareTxt = `🎰【SpinLife 轉生活・新北市八里區】\n我抽中了「${chosenShop.shop}」（${chosenShop.area}）的招牌菜【${chosenDish}】！\n${statusBadge} 營業時間：${fmtHours(chosenShop)}\n📍 一起來轉出下一餐！`;
+
+    document.getElementById("resAction").innerHTML =
+      `<a class="btn-map" href="https://google.com{q}" target="_blank">🗺️ 開啟 Google 地圖導航</a>` +
+      `<button class="btn-share" onclick="copyShareText(\`${shareTxt.replace(/`/g, "\\`")}\`)">📋 複製戰果揪友</button>`;
+
+    if (openNow) {
+      box.classList.remove("closed");
+      machine.classList.add("win-glow");
+      playJackpotSound();
+      fireConfetti();
+    } else {
+      box.classList.add("closed");
+      playWahLose();
+    }
+  }
+
+  animateReel(st1, y1, 950, 0, checkAllDone);
+  animateReel(st2, y2, 1350, 1, checkAllDone);
+  animateReel(st3, y3, 1750, 2, checkAllDone);
+}
+
+function copyShareText(txt) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      alert("✅ 已複製戰果文字！快貼到 LINE 群組揪朋友一起吃！");
+    }).catch(() => fallbackCopy(txt));
+  } else {
+    fallbackCopy(txt);
+  }
+}
+function fallbackCopy(txt) {
+  const ta = document.createElement("textarea");
+  ta.value = txt;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); alert("✅ 已複製戰果文字！快貼到 LINE 群組揪朋友一起吃！"); }
+  catch (e) { alert("請手動複製以下文字：\n\n" + txt); }
+  document.body.removeChild(ta);
+}
 </script>
 </body>
 </html>

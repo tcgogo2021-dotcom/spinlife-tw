@@ -241,27 +241,10 @@ async function spinV6() {
   document.getElementById('resText').innerHTML = openSt ? `🎉 恭喜抽中：【${chosen.shop}】的「<span style="color:#ffd700;">${hitDish}</span>」！` : `😅 抽中【${chosen.shop}】的「${hitDish}」，但目前非營業時間`;
   document.getElementById('resHours').textContent = `${chosen.cat}｜${chosen.area}｜營業時間：${fmtH(chosen.open)} - ${fmtH(chosen.close)}`;
   document.getElementById('resTags').innerHTML = chosen.dishes.map(d=>`<span class="dtag ${d===hitDish?'hit':''}">${d===hitDish?'★ '+d:d}</span>`).join('');
-  const areaPrefix = document.title.replace('SpinLife 轉生活｜', '').replace('・百大美食拉霸機', '');
-  const q = encodeURIComponent(areaPrefix + ' ' + chosen.shop);
-  const mapUrl = 'https://google.com' + q;
-  const shareMsg = '我剛在【' + document.title + '】抽中「' + chosen.shop + '」的招牌菜【' + hitDish + '】！';
-  const resAct = document.getElementById('resAction');
-  resAct.innerHTML = '';
-  const mapBtn = document.createElement('button');
-  mapBtn.className = 'btn-map';
-  mapBtn.style.border = 'none';
-  mapBtn.style.cursor = 'pointer';
-  mapBtn.textContent = '📍 Google 地圖導航';
-  mapBtn.onclick = function() { window.location.href = mapUrl; };
-  const shareBtn = document.createElement('button');
-  shareBtn.className = 'btn-share';
-  shareBtn.textContent = '📤 分享給朋友';
-  shareBtn.onclick = function() { copyShareText(shareMsg); };
-  resAct.appendChild(mapBtn);
-  resAct.appendChild(shareBtn);
+  const mq = encodeURIComponent(`台南市大內區 ${chosen.shop}`), sm = `我剛在【SpinLife 轉生活・大內百大美食拉霸機】抽中「${chosen.shop}」的招牌菜【${hitDish}】！`;
+  document.getElementById('resAction').innerHTML = `<a class="btn-map" href="https://google.com{mq}" target="_blank">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText('${sm.replace(/'/g,"\\'")}')">📤 分享給朋友</button>`;
   if (openSt) { mac.classList.add('win-glow'); playJackpotSound(); fireConfetti(); } else playWahLose();
-  const shortTitle = areaPrefix.slice(-2).replace(/(區|鄉|鎮|市)$/, '');
-  btn.disabled = false; btn.textContent = (shortTitle || '美食') + '，再轉一次！'; isSpinning = false;
+  btn.disabled = false; btn.textContent = '大內美食，再轉一次！'; isSpinning = false;
 }
 function copyShareText(t) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>alert('✅ 已複製美食戰果！')).catch(()=>fallbackCopy(t)); else fallbackCopy(t); }
 function fallbackCopy(t) { const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');alert('✅ 已複製美食戰果！');}catch(e){alert(t);} document.body.removeChild(ta); }
