@@ -241,13 +241,13 @@ async function spinV6() {
   document.getElementById('resText').innerHTML = openSt ? `🎉 恭喜抽中：【${chosen.shop}】的「<span style="color:#ffd700;">${hitDish}</span>」！` : `😅 抽中【${chosen.shop}】的「${hitDish}」，但目前非營業時間`;
   document.getElementById('resHours').textContent = `${chosen.cat}｜${chosen.area}｜營業時間：${fmtH(chosen.open)} - ${fmtH(chosen.close)}`;
   document.getElementById('resTags').innerHTML = chosen.dishes.map(d=>`<span class="dtag ${d===hitDish?'hit':''}">${d===hitDish?'★ '+d:d}</span>`).join('');
-  const mq = encodeURIComponent(`高雄市楠梓區 ${chosen.shop}`), sm = `我剛在【SpinLife 轉生活・楠梓百大美食拉霸機】抽中「${chosen.shop}」的招牌菜【${hitDish}】！`;
-  const areaPrefix = document.title.replace('SpinLife 轉生活｜', '').replace('・百大美食拉霸機', ''); const mapUrl = 'https://google.com' + encodeURIComponent(areaPrefix + ' ' + chosen.shop); const shareMsg = '我剛在【' + document.title + '】抽中「' + chosen.shop + '」的招牌菜【' + hitDish + '】！'; const areaPrefix = document.title.replace('SpinLife 轉生活｜', '').replace('・百大美食拉霸機', '');
+  const areaPrefix = document.title.replace('SpinLife 轉生活｜', '').replace('・百大美食拉霸機', '');
   const mapUrl = 'https://google.com' + encodeURIComponent(areaPrefix + ' ' + chosen.shop);
   const shareMsg = '我剛在【' + document.title + '】抽中「' + chosen.shop + '」的招牌菜【' + hitDish + '】！';
-  document.getElementById('resAction').innerHTML = '<a class="btn-map" href="' + mapUrl + '" target="_blank" rel="noopener">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText(\'' + shareMsg.replace(/'/g, "\'") + '\')">📤 分享給朋友</button>';
+  document.getElementById('resAction').innerHTML = '<a class="btn-map" href="' + mapUrl + '" target="_blank" rel="noopener">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText(\'' + shareMsg.replace(/'/g, "\\'") + '\')">📤 分享給朋友</button>';
   if (openSt) { mac.classList.add('win-glow'); playJackpotSound(); fireConfetti(); } else playWahLose();
-  btn.disabled = false; btn.textContent = '楠梓美食，再轉一次！'; isSpinning = false;
+  const shortTitle = areaPrefix.slice(-2).replace(/(區|鄉|鎮|市)$/, '');
+  btn.disabled = false; btn.textContent = (shortTitle || '美食') + '，再轉一次！'; isSpinning = false;
 }
 function copyShareText(t) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>alert('✅ 已複製美食戰果！')).catch(()=>fallbackCopy(t)); else fallbackCopy(t); }
 function fallbackCopy(t) { const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');alert('✅ 已複製美食戰果！');}catch(e){alert(t);} document.body.removeChild(ta); }
