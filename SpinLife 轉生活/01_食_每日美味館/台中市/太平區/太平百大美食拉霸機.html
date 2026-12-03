@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpinLife 轉生活｜台中市太平區・百大美食拉霸機</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
+  body { margin: 0; padding: 12px 6px; background: linear-gradient(135deg, #141424 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+  .top-bar { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 6px; gap: 4px; }
+  .home-btn { background: #ffd700; color: #1a1a2e; font-size: 12px; font-weight: 900; padding: 4px 10px; border-radius: 20px; text-decoration: none; white-space: nowrap; }
+  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; }
+  .snd-btn { background: rgba(255,255,255,0.15); border: 1px solid #ffd700; color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+  .header { text-align: center; margin-bottom: 10px; }
+  .header h1 { margin: 0; font-size: 20px; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.4); }
+  .header p { margin: 3px 0 0; font-size: 11px; color: #b0b8d1; }
+  .main-arena { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 6px; width: 100%; max-width: 960px; }
+  .ad-column { flex: 0 0 21%; max-width: 175px; min-width: 72px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .ad-card { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.4); border-radius: 10px; padding: 6px 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-decoration: none; color: #fff; min-height: 72px; }
+  .ad-card.vacant { border: 1px dashed rgba(255,255,255,0.3); background: rgba(255,255,255,0.03); cursor: pointer; }
+  .ad-tag { font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 6px; margin-bottom: 3px; background: #ffd700; color: #1a1a2e; }
+  .ad-card.vacant .ad-tag { background: rgba(255,255,255,0.15); color: #bbb; }
+  .ad-title { font-size: 11px; font-weight: bold; line-height: 1.2; margin-bottom: 2px; }
+  .ad-sub { font-size: 9px; color: #ffe066; }
+  .center-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .filter-panel { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 10px; width: 100%; margin-bottom: 10px; }
+  select { width: 100%; padding: 8px; border-radius: 8px; border: none; background: #fff; color: #1a1a2e; font-size: 13px; font-weight: bold; outline: none; }
+  .open-row { margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .machine { background: #e94560; padding: 14px 8px; border-radius: 18px; width: 100%; border: 3px solid #ffd700; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+  .machine.win-glow { animation: winPulse 0.6s ease-in-out 3; }
+  @keyframes winPulse { 0%, 100% { box-shadow: 0 0 15px #ffd700; } 50% { box-shadow: 0 0 38px #fff, 0 0 55px #ffd700; } }
+  .slots { display: flex; gap: 5px; background: #0f3460; padding: 10px 6px; border-radius: 10px; }
+  .slot-win { flex: 1; background: #fff; color: #1a1a2e; border-radius: 8px; height: 106px; position: relative; overflow: hidden; box-shadow: inset 0 8px 10px -6px rgba(0,0,0,0.4), inset 0 -8px 10px -6px rgba(0,0,0,0.4); }
+  .slot-label { font-size: 9px; color: #fff; background: rgba(15,52,96,0.9); padding: 1px 6px; border-radius: 6px; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-weight: bold; z-index: 5; white-space: nowrap; }
+  .reel-strip { position: absolute; top: 0; left: 0; width: 100%; will-change: transform; }
+  .reel-item { height: 106px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16px 3px 4px; font-size: 13px; font-weight: 900; line-height: 1.2; color: #1a1a2e; }
+  .btn-spin { width: 100%; margin-top: 14px; padding: 14px; font-size: 16px; font-weight: bold; color: #1a1a2e; background: #ffd700; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 0 #b39700; }
+  .btn-spin:disabled { background: #888; box-shadow: none; color: #ccc; }
+  .result-card { display: none; margin-top: 12px; background: rgba(255,255,255,0.12); border: 1.5px solid #ffd700; border-radius: 12px; padding: 12px; width: 100%; text-align: center; }
+  .result-card.closed { border-color: #ff6b6b; background: rgba(255,75,75,0.15); }
+  .dish-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 8px 0; }
+  .dtag { background: rgba(255,255,255,0.15); padding: 2px 7px; border-radius: 10px; font-size: 11px; }
+  .dtag.hit { background: #ffd700; color: #1a1a2e; font-weight: bold; }
+  .act-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .btn-map { display: inline-block; background: #00b894; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+  .btn-share { background: #0984e3; color: #fff; border: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .footer-biz { margin-top: 16px; text-align: center; font-size: 11px; color: #8c96b5; }
+  .footer-biz a { color: #ffd700; text-decoration: underline; font-weight: bold; }
+  #confettiCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="top-bar">
+  <a class="home-btn" href="../../../../index.html">🏠 回總部大廳</a>
+  <span class="clock-badge" id="liveClock">🕒 --:--</span>
+  <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
+</div>
+<div class="header">
+  <h1>🎰 台中市太平區・百大美食拉霸機</h1>
+  <p>5 大精選分類 × 每類限量 20 席 × 嚴選 500 道招牌菜</p>
+</div>
+<div class="main-arena">
+  <div class="ad-column">
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">太平創始席位</div><div class="ad-sub">點擊加LINE洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">樹孝商圈美食</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">中山路商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">勤益科大商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">頭汴坑休閒區</div><div class="ad-sub">限額 10 席洽談</div></a>
+  </div>
+  <div class="center-stage">
+    <div class="filter-panel">
+      <select id="catSelect" onchange="updateCount()">
+        <option value="all">🎲 1. 美食隨機抽（全區 100 家總池）</option>
+        <option value="人氣小吃">🥢 2. 人氣小吃（限量 20 家）</option>
+        <option value="台味合菜">🇹🇼 3. 台味合菜（限量 20 家）</option>
+        <option value="鍋物燒烤">🍲 4. 鍋物燒烤（限量 20 家）</option>
+        <option value="異國美饌">🌍 5. 異國美饌（限量 20 家）</option>
+        <option value="咖啡午茶">☕ 6. 咖啡午茶（限量 20 家）</option>
+      </select>
+      <div class="open-row">
+        <label style="display:flex; align-items:center; gap:5px; font-size:12px; color:#ffe066; font-weight:bold; cursor:pointer;"><input type="checkbox" id="openCheck" onchange="updateCount()" style="width:15px;height:15px;"> 🟢 僅抽目前營業中</label>
+        <span id="countText" style="font-size:11px; color:#b0b8d1; align-self:flex-end;">統計中...</span>
+      </div>
+    </div>
+    <div class="machine" id="machineBox">
+      <div class="slots">
+        <div class="slot-win"><span class="slot-label">第一軸・菜色</span><div class="reel-strip" id="st1"><div class="reel-item">🍽️<br>準備開轉</div></div></div>
+        <div class="slot-win"><span class="slot-label">第二軸・店家</span><div class="reel-strip" id="st2"><div class="reel-item">🏪<br>太平好店</div></div></div>
+        <div class="slot-win"><span class="slot-label">第三軸・狀態</span><div class="reel-strip" id="st3"><div class="reel-item">⏰<br>即時對時</div></div></div>
+      </div>
+      <button class="btn-spin" id="spinBtn" onclick="spinV6()">太平美食，開轉！</button>
+    </div>
+    <div class="result-card" id="resBox">
+      <div id="resText" style="font-weight:bold;font-size:14px;"></div>
+      <div id="resHours" style="font-size:12px;color:#ccc;margin-top:4px;"></div>
+      <div class="dish-tags" id="resTags"></div>
+      <div class="act-row" id="resAction"></div>
+    </div>
+  </div>
+  <div class="ad-column">
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">太平公有市場</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">坪林森林公園</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">新光重劃特區</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">車籠埔老街區</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">太平買菸場區</div><div class="ad-sub">限額 10 席洽談</div></a>
+  </div>
+</div>
+<div class="footer-biz">營運示範站：台中市太平區｜<a href="javascript:void(0)" onclick="location.href=encodeURI('../../../99_公司總部與招商資料/轉生活創業與招商簡報.html')">📊 查看創始商家招商簡報</a></div>
+<script>
+const shopsV6 = [
+  {"shop": "太平古早味蛋餅", "cat": "人氣小吃", "area": "太平公有市場", "open": 6.0, "close": 11.5, "vip": false, "w": 1, "dishes": ["傳統粉漿蛋餅", "招牌蘿蔔糕", "現煎蔥油餅", "手工肉包", "米漿"]},
+  {"shop": "中山路無名炒麵", "cat": "人氣小吃", "area": "中山路商圈", "open": 6.0, "close": 13.5, "vip": false, "w": 1, "dishes": ["招牌炒麵", "綜合豬血湯", "滷肉飯", "粉腸湯", "貢丸湯"]},
+  {"shop": "樹孝路小籠包", "cat": "人氣小吃", "area": "樹孝商圈美食", "open": 6.5, "close": 12.0, "vip": false, "w": 1, "dishes": ["鮮肉小籠包", "蒸餃", "酸辣湯", "豆漿", "奶茶"]},
+  {"shop": "勤益大腸包小腸", "cat": "人氣小吃", "area": "勤益科大商圈", "open": 15.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["招牌大腸包小腸", "蒜香黑輪片", "炭烤米血", "烤香腸", "鹹酥雞"]},
+  {"shop": "坪林肉圓老店", "cat": "人氣小吃", "area": "坪林森林公園", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["手工清蒸肉圓", "油炸肉圓", "四神湯", "綜合丸湯", "冬粉鴨"]},
+  {"shop": "新光紅豆餅", "cat": "人氣小吃", "area": "新光重劃特區", "open": 13.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["紅豆餅", "奶油餅", "芋頭餅", "巧克力餅", "雙拼紅豆奶油"]},
+  {"shop": "車籠埔蚵仔煎", "cat": "人氣小吃", "area": "車籠埔老街區", "open": 16.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["招牌蚵仔煎", "蝦仁煎", "綜合煎", "花枝羹", "炒米粉"]},
+  {"shop": "頭汴坑山產小吃", "cat": "人氣小吃", "area": "頭汴坑休閒區", "open": 10.5, "close": 19.5, "vip": false, "w": 1, "dishes": ["竹筒飯", "山豬肉香腸", "炒山菜", "溪蝦炸物", "筍干湯"]},
+  {"shop": "太平水煎包", "cat": "人氣小吃", "area": "太平公有市場", "open": 14.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["高麗菜水煎包", "韭菜水煎包", "煎餃", "蔥抓餅", "紅茶"]},
+  {"shop": "樹孝鹹酥雞總匯", "cat": "人氣小吃", "area": "樹孝商圈美食", "open": 17.0, "close": 1.0, "vip": false, "w": 1, "dishes": ["招牌鹹酥雞", "炸魷魚", "甜不辣", "芋粿巧", "四季豆"]},
+  {"shop": "中山路米糕肉羹", "cat": "人氣小吃", "area": "中山路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["筒仔米糕", "赤肉羹麵", "肉羹湯", "滷蛋", "燙青菜"]},
+  {"shop": "勤益水餃大王", "cat": "人氣小吃", "area": "勤益科大商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["高麗菜水餃", "韭菜水餃", "酸辣湯", "牛肉麵", "小菜盤"]},
+  {"shop": "坪林牛肉麵攤", "cat": "人氣小吃", "area": "坪林森林公園", "open": 11.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["紅燒牛肉麵", "清燉牛腩麵", "炸醬麵", "滷牛腱", "皮蛋豆腐"]},
+  {"shop": "新光排骨酥麵", "cat": "人氣小吃", "area": "新光重劃特區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["招牌排骨酥麵", "芋頭排骨酥湯", "乾拌意麵", "滷肉飯", "土魠魚羹"]},
+  {"shop": "車籠埔豆花王", "cat": "人氣小吃", "area": "車籠埔老街區", "open": 13.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["傳統手工豆花", "珍珠豆花", "花生豆花", "紅豆湯圓", "仙草凍"]},
+  {"shop": "買菸場蔥油餅", "cat": "人氣小吃", "area": "太平買菸場區", "open": 14.5, "close": 19.5, "vip": false, "w": 1, "dishes": ["手工蔥油餅", "九層塔蛋餅", "煎蘿蔔糕", "貢丸湯", "冬瓜茶"]},
+  {"shop": "中山路潤餅捲", "cat": "人氣小吃", "area": "中山路商圈", "open": 10.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["招牌潤餅捲", "素食潤餅", "肉羹湯", "貢丸湯", "紫米粥"]},
+  {"shop": "樹孝路東山鴨頭", "cat": "人氣小吃", "area": "樹孝商圈美食", "open": 16.5, "close": 24.0, "vip": false, "w": 1, "dishes": ["東山鴨頭", "鴨翅", "米血", "豆干", "鳥蛋"]},
+  {"shop": "勤益臭豆腐", "cat": "人氣小吃", "area": "勤益科大商圈", "open": 15.5, "close": 23.5, "vip": false, "w": 1, "dishes": ["脆皮臭豆腐", "麻辣臭豆腐", "麵線糊", "大腸蚵仔麵線", "紅茶"]},
+  {"shop": "坪林大腸麵線", "cat": "人氣小吃", "area": "坪林森林公園", "open": 6.5, "close": 19.0, "vip": false, "w": 1, "dishes": ["招牌大腸麵線", "清麵線", "香菇肉羹", "油飯", "茶葉蛋"]},
+  {"shop": "太平圓桌台菜", "cat": "台味合菜", "area": "太平公有市場", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["白斬土雞", "筍干控肉", "菜脯蛋", "清蒸鮮魚", "薑絲大腸"]},
+  {"shop": "樹孝合菜小館", "cat": "台味合菜", "area": "樹孝商圈美食", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["三杯中卷", "客家小炒", "鳳梨蝦球", "鐵板牛柳", "蛤蜊絲瓜"]},
+  {"shop": "中山台菜海鮮", "cat": "台味合菜", "area": "中山路商圈", "open": 17.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["紅蟳米糕", "鹽焗蝦", "五柳枝鮮魚", "西魯肉", "炒海瓜子"]},
+  {"shop": "頭汴坑土雞城", "cat": "台味合菜", "area": "頭汴坑休閒區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["桶仔雞", "剝皮辣椒雞", "鳳梨苦瓜雞", "鐵板豆腐", "炒山蘇"]},
+  {"shop": "新光客家莊", "cat": "台味合菜", "area": "新光重劃特區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["梅干扣肉", "客家小炒", "薑絲炒大腸", "桔醬白切肉", "福菜肉片湯"]},
+  {"shop": "坪林鄉村土雞園", "cat": "台味合菜", "area": "坪林森林公園", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["白切土雞", "菜脯雞湯", "炒過貓", "金沙中卷", "蔥爆牛肉"]},
+  {"shop": "車籠埔古早味合菜", "cat": "台味合菜", "area": "車籠埔老街區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["古早味滷豬腳", "菜脯蛋", "煎土魠魚", "蛤蜊湯", "炒高麗菜"]},
+  {"shop": "買菸場在地食坊", "cat": "台味合菜", "area": "太平買菸場區", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["煙燻茶鵝", "芋頭米粉湯", "三杯雞", "炒水蓮", "糖醋排骨"]},
+  {"shop": "勤益聚餐好所在", "cat": "台味合菜", "area": "勤益科大商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["麻油雞酒", "沙茶牛肉", "糖醋魚片", "宮保雞丁", "紫菜蛋花湯"]},
+  {"shop": "樹孝大排檔", "cat": "台味合菜", "area": "樹孝商圈美食", "open": 17.0, "close": 1.0, "vip": false, "w": 1, "dishes": ["炒螺肉", "五香鹹豬肉", "烤生蠔", "蒜泥白肉", "蛤蜊湯"]},
+  {"shop": "中山路熱炒店", "cat": "台味合菜", "area": "中山路商圈", "open": 17.0, "close": 2.0, "vip": false, "w": 1, "dishes": ["沙茶羊肉", "鳳梨蝦球", "客家小炒", "鐵板牛柳", "蚵仔酥"]},
+  {"shop": "太平聚餐樓", "cat": "台味合菜", "area": "太平公有市場", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["紅燒蹄膀", "菜脯蛋", "清蒸鱸魚", "炒山蘇", "鮮菇蛤蜊湯"]},
+  {"shop": "頭汴坑溪畔餐廳", "cat": "台味合菜", "area": "頭汴坑休閒區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["烤鱒魚", "白斬雞", "炒過貓", "香菇雞湯", "筍干扣肉"]},
+  {"shop": "新光合菜館", "cat": "台味合菜", "area": "新光重劃特區", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["糖醋魚", "三杯中卷", "菜脯蛋", "蔥爆牛肉", "蛤蜊絲瓜"]},
+  {"shop": "坪林台菜料理", "cat": "台味合菜", "area": "坪林森林公園", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["白切雞", "客家小炒", "鳳梨蝦球", "老菜脯雞", "炒高麗菜"]},
+  {"shop": "車籠埔辦桌小館", "cat": "台味合菜", "area": "車籠埔老街區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["辦桌米糕", "佛跳牆", "西魯肉", "白斬雞", "蒸鮮魚"]},
+  {"shop": "樹孝古早味熱炒", "cat": "台味合菜", "area": "樹孝商圈美食", "open": 17.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["蔥爆豬肉", "炒螺肉", "薑絲大腸", "客家小炒", "蚵仔酥"]},
+  {"shop": "勤益熱炒快炒", "cat": "台味合菜", "area": "勤益科大商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["宮保雞丁", "沙茶牛肉", "炒麵", "蛋炒飯", "蛤蜊湯"]},
+  {"shop": "中山熱炒海鮮", "cat": "台味合菜", "area": "中山路商圈", "open": 17.0, "close": 1.0, "vip": false, "w": 1, "dishes": ["三杯中卷", "鹽酥蝦", "炒海瓜子", "鐵板豆腐", "鮮魚湯"]},
+  {"shop": "太平特色桌菜", "cat": "台味合菜", "area": "太平公有市場", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["白斬雞", "筍干控肉", "菜脯蛋", "清蒸石斑", "排骨酥湯"]},
+  {"shop": "樹孝涮涮鍋", "cat": "鍋物燒烤", "area": "樹孝商圈美食", "open": 11.5, "close": 22.5, "vip": false, "w": 1, "dishes": ["極品牛五花鍋", "海鮮總匯鍋", "起司牛奶鍋", "麻辣鴨血鍋", "手工蝦仁漿"]},
+  {"shop": "中山路石頭火鍋", "cat": "鍋物燒烤", "area": "中山路商圈", "open": 11.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["經典石頭火鍋", "爆炒梅花豬", "海陸雙拼鍋", "蛤蜊鍋", "手工芋頭丸"]},
+  {"shop": "勤益平價小火鍋", "cat": "鍋物燒烤", "area": "勤益科大商圈", "open": 11.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["大腸臭臭鍋", "泡菜起司鍋", "牛奶起司鍋", "沙茶牛肉鍋", "麻辣鴨血鍋"]},
+  {"shop": "坪林精緻麻辣鍋", "cat": "鍋物燒烤", "area": "坪林森林公園", "open": 12.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["川味麻辣鍋", "濃郁白湯鍋", "美國安格斯牛", "老油條", "鴨血豆腐吃到飽"]},
+  {"shop": "新光日式燒肉", "cat": "鍋物燒烤", "area": "新光重劃特區", "open": 17.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["和牛燒肉拼盤", "牛舌", "伊比利豬", "海鮮拼盤", "烤麻糬"]},
+  {"shop": "車籠埔羊肉爐", "cat": "鍋物燒烤", "area": "車籠埔老街區", "open": 16.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["紅燒羊肉爐", "清燉羊肉鍋", "羊肉片", "麵線", "豆皮"]},
+  {"shop": "頭汴坑薑母鴨", "cat": "鍋物燒烤", "area": "頭汴坑休閒區", "open": 16.0, "close": 1.0, "vip": false, "w": 1, "dishes": ["炭燒薑母鴨", "鴨肉丸", "米血", "高麗菜", "豆皮"]},
+  {"shop": "買菸場複合式火鍋", "cat": "鍋物燒烤", "area": "太平買菸場區", "open": 11.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["昆布海鮮鍋", "壽喜燒牛肉鍋", "南瓜起司鍋", "手工花枝漿", "烏龍麵"]},
+  {"shop": "樹孝燒肉屋", "cat": "鍋物燒烤", "area": "樹孝商圈美食", "open": 17.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["無骨牛小排", "松阪豬", "雞腿肉", "烤草蝦", "烤冰淇淋"]},
+  {"shop": "中山路酸菜白肉鍋", "cat": "鍋物燒烤", "area": "中山路商圈", "open": 11.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["東北酸菜白肉鍋", "手工水餃", "蔥油餅", "豬肉片", "凍豆腐"]},
+  {"shop": "勤益韓式烤肉", "cat": "鍋物燒烤", "area": "勤益科大商圈", "open": 11.5, "close": 22.5, "vip": false, "w": 1, "dishes": ["厚切五花肉", "韓式拌飯", "海鮮煎餅", "起司蒸蛋", "大醬湯"]},
+  {"shop": "坪林汕頭火鍋", "cat": "鍋物燒烤", "area": "坪林森林公園", "open": 11.0, "close": 22.5, "vip": false, "w": 1, "dishes": ["沙茶汕頭鍋", "溫體牛肉片", "扁魚湯底", "手工餃類", "芋頭"]},
+  {"shop": "新光麻辣鍋", "cat": "鍋物燒烤", "area": "新光重劃特區", "open": 11.5, "close": 23.5, "vip": false, "w": 1, "dishes": ["麻辣紅湯", "養生白湯", "肥牛", "老油條", "手工蝦滑"]},
+  {"shop": "太平涮肉館", "cat": "鍋物燒烤", "area": "太平公有市場", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["牛五花肉鍋", "豬梅花肉鍋", "海鮮拼盤", "菜盤", "滷肉飯吃到飽"]},
+  {"shop": "樹孝蒙古火鍋", "cat": "鍋物燒烤", "area": "樹孝商圈美食", "open": 11.5, "close": 22.5, "vip": false, "w": 1, "dishes": ["蒙古香辣鍋", "蒙古白湯鍋", "羊肉片", "寬冬粉", "金針菇"]},
+  {"shop": "中山路串燒居酒屋", "cat": "鍋物燒烤", "area": "中山路商圈", "open": 18.0, "close": 1.5, "vip": false, "w": 1, "dishes": ["鹽烤雞肉串", "明太子櫛瓜", "醬燒牛肋串", "烤中卷", "生啤酒"]},
+  {"shop": "勤益火烤兩吃", "cat": "鍋物燒烤", "area": "勤益科大商圈", "open": 11.5, "close": 23.0, "vip": false, "w": 1, "dishes": ["火烤兩吃套餐", "梅花豬肉", "雪花牛肉", "炒泡麵", "冰淇淋無限吃"]},
+  {"shop": "車籠埔平價小火鍋", "cat": "鍋物燒烤", "area": "車籠埔老街區", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["原味豬肉鍋", "麻辣鴨血鍋", "海鮮豆腐鍋", "白飯無限吃", "爆米花"]},
+  {"shop": "頭汴坑烤肉棧", "cat": "鍋物燒烤", "area": "頭汴坑休閒區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["桶仔雞", "烤香腸", "烤山豬肉", "野菜湯", "竹筒飯"]},
+  {"shop": "買菸場日式鍋物", "cat": "鍋物燒烤", "area": "太平買菸場區", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["壽喜燒", "昆布鍋", "霜降牛肉", "海鮮拼盤", "烏龍麵"]},
+  {"shop": "樹孝義大利麵", "cat": "異國美饌", "area": "樹孝商圈美食", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["奶油培根義大利麵", "青醬蛤蜊燉飯", "番茄肉醬麵", "起司焗烤薯條", "濃湯"]},
+  {"shop": "中山路日式拉麵", "cat": "異國美饌", "area": "中山路商圈", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["招牌豚骨拉麵", "地獄辛拉麵", "黑蒜油拉麵", "日式煎餃", "唐揚炸雞"]},
+  {"shop": "勤益泰式料理", "cat": "異國美饌", "area": "勤益科大商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["月亮蝦餅", "綠咖哩雞肉", "清蒸檸檬魚", "椒麻雞", "泰式奶茶"]},
+  {"shop": "坪林美式漢堡", "cat": "異國美饌", "area": "坪林森林公園", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["經典起司牛肉堡", "花生醬培根堡", "美式脆薯", "洋蔥圈", "可樂"]},
+  {"shop": "新光韓式炸雞", "cat": "異國美饌", "area": "新光重劃特區", "open": 11.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["洋釀炸雞", "起司雪花炸雞", "辣炒年糕", "韓式拌飯", "魚板湯"]},
+  {"shop": "車籠埔越式料理", "cat": "異國美饌", "area": "車籠埔老街區", "open": 10.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["牛肉河粉", "越式生春捲", "咖哩麵包", "酸辣海鮮河粉", "越式煉乳咖啡"]},
+  {"shop": "頭汴坑南洋風味", "cat": "異國美饌", "area": "頭汴坑休閒區", "open": 11.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["海南雞飯", "叻沙海鮮麵", "沙嗲肉串", "摩摩喳喳", "椰子水"]},
+  {"shop": "買菸場披薩屋", "cat": "異國美饌", "area": "太平買菸場區", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["瑪格麗特披薩", "夏威夷披薩", "總匯披薩", "義大利肉醬麵", "凱薩沙拉"]},
+  {"shop": "樹孝咖哩專賣", "cat": "異國美饌", "area": "樹孝商圈美食", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["日式起司豬排咖哩", "牛肉起司咖哩", "唐揚雞咖哩", "可樂餅", "味噌湯"]},
+  {"shop": "中山路美式牛排", "cat": "異國美饌", "area": "中山路商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["厚切沙朗牛排", "菲力牛排", "黑胡椒鐵板麵", "玉米濃湯", "紅茶無限暢飲"]},
+  {"shop": "勤益港式茶餐廳", "cat": "異國美饌", "area": "勤益科大商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["港式燒臘飯", "黯然銷魂飯", "冰火菠蘿油", "絲襪奶茶", "西多士"]},
+  {"shop": "坪林西班牙館", "cat": "異國美饌", "area": "坪林森林公園", "open": 12.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["西班牙海鮮燉飯", "西班牙烘蛋", "蒜香蝦", "西班牙水果酒", "巴斯克乳酪蛋糕"]},
+  {"shop": "新光墨西哥捲餅", "cat": "異國美饌", "area": "新光重劃特區", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["牛肉起司捲餅", "雞肉法式達", "玉米片佐莎莎醬", "起司烤餅", "萊姆汽水"]},
+  {"shop": "太平平價牛排", "cat": "異國美饌", "area": "太平公有市場", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["招牌牛排", "豬排", "雞排", "雙拼排餐", "酥皮濃湯"]},
+  {"shop": "樹孝日式丼飯", "cat": "異國美饌", "area": "樹孝商圈美食", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["招牌牛丼", "親子丼", "豬排滑蛋丼", "炸蝦天婦羅", "味噌湯"]},
+  {"shop": "中山路泰式小館", "cat": "異國美饌", "area": "中山路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["打拋豬肉飯", "綠咖哩雞飯", "涼拌木瓜絲", "泰式酸辣湯", "泰式奶茶"]},
+  {"shop": "勤益義大利麵", "cat": "異國美饌", "area": "勤益科大商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["白醬培根義大利麵", "紅醬肉丸義大利麵", "青醬雞肉燉飯", "起司薯條", "紅茶"]},
+  {"shop": "車籠埔異國料理", "cat": "異國美饌", "area": "車籠埔老街區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["韓式石鍋拌飯", "日式咖哩飯", "越式牛肉河粉", "炸春捲", "珍珠奶茶"]},
+  {"shop": "頭汴坑異國小館", "cat": "異國美饌", "area": "頭汴坑休閒區", "open": 11.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["南洋叻沙麵", "泰式椒麻雞", "越南河粉", "炸蝦餅", "椰奶紅豆"]},
+  {"shop": "買菸場美式漢堡", "cat": "異國美饌", "area": "太平買菸場區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["雙層起司牛肉堡", "薯條", "洋蔥圈", "雞翅", "可樂"]},
+  {"shop": "樹孝森林咖啡", "cat": "咖啡午茶", "area": "樹孝商圈美食", "open": 9.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["手沖精品咖啡", "拿鐵咖啡", "手作提拉米蘇", "抹茶千層蛋糕", "肉桂捲"]},
+  {"shop": "中山路老宅咖啡", "cat": "咖啡午茶", "area": "中山路商圈", "open": 12.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["黑糖拿鐵", "伯爵鮮奶茶", "巴斯克乳酪蛋糕", "檸檬磅蛋糕", "布丁"]},
+  {"shop": "勤益文青咖啡", "cat": "咖啡午茶", "area": "勤益科大商圈", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["美式咖啡", "燕麥奶拿鐵", "貝果", "司康", "起司蛋糕"]},
+  {"shop": "坪林公園景觀咖啡", "cat": "咖啡午茶", "area": "坪林森林公園", "open": 10.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["手沖咖啡", "水果茶", "鬆餅拼盤", "起司蛋糕", "手工餅乾"]},
+  {"shop": "新光手作烘焙坊", "cat": "咖啡午茶", "area": "新光重劃特區", "open": 11.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["招牌生乳捲", "草莓鮮奶油蛋糕", "芋泥布丁蛋糕", "手工泡芙", "水果茶"]},
+  {"shop": "車籠埔茶館", "cat": "咖啡午茶", "area": "車籠埔老街區", "open": 13.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["高山烏龍茶", "普洱茶", "珍珠奶茶", "茶香鬆餅", "綠豆糕"]},
+  {"shop": "頭汴坑山景咖啡", "cat": "咖啡午茶", "area": "頭汴坑休閒區", "open": 10.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["山泉手沖咖啡", "蜂蜜鬆餅", "水果冰沙", "手工餅乾", "花草茶"]},
+  {"shop": "太平買菸場咖啡", "cat": "咖啡午茶", "area": "太平買菸場區", "open": 10.0, "close": 17.5, "vip": false, "w": 1, "dishes": ["拿鐵咖啡", "黑咖啡", "手工肉桂捲", "乳酪蛋糕", "水果茶"]},
+  {"shop": "樹孝下午茶工坊", "cat": "咖啡午茶", "area": "樹孝商圈美食", "open": 12.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["比利時鬆餅", "水果塔", "焦糖瑪奇朵", "玫瑰鮮奶茶", "布朗尼"]},
+  {"shop": "中山路甜點店", "cat": "咖啡午茶", "area": "中山路商圈", "open": 13.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["草莓千層蛋糕", "芋泥生乳捲", "抹茶巴斯克", "伯爵紅茶", "水果茶"]},
+  {"shop": "勤益手搖茶飲", "cat": "咖啡午茶", "area": "勤益科大商圈", "open": 10.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["珍珠奶茶", "芋頭鮮奶", "青茶", "四季春", "百香雙響砲"]},
+  {"shop": "坪林午茶小舖", "cat": "咖啡午茶", "area": "坪林森林公園", "open": 11.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["水果茶", "冰滴咖啡", "鬆餅", "起司蛋糕", "手工餅乾"]},
+  {"shop": "新光質感咖啡", "cat": "咖啡午茶", "area": "新光重劃特區", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["手沖咖啡", "燕麥拿鐵", "肉桂捲", "檸檬塔", "可頌"]},
+  {"shop": "太平市場旁茶坊", "cat": "咖啡午茶", "area": "太平公有市場", "open": 9.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["古早味紅茶", "冬瓜檸檬", "珍珠鮮奶茶", "仙草凍", "茶葉蛋"]},
+  {"shop": "樹孝烘焙坊", "cat": "咖啡午茶", "area": "樹孝商圈美食", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["蛋塔", "可頌", "起司麵包", "菠蘿麵包", "拿鐵咖啡"]},
+  {"shop": "中山路貓咪咖啡", "cat": "咖啡午茶", "area": "中山路商圈", "open": 12.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["貓掌棉花糖咖啡", "抹茶拿鐵", "貓咪造型鬆餅", "起司蛋糕", "水果茶"]},
+  {"shop": "勤益書香咖啡", "cat": "咖啡午茶", "area": "勤益科大商圈", "open": 10.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["美式咖啡", "拿鐵", "貝果", "三明治", "司康"]},
+  {"shop": "車籠埔下午茶", "cat": "咖啡午茶", "area": "車籠埔老街區", "open": 12.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["傳統紅茶", "綠豆沙", "紅豆餅", "芋頭酥", "烏龍茶"]},
+  {"shop": "頭汴坑溪景茶屋", "cat": "咖啡午茶", "area": "頭汴坑休閒區", "open": 10.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["高山烏龍", "桂花茶", "梅子綠茶", "茶點拼盤", "手工餅乾"]},
+  {"shop": "買菸場文創茶館", "cat": "咖啡午茶", "area": "太平買菸場區", "open": 10.0, "close": 17.5, "vip": false, "w": 1, "dishes": ["在地茶飲", "手沖咖啡", "手工蛋糕", "肉桂捲", "茶點"]}
+];
+let audioCtx = null, soundOn = true, isSpinning = false;
+function initAudio() { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }
+function togSnd() { soundOn = !soundOn; document.getElementById('sndBtn').textContent = soundOn ? '🔊 音效開' : '🔇 音效關'; if (soundOn) { initAudio(); playTone(523.25, 'sine', 0.08, 0.15); } }
+function playTone(freq, type, dur, vol = 0.2, delay = 0) { if (!soundOn) return; initAudio(); if (!audioCtx) return; const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay); gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(audioCtx.currentTime + delay); osc.stop(audioCtx.currentTime + delay + dur); }
+function playTickSound() { playTone(800, 'triangle', 0.03, 0.08); }
+function playStopSound(s) { const f = [330, 392, 523.25]; playTone(f[s] || 440, 'sine', 0.14, 0.22); }
+function playJackpotSound() { [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50].forEach((f, i) => playTone(f, 'triangle', 0.18, 0.25, i * 0.1)); }
+function playWahLose() { playTone(311.13, 'sawtooth', 0.25, 0.15, 0); playTone(293.66, 'sawtooth', 0.25, 0.15, 0.22); playTone(277.18, 'sawtooth', 0.45, 0.15, 0.44); }
+function fireConfetti() { const c = document.getElementById('confettiCanvas'), ctx = c.getContext('2d'); c.width = window.innerWidth; c.height = window.innerHeight; const cols = ['#ffd700','#e94560','#00b894','#0984e3','#ffe066','#ffffff']; const ps = Array.from({length:90},()=>({x:Math.random()*c.width,y:Math.random()*c.height-c.height,w:Math.random()*8+5,h:Math.random()*5+3,color:cols[Math.floor(Math.random()*cols.length)],vy:Math.random()*3+2.5,vx:Math.random()*2-1,rot:Math.random()*360,vrot:Math.random()*6-3})); let f=0; function loop(){ ctx.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.rot+=p.vrot;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();}); if(++f<130) requestAnimationFrame(loop); else ctx.clearRect(0,0,c.width,c.height); } loop(); }
+function nowH() { const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+function fmtH(h) { return `${String(Math.floor(h)%24).padStart(2,'0')}:${String(Math.round((h-Math.floor(h))*60)).padStart(2,'0')}`; }
+function isOpenNow(s) { const cur = nowH(); return s.close > s.open ? (cur >= s.open && cur < s.close) : (cur >= s.open || cur < s.close); }
+function updateClock() { const d = new Date(); document.getElementById('liveClock').textContent = `🕒 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; updateCount(); }
+function getPool() { const cat = document.getElementById('catSelect').value, onlyOpen = document.getElementById('openCheck').checked; return shopsV6.filter(s => (cat === 'all' || s.cat === cat) && (!onlyOpen || isOpenNow(s))); }
+function updateCount() { const p = getPool(); document.getElementById('countText').textContent = `符合條件：${p.length} 家名店（${p.length * 5} 道菜）`; }
+function pickWeighted(pool) { const t = pool.reduce((a,s)=>a+(s.w||1),0); let r = Math.random()*t; for(const s of pool){ r-=(s.w||1); if(r<=0) return s; } return pool[pool.length-1]; }
+function buildReel(id, items, fin) { const st = document.getElementById(id), list = [...items, fin]; st.innerHTML = list.map(h=>`<div class="reel-item">${h}</div>`).join(''); st.style.transition='none'; st.style.transform='translateY(0px)'; return list.length-1; }
+function animateReel(id, idx, dur, step) { return new Promise(res=>{ const st = document.getElementById(id); let tc=0; const tm = setInterval(()=>{ if(++tc%2===0) playTickSound(); },85); requestAnimationFrame(()=>requestAnimationFrame(()=>{ st.style.transition=`transform ${dur}ms cubic-bezier(0.15,0.85,0.25,1)`; st.style.transform=`translateY(-${idx*106}px)`; })); setTimeout(()=>{ clearInterval(tm); playStopSound(step); res(); }, dur); }); }
+async function spinV6() {
+  if (isSpinning) return; const pool = getPool(); if (!pool.length) { alert('目前時段沒有符合條件的營業中店家！'); return; }
+  initAudio(); isSpinning = true; const btn = document.getElementById('spinBtn'), mac = document.getElementById('machineBox'), box = document.getElementById('resBox');
+  btn.disabled = true; btn.textContent = '🎰 命運轉動中...'; mac.classList.remove('win-glow'); box.style.display = 'none';
+  const chosen = pickWeighted(pool), hitDish = chosen.dishes[Math.floor(Math.random()*chosen.dishes.length)], openSt = isOpenNow(chosen);
+  const d1 = Array.from({length:14},()=>{ const r=shopsV6[Math.floor(Math.random()*shopsV6.length)]; return `🍽️<br>${r.dishes[Math.floor(Math.random()*r.dishes.length)]}`; });
+  const d2 = Array.from({length:18},()=>`🏪<br>${shopsV6[Math.floor(Math.random()*shopsV6.length)].shop}`);
+  const d3 = Array.from({length:22},(_,i)=>i%2===0?'🟢<br>營業中':'🔴<br>休息中');
+  const i1 = buildReel('st1',d1,`🍽️<br>${hitDish}`), i2 = buildReel('st2',d2,`🏪<br>${chosen.shop}`), i3 = buildReel('st3',d3,openSt?'🟢<br>營業中':'🔴<br>休息中');
+  await Promise.all([animateReel('st1',i1,1300,0), animateReel('st2',i2,1800,1), animateReel('st3',i3,2300,2)]);
+  box.style.display='block'; box.className = openSt ? 'result-card' : 'result-card closed';
+  document.getElementById('resText').innerHTML = openSt ? `🎉 恭喜抽中：【${chosen.shop}】的「<span style="color:#ffd700;">${hitDish}</span>」！` : `😅 抽中【${chosen.shop}】的「${hitDish}」，但目前非營業時間`;
+  document.getElementById('resHours').textContent = `${chosen.cat}｜${chosen.area}｜營業時間：${fmtH(chosen.open)} - ${fmtH(chosen.close)}`;
+  document.getElementById('resTags').innerHTML = chosen.dishes.map(d=>`<span class="dtag ${d===hitDish?'hit':''}">${d===hitDish?'★ '+d:d}</span>`).join('');
+  const mq = encodeURIComponent(`台中市太平區 ${chosen.shop}`), sm = `我剛在【SpinLife 轉生活・太平百大美食拉霸機】抽中「${chosen.shop}」的招牌菜【${hitDish}】！`;
+    const gBase = 'https://www.google.com' + '/maps/search/?api=1&query=';
+  document.getElementById('resAction').innerHTML = '<a class="btn-map" href="' + gBase + mq + '" target="_blank">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText(\'' + sm.replace(/'/g, "\\'") + '\')">📤 分享給朋友</button>';
+  if (openSt) { mac.classList.add('win-glow'); playJackpotSound(); fireConfetti(); } else playWahLose();
+  btn.disabled = false; btn.textContent = '太平美食，再轉一次！'; isSpinning = false;
+}
+function copyShareText(t) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>alert('✅ 已複製美食戰果！')).catch(()=>fallbackCopy(t)); else fallbackCopy(t); }
+function fallbackCopy(t) { const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');alert('✅ 已複製美食戰果！');}catch(e){alert(t);} document.body.removeChild(ta); }
+updateClock(); setInterval(updateClock, 15000);
+</script>
+</body>
+</html>
