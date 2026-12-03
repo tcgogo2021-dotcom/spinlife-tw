@@ -13,7 +13,7 @@ jobs:
       - name: 1. 讀取倉庫所有網頁
         uses: actions/checkout@v4
 
-      - name: 2. 用原生 DOM 屬性徹底重建全台 158 區導航按鈕
+      - name: 2. 升級全台 158 區為無阻擋直接跳轉 Google 地圖
         run: |
           python3 << 'EOF'
           import os
@@ -52,21 +52,21 @@ jobs:
             document.getElementById('resTags').innerHTML = chosen.dishes.map(d=>`<span class="dtag ${d===hitDish?'hit':''}">${d===hitDish?'★ '+d:d}</span>`).join('');
             const areaPrefix = document.title.replace('SpinLife 轉生活｜', '').replace('・百大美食拉霸機', '');
             const q = encodeURIComponent(areaPrefix + ' ' + chosen.shop);
-            const mapUrl = 'https://' + '://google.com' + q;
+            const mapUrl = 'https://google.com' + q;
             const shareMsg = '我剛在【' + document.title + '】抽中「' + chosen.shop + '」的招牌菜【' + hitDish + '】！';
             const resAct = document.getElementById('resAction');
             resAct.innerHTML = '';
-            const mapA = document.createElement('a');
-            mapA.className = 'btn-map';
-            mapA.href = mapUrl;
-            mapA.target = '_blank';
-            mapA.rel = 'noopener noreferrer';
-            mapA.textContent = '📍 Google 地圖導航';
+            const mapBtn = document.createElement('button');
+            mapBtn.className = 'btn-map';
+            mapBtn.style.border = 'none';
+            mapBtn.style.cursor = 'pointer';
+            mapBtn.textContent = '📍 Google 地圖導航';
+            mapBtn.onclick = function() { window.location.href = mapUrl; };
             const shareBtn = document.createElement('button');
             shareBtn.className = 'btn-share';
             shareBtn.textContent = '📤 分享給朋友';
             shareBtn.onclick = function() { copyShareText(shareMsg); };
-            resAct.appendChild(mapA);
+            resAct.appendChild(mapBtn);
             resAct.appendChild(shareBtn);
             if (openSt) { mac.classList.add('win-glow'); playJackpotSound(); fireConfetti(); } else playWahLose();
             const shortTitle = areaPrefix.slice(-2).replace(/(區|鄉|鎮|市)$/, '');
@@ -99,7 +99,7 @@ jobs:
                       f.write(new_content)
                   fixed_count += 1
 
-          print(f"✅ 成功將全台 {fixed_count} 個網頁升級為原生 DOM 導航按鈕！")
+          print(f"✅ 成功將全台 {fixed_count} 個網頁升級為無阻擋直接跳轉 Google 地圖！")
           EOF
 
       - name: 3. 自動存檔並推送回 GitHub
@@ -107,5 +107,5 @@ jobs:
           git config user.name "SpinLife-Bot"
           git config user.email "bot@spinlife.tw"
           git add .
-          git commit -m "🔧 升級全台 158 區原生 DOM 導航按鈕" || exit 0
+          git commit -m "🔧 升級全台 158 區無阻擋直接跳轉 Google 地圖" || exit 0
           git push
