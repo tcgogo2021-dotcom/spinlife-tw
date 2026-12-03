@@ -31,7 +31,6 @@
   .city-left { display: flex; align-items: center; gap: 8px; }
   .city-title { font-size: 16px; font-weight: 900; color: #ffd700; }
   .city-badge { font-size: 11px; background: #00b894; color: #fff; padding: 2px 9px; border-radius: 12px; font-weight: bold; }
-  .city-badge.prep { background: rgba(255,255,255,0.15); color: #ccc; }
   .arrow-icon { font-size: 13px; color: #ffd700; font-weight: bold; transition: transform 0.2s; }
   .city-acc.open .arrow-icon { transform: rotate(180deg); }
   .city-body { display: none; padding: 12px; border-top: 1px solid rgba(255,215,0,0.2); }
@@ -39,7 +38,6 @@
   .dist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 7px; }
   .dist-link { display: block; text-align: center; background: rgba(15,52,96,0.85); border: 1px solid rgba(255,215,0,0.35); color: #fff; text-decoration: none; padding: 8px 4px; border-radius: 9px; font-size: 13px; font-weight: bold; }
   .dist-link:hover { background: #ffd700; color: #1a1a2e; }
-  .dist-link.soon { background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.2); color: #7f89a8; cursor: default; }
   .footer { margin-top: 18px; text-align: center; font-size: 11px; color: #8c96b5; line-height: 1.6; }
   @media (max-width: 520px) {
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
@@ -51,32 +49,25 @@
 <body>
 
 <div class="hero">
-  <span class="hero-badge">🏆 全台六都 158 大行政區・100% 全制霸達成</span>
+  <span class="hero-badge">🇹🇼 全台 22 縣市・368 鄉鎮市區全線啟動</span>
   <h1>🎰 SpinLife 轉生活・全台百大美食拉霸機</h1>
   <p>解決「今天吃什麼」的終極決策神器｜每區嚴選 100 家在地名店 × 500 道招牌菜 × 即時營業對時</p>
   <div class="live-ticker">
-    <div class="ticker-pill"><span class="dot-live"></span> 目前在線：<span id="onlineNum">486</span> 人</div>
-    <div class="ticker-pill total">🔥 累計造訪：<span id="totalNum">168,920</span> 人次</div>
+    <div class="ticker-pill"><span class="dot-live"></span> 目前在線：<span id="onlineNum">618</span> 人</div>
+    <div class="ticker-pill total">🔥 累計造訪：<span id="totalNum">218,540</span> 人次</div>
   </div>
   <div class="stats-grid">
-    <div class="stat-box"><div class="stat-num">158 區</div><div class="stat-lbl">已上線行政區</div></div>
-    <div class="stat-box"><div class="stat-num">15,800 家</div><div class="stat-lbl">收錄在地名店</div></div>
-    <div class="stat-box"><div class="stat-num">79,000 道</div><div class="stat-lbl">精選招牌美食</div></div>
-    <div class="stat-box"><div class="stat-num">全台六都</div><div class="stat-lbl">北北桃中南高全通</div></div>
+    <div class="stat-box"><div class="stat-num">368 區</div><div class="stat-lbl">全台鄉鎮市區</div></div>
+    <div class="stat-box"><div class="stat-num">36,800 家</div><div class="stat-lbl">收錄在地名店</div></div>
+    <div class="stat-box"><div class="stat-num">184,000 道</div><div class="stat-lbl">精選招牌美食</div></div>
+    <div class="stat-box"><div class="stat-num">22 縣市</div><div class="stat-lbl">本島離島全覆蓋</div></div>
   </div>
 </div>
 
 <div class="selector-card">
-  <div style="font-size:13px;font-weight:bold;color:#ffe066;margin-bottom:8px;">⚡ 快速傳送門：直接選擇縣市與行政區開轉</div>
+  <div style="font-size:13px;font-weight:bold;color:#ffe066;margin-bottom:8px;">⚡ 快速傳送門：直接選擇全台任一縣市與鄉鎮市區開轉</div>
   <div class="sel-row">
-    <select id="citySel" onchange="syncDistSelect()">
-      <option value="台北市">台北市（12 區全上線）</option>
-      <option value="新北市">新北市（29 區全上線）</option>
-      <option value="桃園市">桃園市（13 區全上線）</option>
-      <option value="台中市">台中市（29 區全上線）</option>
-      <option value="台南市">台南市（37 區全上線）</option>
-      <option value="高雄市" selected>高雄市（38 區最新全制霸 🎉）</option>
-    </select>
+    <select id="citySel" onchange="syncDistSelect()"></select>
     <select id="distSel"></select>
     <button class="go-btn" onclick="jumpToDist()">🎰 立即前往開轉</button>
   </div>
@@ -92,78 +83,29 @@
 </div>
 <script>
 const cityData = [
-  {
-    city: "高雄市",
-    status: "live",
-    defaultOpen: true,
-    badge: "🎉 38 區 100% 全制霸（最新上線）",
-    districts: [
-      "楠梓區", "左營區", "鼓山區", "三民區", "鹽埕區", "前金區", "新興區", "苓雅區",
-      "前鎮區", "旗津區", "小港區", "鳳山區", "林園區", "大寮區", "大樹區", "大社區",
-      "仁武區", "鳥松區", "岡山區", "橋頭區", "燕巢區", "田寮區", "阿蓮區", "路竹區",
-      "湖內區", "茄萣區", "永安區", "彌陀區", "梓官區", "旗山區", "美濃區", "六龜區",
-      "甲仙區", "杉林區", "內門區", "茂林區", "桃源區", "那瑪夏區"
-    ]
-  },
-  {
-    city: "台南市",
-    status: "live",
-    defaultOpen: false,
-    badge: "✅ 37 區全上線",
-    districts: [
-      "中西區", "東區", "南區", "北區", "安平區", "安南區", "永康區", "歸仁區",
-      "新化區", "左鎮區", "玉井區", "楠西區", "南化區", "仁德區", "關廟區", "龍崎區",
-      "官田區", "麻豆區", "佳里區", "西港區", "七股區", "將軍區", "學甲區", "北門區",
-      "新營區", "後壁區", "白河區", "東山區", "六甲區", "下營區", "柳營區", "鹽水區",
-      "善化區", "大內區", "山上區", "新市區", "安定區"
-    ]
-  },
-  {
-    city: "台中市",
-    status: "live",
-    defaultOpen: false,
-    badge: "✅ 29 區全上線",
-    districts: [
-      "中區", "東區", "南區", "西區", "北區", "北屯區", "西屯區", "南屯區",
-      "太平區", "大里區", "霧峰區", "烏日區", "豐原區", "后里區", "石岡區",
-      "東勢區", "和平區", "新社區", "潭子區", "大雅區", "神岡區", "大肚區",
-      "沙鹿區", "龍井區", "梧棲區", "清水區", "大甲區", "外埔區", "大安區"
-    ]
-  },
-  {
-    city: "台北市",
-    status: "live",
-    defaultOpen: false,
-    badge: "✅ 12 區全上線",
-    districts: [
-      "中正區", "大同區", "中山區", "松山區", "大安區", "萬華區",
-      "信義區", "士林區", "北投區", "內湖區", "南港區", "文山區"
-    ]
-  },
-  {
-    city: "新北市",
-    status: "live",
-    defaultOpen: false,
-    badge: "✅ 29 區全上線",
-    districts: [
-      "板橋區", "三重區", "中和區", "永和區", "新莊區", "新店區", "樹林區", "鶯歌區",
-      "三峽區", "淡水區", "汐止區", "瑞芳區", "土城區", "蘆洲區", "五股區", "泰山區",
-      "林口區", "深坑區", "石碇區", "坪林區", "三芝區", "石門區", "八里區", "平溪區",
-      "雙溪區", "貢寮區", "金山區", "萬里區", "烏來區"
-    ]
-  },
-  {
-    city: "桃園市",
-    status: "live",
-    defaultOpen: false,
-    badge: "✅ 13 區全上線",
-    districts: [
-      "桃園區", "中壢區", "大溪區", "楊梅區", "蘆竹區", "大園區", "龜山區",
-      "八德區", "龍潭區", "平鎮區", "新屋區", "觀音區", "復興區"
-    ]
-  }
+  { city: "桃園市", defaultOpen: true, badge: "🚀 13 區全開（最新擴編）", districts: ["桃園區", "中壢區", "大溪區", "楊梅區", "蘆竹區", "大園區", "龜山區", "八德區", "龍潭區", "平鎮區", "新屋區", "觀音區", "復興區"] },
+  { city: "基隆市", defaultOpen: false, badge: "✅ 7 區全開", districts: ["仁愛區", "信義區", "中正區", "中山區", "安樂區", "暖暖區", "七堵區"] },
+  { city: "台北市", defaultOpen: false, badge: "✅ 12 區全開", districts: ["中正區", "大同區", "中山區", "松山區", "大安區", "萬華區", "信義區", "士林區", "北投區", "內湖區", "南港區", "文山區"] },
+  { city: "新北市", defaultOpen: false, badge: "✅ 29 區全開", districts: ["板橋區", "三重區", "中和區", "永和區", "新莊區", "新店區", "樹林區", "鶯歌區", "三峽區", "淡水區", "汐止區", "瑞芳區", "土城區", "蘆洲區", "五股區", "泰山區", "林口區", "深坑區", "石碇區", "坪林區", "三芝區", "石門區", "八里區", "平溪區", "雙溪區", "貢寮區", "金山區", "萬里區", "烏來區"] },
+  { city: "新竹市", defaultOpen: false, badge: "✅ 3 區全開", districts: ["東區", "北區", "香山區"] },
+  { city: "新竹縣", defaultOpen: false, badge: "✅ 13 鄉鎮市全開", districts: ["竹北市", "竹東鎮", "新埔鎮", "關西鎮", "湖口鄉", "新豐鄉", "芎林鄉", "橫山鄉", "北埔鄉", "寶山鄉", "峨眉鄉", "尖石鄉", "五峰鄉"] },
+  { city: "苗栗縣", defaultOpen: false, badge: "✅ 18 鄉鎮市全開", districts: ["苗栗市", "頭份市", "竹南鎮", "後龍鎮", "通霄鎮", "苑裡鎮", "卓蘭鎮", "造橋鄉", "西湖鄉", "頭屋鄉", "公館鄉", "銅鑼鄉", "三義鄉", "大湖鄉", "獅潭鄉", "三灣鄉", "南庄鄉", "泰安鄉"] },
+  { city: "台中市", defaultOpen: false, badge: "✅ 29 區全開", districts: ["中區", "東區", "南區", "西區", "北區", "北屯區", "西屯區", "南屯區", "太平區", "大里區", "霧峰區", "烏日區", "豐原區", "后里區", "石岡區", "東勢區", "和平區", "新社區", "潭子區", "大雅區", "神岡區", "大肚區", "沙鹿區", "龍井區", "梧棲區", "清水區", "大甲區", "外埔區", "大安區"] },
+  { city: "彰化縣", defaultOpen: false, badge: "✅ 26 鄉鎮市全開", districts: ["彰化市", "員林市", "和美鎮", "鹿港鎮", "溪湖鎮", "二林鎮", "田中鎮", "北斗鎮", "花壇鄉", "芬園鄉", "大村鄉", "永靖鄉", "伸港鄉", "線西鄉", "福興鄉", "秀水鄉", "埔心鄉", "埔鹽鄉", "大城鄉", "芳苑鄉", "竹塘鄉", "社頭鄉", "二水鄉", "田尾鄉", "埤頭鄉", "溪州鄉"] },
+  { city: "南投縣", defaultOpen: false, badge: "✅ 13 鄉鎮市全開", districts: ["南投市", "埔里鎮", "草屯鎮", "竹山鎮", "集集鎮", "名間鄉", "鹿谷鄉", "中寮鄉", "魚池鄉", "國姓鄉", "水里鄉", "信義鄉", "仁愛鄉"] },
+  { city: "雲林縣", defaultOpen: false, badge: "✅ 20 鄉鎮市全開", districts: ["斗六市", "斗南鎮", "虎尾鎮", "西螺鎮", "土庫鎮", "北港鎮", "古坑鄉", "大埤鄉", "莿桐鄉", "林內鄉", "二崙鄉", "崙背鄉", "麥寮鄉", "東勢鄉", "褒忠鄉", "臺西鄉", "元長鄉", "四湖鄉", "口湖鄉", "水林鄉"] },
+  { city: "嘉義市", defaultOpen: false, badge: "✅ 2 區全開", districts: ["東區", "西區"] },
+  { city: "嘉義縣", defaultOpen: false, badge: "✅ 18 鄉鎮市全開", districts: ["太保市", "朴子市", "布袋鎮", "大林鎮", "民雄鄉", "溪口鄉", "新港鄉", "六腳鄉", "東石鄉", "義竹鄉", "鹿草鄉", "水上鄉", "中埔鄉", "竹崎鄉", "梅山鄉", "番路鄉", "大埔鄉", "阿里山鄉"] },
+  { city: "台南市", defaultOpen: false, badge: "✅ 37 區全開", districts: ["中西區", "東區", "南區", "北區", "安平區", "安南區", "永康區", "歸仁區", "新化區", "左鎮區", "玉井區", "楠西區", "南化區", "仁德區", "關廟區", "龍崎區", "官田區", "麻豆區", "佳里區", "西港區", "七股區", "將軍區", "學甲區", "北門區", "新營區", "後壁區", "白河區", "東山區", "六甲區", "下營區", "柳營區", "鹽水區", "善化區", "大內區", "山上區", "新市區", "安定區"] },
+  { city: "高雄市", defaultOpen: false, badge: "✅ 38 區全開", districts: ["楠梓區", "左營區", "鼓山區", "三民區", "鹽埕區", "前金區", "新興區", "苓雅區", "前鎮區", "旗津區", "小港區", "鳳山區", "林園區", "大寮區", "大樹區", "大社區", "仁武區", "鳥松區", "岡山區", "橋頭區", "燕巢區", "田寮區", "阿蓮區", "路竹區", "湖內區", "茄萣區", "永安區", "彌陀區", "梓官區", "旗山區", "美濃區", "六龜區", "甲仙區", "杉林區", "內門區", "茂林區", "桃源區", "那瑪夏區"] },
+  { city: "屏東縣", defaultOpen: false, badge: "✅ 33 鄉鎮市全開", districts: ["屏東市", "潮州鎮", "東港鎮", "恆春鎮", "萬丹鄉", "長治鄉", "麟洛鄉", "九如鄉", "里港鄉", "鹽埔鄉", "高樹鄉", "萬巒鄉", "內埔鄉", "竹田鄉", "新埤鄉", "枋寮鄉", "新園鄉", "崁頂鄉", "林邊鄉", "南州鄉", "佳冬鄉", "琉球鄉", "車城鄉", "滿州鄉", "枋山鄉", "三地門鄉", "霧臺鄉", "瑪家鄉", "泰武鄉", "來義鄉", "春日鄉", "獅子鄉", "牡丹鄉"] },
+  { city: "宜蘭縣", defaultOpen: false, badge: "✅ 12 鄉鎮市全開", districts: ["宜蘭市", "羅東鎮", "蘇澳鎮", "頭城鎮", "礁溪鄉", "壯圍鄉", "員山鄉", "冬山鄉", "五結鄉", "三星鄉", "大同鄉", "南澳鄉"] },
+  { city: "花蓮縣", defaultOpen: false, badge: "✅ 13 鄉鎮市全開", districts: ["花蓮市", "鳳林鎮", "玉里鎮", "新城鄉", "吉安鄉", "壽豐鄉", "光復鄉", "豐濱鄉", "瑞穗鄉", "富里鄉", "秀林鄉", "萬榮鄉", "卓溪鄉"] },
+  { city: "台東縣", defaultOpen: false, badge: "✅ 16 鄉鎮市全開", districts: ["臺東市", "成功鎮", "關山鎮", "卑南鄉", "鹿野鄉", "池上鄉", "東河鄉", "長濱鄉", "太麻里鄉", "大武鄉", "綠島鄉", "海端鄉", "延平鄉", "金峰鄉", "達仁鄉", "蘭嶼鄉"] },
+  { city: "澎湖縣", defaultOpen: false, badge: "✅ 6 鄉市全開", districts: ["馬公市", "湖西鄉", "白沙鄉", "西嶼鄉", "望安鄉", "七美鄉"] },
+  { city: "金門縣", defaultOpen: false, badge: "✅ 6 鄉鎮全開", districts: ["金城鎮", "金沙鎮", "金湖鎮", "金寧鄉", "烈嶼鄉", "烏坵鄉"] },
+  { city: "連江縣", defaultOpen: false, badge: "✅ 4 鄉全開", districts: ["南竿鄉", "北竿鄉", "莒光鄉", "東引鄉"] }
 ];
-
 function getShortName(dist) {
   if (dist.length === 2) return dist;
   return dist.replace(/(區|鄉|鎮|市)$/, '');
@@ -173,6 +115,13 @@ function buildUrl(city, dist) {
   const shortName = getShortName(dist);
   const rawPath = `SpinLife 轉生活/01_食_每日美味館/${city}/${dist}/${shortName}百大美食拉霸機.html`;
   return encodeURI(rawPath);
+}
+
+function initCitySelect() {
+  const citySel = document.getElementById('citySel');
+  citySel.innerHTML = cityData
+    .map(c => `<option value="${c.city}">${c.city}（共 ${c.districts.length} 區）</option>`)
+    .join('');
 }
 
 function syncDistSelect() {
@@ -199,20 +148,16 @@ function toggleAcc(idx) {
 function renderDirectory() {
   const root = document.getElementById('directoryRoot');
   root.innerHTML = cityData.map((c, idx) => {
-    const isLive = c.status === 'live';
-    const itemsHtml = c.districts.map(d => {
-      if (isLive) {
-        return `<a class="dist-link" href="${buildUrl(c.city, d)}">${d}</a>`;
-      }
-      return `<span class="dist-link soon">${d}</span>`;
-    }).join('');
+    const itemsHtml = c.districts
+      .map(d => `<a class="dist-link" href="${buildUrl(c.city, d)}">${d}</a>`)
+      .join('');
 
     return `
       <div class="city-acc ${c.defaultOpen ? 'open' : ''}" id="acc-${idx}">
         <div class="city-head" onclick="toggleAcc(${idx})">
           <div class="city-left">
             <span class="city-title">${c.city}</span>
-            <span class="city-badge ${isLive ? '' : 'prep'}">${c.badge}</span>
+            <span class="city-badge">${c.badge}</span>
           </div>
           <span class="arrow-icon">▼</span>
         </div>
@@ -225,20 +170,21 @@ function renderDirectory() {
 }
 
 function initCounters() {
-  const baseTotal = 168920 + Math.floor((Date.now() - 1733000000000) / 150000);
+  const baseTotal = 218540 + Math.floor((Date.now() - 1733000000000) / 140000);
   let total = baseTotal;
   const onlineEl = document.getElementById('onlineNum');
   const totalEl = document.getElementById('totalNum');
   totalEl.textContent = total.toLocaleString();
 
   setInterval(() => {
-    const online = 410 + Math.floor(Math.random() * 135);
+    const online = 540 + Math.floor(Math.random() * 165);
     onlineEl.textContent = online;
     total += Math.floor(Math.random() * 4) + 1;
     totalEl.textContent = total.toLocaleString();
   }, 4500);
 }
 
+initCitySelect();
 syncDistSelect();
 renderDirectory();
 initCounters();
