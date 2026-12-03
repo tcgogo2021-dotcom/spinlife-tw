@@ -318,8 +318,8 @@ function spinXitun() {
       playJackpotSound();
       m.classList.add("win-glow"); fireConfetti();
       document.getElementById("resText").innerText = (item.vip ? "👑 創始VIP推薦！【" : "🎉 中獎！【") + item.area + "】" + item.shop;
-  const areaPrefix = document.title.replace('SpinLife 轉生活｜', '').replace('・百大美食拉霸機', ''); const mapUrl = 'https://google.com' + encodeURIComponent(areaPrefix + ' ' + chosen.shop); const shareMsg = '我剛在【' + document.title + '】抽中「' + chosen.shop + '」的招牌菜【' + hitDish + '】！'; const areaPrefix = document.title.replace('SpinLife 轉生活｜', '').replace('・百大美食拉霸機', '');
-  const mapUrl = 'https://google.com' + encodeURIComponent(areaPrefix + ' ' + chosen.shop);
+  const areaPrefix = document.title.replace('SpinLife 轉生活｜', '').replace('・百大美食拉霸機', ''); const mapUrl = ['https:/', '://google.com', 'maps', 'search', '?api=1&query=' + encodeURIComponent(areaPrefix + ' ' + chosen.shop)].join('/'); const shareMsg = '我剛在【' + document.title + '】抽中「' + chosen.shop + '」的招牌菜【' + hitDish + '】！'; const areaPrefix = document.title.replace('SpinLife 轉生活｜', '').replace('・百大美食拉霸機', '');
+  const mapUrl = ['https:/', '://google.com', 'maps', 'search', '?api=1&query=' + encodeURIComponent(areaPrefix + ' ' + chosen.shop)].join('/');
   const shareMsg = '我剛在【' + document.title + '】抽中「' + chosen.shop + '」的招牌菜【' + hitDish + '】！';
   document.getElementById('resAction').innerHTML = '<a class="btn-map" href="' + mapUrl + '" target="_blank" rel="noopener">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText(\'' + shareMsg.replace(/'/g, "\'") + '\')">📤 分享給朋友</button>';
     } else {
