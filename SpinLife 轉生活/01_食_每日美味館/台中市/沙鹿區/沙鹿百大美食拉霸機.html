@@ -61,8 +61,8 @@
 </div>
 <div class="main-arena">
   <div class="ad-column">
-    <a class="ad-card" href="https://google.com$${mq}" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700;"><span class="ad-tag">👑 VIP 1</span><div class="ad-title" style="color:#ffd700;">靜宜北勢東商圈</div><div class="ad-sub">海線最強大學城美食街</div></a>
-    <a class="ad-card" href="https://google.com$${mq}" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700;"><span class="ad-tag">👑 VIP 2</span><div class="ad-title" style="color:#ffd700;">弘光學區美食</div><div class="ad-sub">高CP值人氣排隊小吃</div></a>
+    <a class="ad-card" href="' + mapUrl + '" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700;"><span class="ad-tag">👑 VIP 1</span><div class="ad-title" style="color:#ffd700;">靜宜北勢東商圈</div><div class="ad-sub">海線最強大學城美食街</div></a>
+    <a class="ad-card" href="' + mapUrl + '" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700;"><span class="ad-tag">👑 VIP 2</span><div class="ad-title" style="color:#ffd700;">弘光學區美食</div><div class="ad-sub">高CP值人氣排隊小吃</div></a>
     <a class="ad-card" href="javascript:void(0)" onclick="location.href=encodeURI('../../../../99_公司總部與招商資料/轉生活創業與招商簡報.html')" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700;"><span class="ad-tag">🔥 招商中</span><div class="ad-title" style="color:#ffd700;">沙鹿車站席位</div><div class="ad-sub">先賺錢方案限量招募</div></a>
     <a class="ad-card" href="javascript:void(0)" onclick="location.href=encodeURI('../../../../99_公司總部與招商資料/轉生活創業與招商簡報.html')" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700;"><span class="ad-tag">🔥 招商中</span><div class="ad-title" style="color:#ffd700;">中山黃金席位</div><div class="ad-sub">高精準在地導流</div></a>
     <a class="ad-card" href="javascript:void(0)" onclick="location.href=encodeURI('../../../../99_公司總部與招商資料/轉生活創業與招商簡報.html')" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700;"><span class="ad-tag">🔥 招商中</span><div class="ad-title" style="color:#ffd700;">光華特約席位</div><div class="ad-sub">歡迎名店進駐</div></a>
@@ -92,14 +92,17 @@
       <div class="res-meta" id="resMeta">分類｜營業時間</div>
       <div class="res-menu" id="resMenu">本店五大招牌菜：</div>
       <div class="res-actions">
-  const areaPrefix = document.title.replace('SpinLife 轉生活｜', '').replace('・百大美食拉霸機', ''); const mapUrl = 'https://google.com' + encodeURIComponent(areaPrefix + ' ' + chosen.shop); const shareMsg = '我剛在【' + document.title + '】抽中「' + chosen.shop + '」的招牌菜【' + hitDish + '】！'; document.getElementById('resAction').innerHTML = '<a class="btn-map" href="' + mapUrl + '" target="_blank" rel="noopener">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText(\'' + shareMsg.replace(/'/g, "\\'") + '\')">📤 分享給朋友</button>';
+  const areaPrefix = document.title.replace('SpinLife 轉生活｜', '').replace('・百大美食拉霸機', ''); const mapUrl = 'https://google.com' + encodeURIComponent(areaPrefix + ' ' + chosen.shop); const shareMsg = '我剛在【' + document.title + '】抽中「' + chosen.shop + '」的招牌菜【' + hitDish + '】！'; const areaPrefix = document.title.replace('SpinLife 轉生活｜', '').replace('・百大美食拉霸機', '');
+  const mapUrl = 'https://google.com' + encodeURIComponent(areaPrefix + ' ' + chosen.shop);
+  const shareMsg = '我剛在【' + document.title + '】抽中「' + chosen.shop + '」的招牌菜【' + hitDish + '】！';
+  document.getElementById('resAction').innerHTML = '<a class="btn-map" href="' + mapUrl + '" target="_blank" rel="noopener">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText(\'' + shareMsg.replace(/'/g, "\'") + '\')">📤 分享給朋友</button>';
         <button class="btn-share" onclick="copyShare()">💬 複製戰果揪朋友</button>
       </div>
     </div>
   </div>
   <div class="ad-column">
-    <a class="ad-card" href="https://google.com$${mq}" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700;"><span class="ad-tag">👑 VIP 6</span><div class="ad-title" style="color:#ffd700;">光華家樂福商圈</div><div class="ad-sub">家庭與上班族聚餐熱區</div></a>
-    <a class="ad-card" href="https://google.com$${mq}" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700;"><span class="ad-tag">👑 VIP 7</span><div class="ad-title" style="color:#ffd700;">鹿寮商圈美食</div><div class="ad-sub">海線在地老店聚集地</div></a>
+    <a class="ad-card" href="' + mapUrl + '" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700;"><span class="ad-tag">👑 VIP 6</span><div class="ad-title" style="color:#ffd700;">光華家樂福商圈</div><div class="ad-sub">家庭與上班族聚餐熱區</div></a>
+    <a class="ad-card" href="' + mapUrl + '" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700;"><span class="ad-tag">👑 VIP 7</span><div class="ad-title" style="color:#ffd700;">鹿寮商圈美食</div><div class="ad-sub">海線在地老店聚集地</div></a>
     <a class="ad-card" href="javascript:void(0)" onclick="location.href=encodeURI('../../../../99_公司總部與招商資料/轉生活創業與招商簡報.html')" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700;"><span class="ad-tag">🔥 招商中</span><div class="ad-title" style="color:#ffd700;">鎮南創始席位</div><div class="ad-sub">一鍵導航吸客</div></a>
     <a class="ad-card" href="javascript:void(0)" onclick="location.href=encodeURI('../../../../99_公司總部與招商資料/轉生活創業與招商簡報.html')" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700;"><span class="ad-tag">🔥 招商中</span><div class="ad-title" style="color:#ffd700;">限量廣告席位</div><div class="ad-sub">每類僅限20席</div></a>
     <a class="ad-card" href="javascript:void(0)" onclick="location.href=encodeURI('../../../../99_公司總部與招商資料/轉生活創業與招商簡報.html')" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700;"><span class="ad-tag">🔥 招商中</span><div class="ad-title" style="color:#ffd700;">特約合作席位</div><div class="ad-sub">點擊看先賺錢方案</div></a>
