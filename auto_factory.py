@@ -6,7 +6,7 @@ from google import genai
 from google.genai import types
 
 api_key = os.environ.get("GEMINI_API_KEY")
-city = os.environ.get("TARGET_CITY", "桃園市").strip()
+city = os.environ.get("TARGET_CITY", "ALL").strip()
 dist_input = os.environ.get("TARGET_DIST", "ALL").strip()
 
 client = genai.Client(api_key=api_key)
@@ -114,24 +114,26 @@ def build_from_golden_template(c, d, sn, areas, shops):
     return html
 
 if __name__ == "__main__":
-    targets = CITY_DISTRICTS.get(city, []) if dist_input.upper() == "ALL" else [dist_input]
-    for d in targets:
-        sn = get_short_name(d)
-        folder = os.path.join("SpinLife 轉生活", "01_食_每日美味館", city, d)
-        os.makedirs(folder, exist_ok=True)
-        filepath = os.path.join(folder, f"{sn}百大美食拉霸機.html")
-        if os.path.exists(filepath):
-            print(f"⏭️ 已存在跳過：{filepath}")
-            continue
-        print(f"⏳ 正在以北屯黃金樣板生成：{city} {d}...")
-        try:
-            data = generate_data(city, d)
-            html = build_from_golden_template(city, d, sn, data["areas"], data["shops"])
-            with open(filepath, "w", encoding="utf-8") as f:
-                f.write(html)
-            print(f"✅ 成功存檔：{filepath}")
-            time.sleep(10)
-        except Exception as e:
-            print(f"⚠️ {city}{d} 跳過並繼續下一區：{e}")
-            time.sleep(10)
-            continue
+    city_list = list(CITY_DISTRICTS.keys()) if city.upper() == "ALL" else [city]
+    for c_name in city_list:
+        targets = CITY_DISTRICTS.get(c_name, []) if dist_input.upper() == "ALL" else [dist_input]
+        for d in targets:
+            sn = get_short_name(d)
+            folder = os.path.join("SpinLife 轉生活", "01_食_每日美味館", c_name, d)
+            os.makedirs(folder, exist_ok=True)
+            filepath = os.path.join(folder, f"{sn}百大美食拉霸機.html")
+            if os.path.exists(filepath):
+                print(f"⏭️ 已存在跳過：{filepath}")
+                continue
+            print(f"⏳ 正在以北屯黃金樣板生成：{c_name} {d}...")
+            try:
+                data = generate_data(c_name, d)
+                html = build_from_golden_template(c_name, d, sn, data["areas"], data["shops"])
+                with open(filepath, "w", encoding="utf-8") as f:
+                    f.write(html)
+                print(f"✅ 成功存檔：{filepath}")
+                time.sleep(10)
+            except Exception as e:
+                print(f"⚠️ {c_name}{d} 跳過並繼續下一區：{e}")
+                time.sleep(10)
+                continue
