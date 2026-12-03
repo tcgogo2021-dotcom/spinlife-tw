@@ -13,42 +13,66 @@ jobs:
       - name: 1. 讀取倉庫所有網頁
         uses: actions/checkout@v4
 
-      - name: 2. 精準替換全站所有 btn-map 導航行
+      - name: 2. 地毯式診斷與修復全台所有拉霸機網頁
         run: |
           python3 << 'EOF'
-          import glob, os
-          from collections import Counter
+          import os, re
 
-          new_line = """  const areaPrefix = document.title.replace('SpinLife 轉生活｜', '').replace('・百大美食拉霸機', ''); const mapUrl = 'https://google.com' + encodeURIComponent(areaPrefix + ' ' + chosen.shop); const shareMsg = '我剛在【' + document.title + '】抽中「' + chosen.shop + '」的招牌菜【' + hitDish + '】！'; document.getElementById('resAction').innerHTML = '<a class="btn-map" href="' + mapUrl + '" target="_blank" rel="noopener">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText(\\'' + shareMsg.replace(/'/g, "\\\\'") + '\\')">📤 分享給朋友</button>';\n"""
+          # 1. 地毯式找出倉庫裡所有包含「百大美食拉霸機」的 HTML 檔案（不管在哪一層資料夾）
+          target_files = []
+          for root, dirs, files in os.walk("."):
+              if ".git" in root:
+                  continue
+              for fn in files:
+                  if fn.endswith(".html") and "百大美食拉霸機" in fn:
+                      target_files.append(os.path.join(root, fn))
 
-          files = sorted(glob.glob("SpinLife 轉生活/01_食_每日美味館/**/*.html", recursive=True))
-          city_stats = Counter()
-          total_fixed = 0
+          print(f"🔍 全倉庫共掃描到 {len(target_files)} 個拉霸機網頁！")
 
-          for fp in files:
-              parts = fp.split(os.sep)
-              city_name = parts[2] if len(parts) > 2 else "未知縣市"
+          # 2. 先印出「大肚區」與「鳳山區」的實際問題行，讓我們看清真相
+          for sample_kw in ["大肚", "鳳山"]:
+              matches = [f for f in target_files if sample_kw in f]
+              if matches:
+                  fp = matches[0]
+                  print(f"\n--- 診斷樣本：{fp} ---")
+                  with open(fp, "r", encoding="utf-8") as f:
+                      txt = f.read()
+                  for idx, line in enumerate(txt.splitlines(), 1):
+                      if any(k in line for k in ["resAction", "btn-map", "google", "shopsV6"]):
+                          print(f"  第 {idx} 行: {line[:120]}")
+                  print(f"  結尾最後 3 行: {txt.splitlines()[-3:]}")
+
+          # 3. 強制修復所有找到的網頁
+          clean_action = """  const areaPrefix = document.title.replace('SpinLife 轉生活｜', '').replace('・百大美食拉霸機', '');
+            const mapUrl = 'https://google.com' + encodeURIComponent(areaPrefix + ' ' + chosen.shop);
+            const shareMsg = '我剛在【' + document.title + '】抽中「' + chosen.shop + '」的招牌菜【' + hitDish + '】！';
+            document.getElementById('resAction').innerHTML = '<a class="btn-map" href="' + mapUrl + '" target="_blank" rel="noopener">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText(\\'' + shareMsg.replace(/'/g, "\\\\'") + '\\')">📤 分享給朋友</button>';"""
+
+          fixed_count = 0
+          for fp in sorted(target_files):
               with open(fp, "r", encoding="utf-8") as f:
-                  lines = f.readlines()
+                  content = f.read()
 
-              changed = False
-              out_lines = []
-              for line in lines:
-                  if 'class="btn-map"' in line or "class='btn-map'" in line:
-                      out_lines.append(new_line)
-                      changed = True
-                  else:
-                      out_lines.append(line)
+              new_content = content
+              # 修復任何壞掉的 google 網址寫法
+              new_content = re.sub(
+                  r"document\.getElementById\('resAction'\)\.innerHTML\s*=[\s\S]*?分享給朋友</button>[`'\"]?;",
+                  clean_action.strip(),
+                  new_content
+              )
+              # 修復舊版單行壞掉的 google.com 網址
+              new_content = re.sub(
+                  r"href=[\"']https?://google\.com[^\"']*[\"']",
+                  "href=\"' + mapUrl + '\"",
+                  new_content
+              )
 
-              if changed:
+              if new_content != content:
                   with open(fp, "w", encoding="utf-8") as f:
-                      f.writelines(out_lines)
-                  total_fixed += 1
-              city_stats[city_name] += 1
+                      f.write(new_content)
+                  fixed_count += 1
 
-          print(f"📊 全台掃描總計：{len(files)} 個網頁，本次成功替換：{total_fixed} 個網頁")
-          for c, count in city_stats.items():
-              print(f"   ✅ {c}：共 {count} 區已全數修復")
+          print(f"\n✅ 本次實際修改並存檔了 {fixed_count} 個網頁！")
           EOF
 
       - name: 3. 自動存檔並推送回 GitHub
@@ -56,5 +80,5 @@ jobs:
           git config user.name "SpinLife-Bot"
           git config user.email "bot@spinlife.tw"
           git add .
-          git commit -m "🔧 精準替換全站 btn-map 導航連結" || exit 0
+          git commit -m "🔧 地毯式診斷與修復全台網頁" || exit 0
           git push
