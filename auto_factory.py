@@ -40,17 +40,24 @@ def get_short_name(d):
     return d if len(d) == 2 else re.sub(r'(區|鄉|鎮|市)$', '', d)
 def generate_data(c, d):
     prompt = f"""
-請為「{c}{d}」生成百大美食拉霸機的 JSON 物件（最外層必須是 {{ }} 物件，不可為陣列）。
-嚴格要求：
-1. `areas` 陣列：必須剛好 9 個「{d}」真實存在且具代表性的在地商圈、老街、市場、車站或景點名稱（字數 4~8 字）。
-2. `shops` 陣列：必須剛好 100 家餐廳，嚴格按照以下 5 大分類各 20 家排列：
+你是台灣在地美食地圖資料庫專家。請為「{c}{d}」精選 100% 真實存在於 Google 地圖上的餐廳與美食店家，輸出為合法 JSON 物件（最外層必須是 {{ }} 物件，不可為陣列）。
+
+【極重要商業真實性規範（違反將導致導航失效）】：
+1. **嚴禁虛構與拼湊**：絕對禁止出現「無名、路邊攤、某路傳統XX、某巷小吃」等 AI 自行組合的假店名。每一家店都必須是在 Google 地圖上真實有登記、找得到的店家。
+2. **偏鄉／小鎮真實性原則**：若「{c}{d}」當地獨立名店較少，請優先收錄該鄉鎮真實存在的連鎖餐飲門市（例如：八方雲集、三媽臭臭鍋、五十嵐、清心福全、路易莎咖啡、星巴克、麥當勞、肯德基、摩斯漢堡、必勝客、達美樂、悟饕池上飯包、正忠排骨飯、四海遊龍、鮮茶道、迷客夏、CoCo都可、7-ELEVEN 特色門市等）以及老街／車站／市場周邊真實老店，湊足 100 家。
+3. **強制填寫真實路名地址 (`addr`)**：每家店都必須包含 `addr` 欄位，填寫該店位於「{c}{d}」的真實路名、街名、段號或知名地標（例如：`{c}{d}中山路120號` 或 `{c}{d}中正路老街商圈`），讓 Google 地圖搜尋「addr + shop」時能 100% 精準定位。
+
+【JSON 結構嚴格要求】：
+1. `areas` 陣列：必須剛好 9 個「{d}」真實存在的在地商圈、老街、市場、車站或景點名稱（字數 4~8 字）。
+2. `shops` 陣列：必須剛好 100 家真實店家，嚴格按照以下 5 大分類各 20 家排列：
    - 第 1~20 家：`cat` 為 "人氣小吃"
    - 第 21~40 家：`cat` 為 "台味合菜"
    - 第 41~60 家：`cat` 為 "鍋物燒烤"
    - 第 61~80 家：`cat` 為 "異國美饌"
    - 第 81~100 家：`cat` 為 "咖啡午茶"
-3. 每家店必須包含：
-   - `shop`: 真實在地名店或貼合當地路名/地標的特色店名（不可重複）
+3. 每家店必須包含以下 8 個欄位：
+   - `shop`: Google 地圖上的真實店名（含分店名更佳，不可重複）
+   - `addr`: 該店在「{c}{d}」的真實街道地址或具體地標
    - `cat`: 上述 5 大分類之一
    - `area`: 必須從你生成的 `areas` 陣列中挑選最符合的一項
    - `open`: 營業開始時間（24小時制小數，例如 6.5 代表 06:30，11.0 代表 11:00）
@@ -58,13 +65,14 @@ def generate_data(c, d):
    - `vip`: false
    - `w`: 1
    - `dishes`: 剛好 5 道該店真實且具代表性的招牌菜色陣列
+
 請直接輸出合法 JSON 物件，不要有任何 Markdown 標記或額外說明文字。
 """
     candidates = [
-        "gemini-3.5-flash-lite",
         "gemini-3.5-flash",
-        "models/gemini-3.5-flash-lite",
-        "models/gemini-3.5-flash"
+        "gemini-3.5-flash-lite",
+        "models/gemini-3.5-flash",
+        "models/gemini-3.5-flash-lite"
     ]
     for attempt in range(3):
         for m in candidates:
@@ -74,7 +82,7 @@ def generate_data(c, d):
                     contents=prompt,
                     config=types.GenerateContentConfig(
                         response_mime_type="application/json",
-                        temperature=0.7
+                        temperature=0.3
                     )
                 )
                 parsed = json.loads(res.text)
@@ -100,11 +108,17 @@ def build_from_golden_template(c, d, sn, areas, shops):
     for i in range(min(9, len(areas))):
         html = html.replace(f'<div class="ad-title">{old_areas[i]}</div>', f'<div class="ad-title">{areas[i]}</div>')
 
-    # 2. 替換完整 100 家餐廳資料（shopsV6 陣列）
+    # 2. 替換完整 100 家餐廳資料（含真實地址 addr）
     shops_js = "const shopsV6 = [\n" + ",\n".join([f"  {json.dumps(s, ensure_ascii=False)}" for s in shops]) + "\n];"
     html = re.sub(r"const shopsV6 = \[[\s\S]*?\];", lambda _: shops_js, html, count=1)
 
-    # 3. 替換縣市、行政區與按鈕簡稱（完全保留北屯樣板的版面與地圖導航語法）
+    # 3. 升級導航搜尋參數：優先使用「真實地址 addr + 店名」，讓 Google 地圖 100% 精準定位
+    html = html.replace(
+        "encodeURIComponent(`台中市北屯區 ${chosen.shop}`)",
+        "encodeURIComponent((chosen.addr ? chosen.addr + ' ' : '台中市北屯區 ') + chosen.shop)"
+    )
+
+    # 4. 替換縣市、行政區與按鈕簡稱（完全保留北屯樣板的版面與防縮寫地圖語法）
     html = html.replace("台中市北屯區", f"{c}{d}")
     html = html.replace("北屯創始席位", f"{sn}創始席位")
     html = html.replace("北屯好店", f"{sn}好店")
@@ -125,7 +139,7 @@ if __name__ == "__main__":
             if os.path.exists(filepath):
                 print(f"⏭️ 已存在跳過：{filepath}")
                 continue
-            print(f"⏳ 正在以北屯黃金樣板生成：{c_name} {d}...")
+            print(f"⏳ 正在以商業級高精準模式生成：{c_name} {d}...")
             try:
                 data = generate_data(c_name, d)
                 html = build_from_golden_template(c_name, d, sn, data["areas"], data["shops"])
