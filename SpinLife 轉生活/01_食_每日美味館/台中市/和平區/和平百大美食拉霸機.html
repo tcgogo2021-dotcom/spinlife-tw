@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpinLife 轉生活｜台中市和平區・百大美食拉霸機</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
+  body { margin: 0; padding: 12px 6px; background: linear-gradient(135deg, #141424 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+  .top-bar { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 6px; gap: 4px; }
+  .home-btn { background: #ffd700; color: #1a1a2e; font-size: 12px; font-weight: 900; padding: 4px 10px; border-radius: 20px; text-decoration: none; white-space: nowrap; }
+  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; }
+  .snd-btn { background: rgba(255,255,255,0.15); border: 1px solid #ffd700; color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+  .header { text-align: center; margin-bottom: 10px; }
+  .header h1 { margin: 0; font-size: 20px; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.4); }
+  .header p { margin: 3px 0 0; font-size: 11px; color: #b0b8d1; }
+  .main-arena { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 6px; width: 100%; max-width: 960px; }
+  .ad-column { flex: 0 0 21%; max-width: 175px; min-width: 72px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .ad-card { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.4); border-radius: 10px; padding: 6px 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-decoration: none; color: #fff; min-height: 72px; }
+  .ad-card.vacant { border: 1px dashed rgba(255,255,255,0.3); background: rgba(255,255,255,0.03); cursor: pointer; }
+  .ad-tag { font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 6px; margin-bottom: 3px; background: #ffd700; color: #1a1a2e; }
+  .ad-card.vacant .ad-tag { background: rgba(255,255,255,0.15); color: #bbb; }
+  .ad-title { font-size: 11px; font-weight: bold; line-height: 1.2; margin-bottom: 2px; }
+  .ad-sub { font-size: 9px; color: #ffe066; }
+  .center-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .filter-panel { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 10px; width: 100%; margin-bottom: 10px; }
+  select { width: 100%; padding: 8px; border-radius: 8px; border: none; background: #fff; color: #1a1a2e; font-size: 13px; font-weight: bold; outline: none; }
+  .open-row { margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .machine { background: #e94560; padding: 14px 8px; border-radius: 18px; width: 100%; border: 3px solid #ffd700; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+  .machine.win-glow { animation: winPulse 0.6s ease-in-out 3; }
+  @keyframes winPulse { 0%, 100% { box-shadow: 0 0 15px #ffd700; } 50% { box-shadow: 0 0 38px #fff, 0 0 55px #ffd700; } }
+  .slots { display: flex; gap: 5px; background: #0f3460; padding: 10px 6px; border-radius: 10px; }
+  .slot-win { flex: 1; background: #fff; color: #1a1a2e; border-radius: 8px; height: 106px; position: relative; overflow: hidden; box-shadow: inset 0 8px 10px -6px rgba(0,0,0,0.4), inset 0 -8px 10px -6px rgba(0,0,0,0.4); }
+  .slot-label { font-size: 9px; color: #fff; background: rgba(15,52,96,0.9); padding: 1px 6px; border-radius: 6px; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-weight: bold; z-index: 5; white-space: nowrap; }
+  .reel-strip { position: absolute; top: 0; left: 0; width: 100%; will-change: transform; }
+  .reel-item { height: 106px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16px 3px 4px; font-size: 13px; font-weight: 900; line-height: 1.2; color: #1a1a2e; }
+  .btn-spin { width: 100%; margin-top: 14px; padding: 14px; font-size: 16px; font-weight: bold; color: #1a1a2e; background: #ffd700; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 0 #b39700; }
+  .btn-spin:disabled { background: #888; box-shadow: none; color: #ccc; }
+  .result-card { display: none; margin-top: 12px; background: rgba(255,255,255,0.12); border: 1.5px solid #ffd700; border-radius: 12px; padding: 12px; width: 100%; text-align: center; }
+  .result-card.closed { border-color: #ff6b6b; background: rgba(255,75,75,0.15); }
+  .dish-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 8px 0; }
+  .dtag { background: rgba(255,255,255,0.15); padding: 2px 7px; border-radius: 10px; font-size: 11px; }
+  .dtag.hit { background: #ffd700; color: #1a1a2e; font-weight: bold; }
+  .act-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .btn-map { display: inline-block; background: #00b894; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+  .btn-share { background: #0984e3; color: #fff; border: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .footer-biz { margin-top: 16px; text-align: center; font-size: 11px; color: #8c96b5; }
+  .footer-biz a { color: #ffd700; text-decoration: underline; font-weight: bold; }
+  #confettiCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="top-bar">
+  <a class="home-btn" href="../../../../index.html">🏠 回總部大廳</a>
+  <span class="clock-badge" id="liveClock">🕒 --:--</span>
+  <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
+</div>
+<div class="header">
+  <h1>🎰 台中市和平區・百大美食拉霸機</h1>
+  <p>5 大精選分類 × 每類限量 20 席 × 嚴選 500 道招牌菜</p>
+</div>
+<div class="main-arena">
+  <div class="ad-column">
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">和平創始席位</div><div class="ad-sub">點擊加LINE洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">梨山風景區</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">谷關溫泉區</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">和平市區</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">大梨山商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+  </div>
+  <div class="center-stage">
+    <div class="filter-panel">
+      <select id="catSelect" onchange="updateCount()">
+        <option value="all">🎲 1. 美食隨機抽（全區 100 家總池）</option>
+        <option value="人氣小吃">🥢 2. 人氣小吃（限量 20 家）</option>
+        <option value="台味合菜">🇹🇼 3. 台味合菜（限量 20 家）</option>
+        <option value="鍋物燒烤">🍲 4. 鍋物燒烤（限量 20 家）</option>
+        <option value="異國美饌">🌍 5. 異國美饌（限量 20 家）</option>
+        <option value="咖啡午茶">☕ 6. 咖啡午茶（限量 20 家）</option>
+      </select>
+      <div class="open-row">
+        <label style="display:flex; align-items:center; gap:5px; font-size:12px; color:#ffe066; font-weight:bold; cursor:pointer;"><input type="checkbox" id="openCheck" onchange="updateCount()" style="width:15px;height:15px;"> 🟢 僅抽目前營業中</label>
+        <span id="countText" style="font-size:11px; color:#b0b8d1; align-self:flex-end;">統計中...</span>
+      </div>
+    </div>
+    <div class="machine" id="machineBox">
+      <div class="slots">
+        <div class="slot-win"><span class="slot-label">第一軸・菜色</span><div class="reel-strip" id="st1"><div class="reel-item">🍽️<br>準備開轉</div></div></div>
+        <div class="slot-win"><span class="slot-label">第二軸・店家</span><div class="reel-strip" id="st2"><div class="reel-item">🏪<br>和平好店</div></div></div>
+        <div class="slot-win"><span class="slot-label">第三軸・狀態</span><div class="reel-strip" id="st3"><div class="reel-item">⏰<br>即時對時</div></div></div>
+      </div>
+      <button class="btn-spin" id="spinBtn" onclick="spinV6()">和平美食，開轉！</button>
+    </div>
+    <div class="result-card" id="resBox">
+      <div id="resText" style="font-weight:bold;font-size:14px;"></div>
+      <div id="resHours" style="font-size:12px;color:#ccc;margin-top:4px;"></div>
+      <div class="dish-tags" id="resTags"></div>
+      <div class="act-row" id="resAction"></div>
+    </div>
+  </div>
+  <div class="ad-column">
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">梨山老街</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">梨山文物館</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">梨山賓館商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">谷關吊橋街</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">梨山新佳陽</div><div class="ad-sub">限額 10 席洽談</div></a>
+  </div>
+</div>
+<div class="footer-biz">營運示範站：台中市和平區｜<a href="javascript:void(0)" onclick="location.href=encodeURI('../../../99_公司總部與招商資料/轉生活創業與招商簡報.html')">📊 查看創始商家招商簡報</a></div>
+<script>
+const shopsV6 = [
+  {"shop": "梨山賓館福泰餐廳", "addr": "台中市和平區梨山路36號", "cat": "人氣小吃", "area": "梨山賓館商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["高山高麗菜", "鱒魚兩吃", "土雞肉", "炒香菇", "筍干控肉"]},
+  {"shop": "古早味肉羹麵", "addr": "台中市和平區中正路二段100號", "cat": "人氣小吃", "area": "和平市區", "open": 6.0, "close": 14.0, "vip": false, "w": 1, "dishes": ["肉羹麵", "魯肉飯", "乾拌麵", "魚丸湯", "燙青菜"]},
+  {"shop": "谷關山產小吃", "addr": "台中市和平區東關路一段溫泉巷10號", "cat": "人氣小吃", "area": "谷關溫泉區", "open": 10.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["山豬肉炒飯", "炒高麗菜", "溪蝦", "炸香菇", "竹筍湯"]},
+  {"shop": "梨山好口味小吃", "addr": "台中市和平區中正路15號", "cat": "人氣小吃", "area": "梨山老街", "open": 11.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["牛肉麵", "水餃", "酸辣湯", "蔥油餅", "炒麵"]},
+  {"shop": "佳陽小吃店", "addr": "台中市和平區中正路50號", "cat": "人氣小吃", "area": "梨山新佳陽", "open": 6.5, "close": 18.0, "vip": false, "w": 1, "dishes": ["排骨酥麵", "榨菜肉絲麵", "滷味拼盤", "肉燥飯", "貢丸湯"]},
+  {"shop": "梨山小館", "addr": "台中市和平區梨山路22號", "cat": "人氣小吃", "area": "大梨山商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["招牌炒飯", "蛋炒飯", "牛肉湯麵", "青菜豆腐湯", "炸排骨"]},
+  {"shop": "東關小吃部", "addr": "台中市和平區東關路二段25號", "cat": "人氣小吃", "area": "和平市區", "open": 7.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["什錦炒麵", "肉絲炒飯", "青菜湯", "滷蛋", "油豆腐"]},
+  {"shop": "山城牛肉麵", "addr": "台中市和平區東關路一段120號", "cat": "人氣小吃", "area": "谷關溫泉區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["紅燒牛肉麵", "清燉牛肉麵", "牛三寶麵", "涼拌小黃瓜", "豬耳朵"]},
+  {"shop": "梨山香雞排", "addr": "台中市和平區中正路75號", "cat": "人氣小吃", "area": "梨山老街", "open": 15.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["香雞排", "鹹酥雞", "甜不辣", "芋粿巧", "四季豆"]},
+  {"shop": "和平肉圓", "addr": "台中市和平區東關路三段45號", "cat": "人氣小吃", "area": "和平市區", "open": 10.0, "close": 18.5, "vip": false, "w": 1, "dishes": ["清蒸肉圓", "油炸肉圓", "四神湯", "貢丸湯", "米腸"]},
+  {"shop": "達觀小吃店", "addr": "台中市和平區東關路一段實踐巷12號", "cat": "人氣小吃", "area": "谷關溫泉區", "open": 11.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["客家小炒", "炒米粉", "薑絲大腸", "菜脯蛋", "蛤蜊湯"]},
+  {"shop": "梨山高麗菜包", "addr": "台中市和平區中正路88號", "cat": "人氣小吃", "area": "梨山老街", "open": 8.0, "close": 17.0, "vip": false, "w": 1, "dishes": ["高麗菜包", "韭菜盒", "蘿蔔絲餅", "蔥抓餅", "豆漿"]},
+  {"shop": "松茂小吃", "addr": "台中市和平區中正路120號", "cat": "人氣小吃", "area": "梨山風景區", "open": 11.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["炒山蘇", "高山鱒魚", "土雞切盤", "炒香菇", "竹筍湯"]},
+  {"shop": "天輪小吃部", "addr": "台中市和平區東關路二段天輪巷5號", "cat": "人氣小吃", "area": "和平市區", "open": 7.5, "close": 18.0, "vip": false, "w": 1, "dishes": ["什錦米粉", "肉燥乾麵", "豆干海帶", "滷肉飯", "蛋花湯"]},
+  {"shop": "梨山水餃之家", "addr": "台中市和平區梨山路45號", "cat": "人氣小吃", "area": "梨山賓館商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["高麗菜水餃", "韭菜水餃", "酸辣湯", "牛肉湯", "涼拌干絲"]},
+  {"shop": "谷關古早味麵店", "addr": "台中市和平區東關路一段88號", "cat": "人氣小吃", "area": "谷關溫泉區", "open": 6.5, "close": 14.5, "vip": false, "w": 1, "dishes": ["陽春麵", "榨菜肉絲麵", "魯肉飯", "滷蛋", "燙青菜"]},
+  {"shop": "梨山小吃摊", "addr": "台中市和平區中正路60號", "cat": "人氣小吃", "area": "梨山老街", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["炒飯", "炒麵", "蛋花湯", "貢丸湯", "滷味盤"]},
+  {"shop": "博愛小吃店", "addr": "台中市和平區東關路三段12號", "cat": "人氣小吃", "area": "和平市區", "open": 10.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["什錦湯麵", "豬油拌飯", "蒜泥白肉", "荷包蛋", "紫菜湯"]},
+  {"shop": "梨山茶坊小吃", "addr": "台中市和平區梨山路18號", "cat": "人氣小吃", "area": "梨山文物館", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["茶香炒飯", "高山茶葉蛋", "高麗菜捲", "排骨酥湯", "涼拌小菜"]},
+  {"shop": "和平美食坊", "addr": "台中市和平區東關路二段50號", "cat": "人氣小吃", "area": "和平市區", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["牛肉燴飯", "豬肉燴飯", "海鮮炒麵", "貢丸湯", "酸辣湯"]},
+  {"shop": "梨山賓館大餐廳", "addr": "台中市和平區梨山路36號", "cat": "台味合菜", "area": "梨山賓館商圈", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["清蒸高山鱒魚", "炒高山高麗菜", "白斬土雞", "冬瓜排骨湯", "香菇炒肉片"]},
+  {"shop": "谷關山水客棧", "addr": "台中市和平區東關路一段溫泉巷15號", "cat": "台味合菜", "area": "谷關溫泉區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["鱒魚三吃", "炒山蘇", "鐵板山豬肉", "剝皮辣椒雞湯", "清炒高麗菜"]},
+  {"shop": "梨山盟友餐廳", "addr": "台中市和平區中正路25號", "cat": "台味合菜", "area": "梨山老街", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["炒山菜", "高麗菜封", "紅燒魚", "土雞肉", "竹筍排骨湯"]},
+  {"shop": "和平鄉土合菜館", "addr": "台中市和平區東關路三段88號", "cat": "台味合菜", "area": "和平市區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["白斬雞", "薑絲大腸", "客家小炒", "清蒸活魚", "福菜肉片湯"]},
+  {"shop": "梨山翠巒餐廳", "addr": "台中市和平區梨山路50號", "cat": "台味合菜", "area": "大梨山商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["清炒雪菜", "蔥爆牛肉", "宮保雞丁", "清蒸石斑", "香菇雞湯"]},
+  {"shop": "谷關御景餐廳", "addr": "台中市和平區東關路一段110號", "cat": "台味合菜", "area": "谷關溫泉區", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["藥膳烏骨雞", "鹽烤鱒魚", "炒過貓", "金沙蝦仁", "芋頭排骨"]},
+  {"shop": "梨山迎賓館餐廳", "addr": "台中市和平區梨山路40號", "cat": "台味合菜", "area": "梨山賓館商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["招牌白切雞", "炒高山香菇", "清蒸鱒魚", "高麗菜乾排骨湯", "炒山蘇"]},
+  {"shop": "松鶴客棧", "addr": "台中市和平區東關路一段松鶴三巷12號", "cat": "台味合菜", "area": "和平市區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["放山白斬雞", "炒過貓", "清蒸鱸魚", "菜脯蛋", "鳳梨苦瓜雞"]},
+  {"shop": "梨山新佳陽合菜館", "addr": "台中市和平區中正路65號", "cat": "台味合菜", "area": "梨山新佳陽", "open": 11.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["鐵板牛柳", "三杯中卷", "炒高麗菜", "蒜泥白肉", "蛤蜊湯"]},
+  {"shop": "谷關福容大飯店美饌", "addr": "台中市和平區東關路一段溫泉巷188號", "cat": "台味合菜", "area": "谷關吊橋街", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["主廚烤鴨", "清蒸鮮魚", "XO醬炒雙脆", "砂鍋土雞湯", "季節時蔬"]},
+  {"shop": "梨山雲端餐廳", "addr": "台中市和平區梨山路70號", "cat": "台味合菜", "area": "梨山風景區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["高山茶香蝦", "樹子蒸鱒魚", "麻油雞", "炒高麗菜", "竹筍湯"]},
+  {"shop": "和平鄉野風味餐", "addr": "台中市和平區東關路二段100號", "cat": "台味合菜", "area": "和平市區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["鹽酥溪蝦", "蔥爆豬肉", "炒龍鬚菜", "菜脯雞湯", "紅燒豆腐"]},
+  {"shop": "梨山山海宴", "addr": "台中市和平區中正路30號", "cat": "台味合菜", "area": "梨山老街", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["烤鱒魚", "炒山蘇", "土雞切盤", "山藥排骨湯", "炒高麗菜"]},
+  {"shop": "谷關山珍海味餐廳", "addr": "台中市和平區東關路一段95號", "cat": "台味合菜", "area": "谷關溫泉區", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["清蒸活鱒魚", "炒山菜", "三杯土雞", "香菇雞湯", "鐵板牛柳"]},
+  {"shop": "梨山蘭園餐廳", "addr": "台中市和平區梨山路12號", "cat": "台味合菜", "area": "梨山文物館", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["蘭園土雞", "炒過貓", "清蒸鱒魚", "筍干封肉", "金針排骨湯"]},
+  {"shop": "梨山楓林餐廳", "addr": "台中市和平區梨山路88號", "cat": "台味合菜", "area": "大梨山商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["楓林土雞", "清蒸鱸魚", "炒高麗菜", "麻油腰花", "蛤蜊湯"]},
+  {"shop": "和平竹林餐廳", "addr": "台中市和平區東關路三段20號", "cat": "台味合菜", "area": "和平市區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["竹筒飯", "白斬雞", "炒竹筍", "三杯雞", "排骨湯"]},
+  {"shop": "梨山高山風味館", "addr": "台中市和平區中正路40號", "cat": "台味合菜", "area": "梨山老街", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["高山鱒魚", "炒高麗菜", "蔥爆牛肉", "土雞肉", "菇菇雞湯"]},
+  {"shop": "谷關麗池餐廳", "addr": "台中市和平區東關路一段溫泉巷30號", "cat": "台味合菜", "area": "谷關溫泉區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["溫泉放山雞", "清蒸活魚", "炒過貓", "鐵板豆腐", "何首烏雞湯"]},
+  {"shop": "梨山聚落食堂", "addr": "台中市和平區梨山路60號", "cat": "台味合菜", "area": "梨山風景區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["聚落土雞", "炒高麗菜", "香菇雞", "紅燒魚", "炒時蔬"]},
+  {"shop": "谷關溫泉臭臭鍋", "addr": "台中市和平區東關路一段105號", "cat": "鍋物燒烤", "area": "谷關溫泉區", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["大腸臭臭鍋", "海鮮豆腐鍋", "泡菜豬肉鍋", "沙茶牛肉鍋", "麻辣鴨血鍋"]},
+  {"shop": "梨山高山涮涮鍋", "addr": "台中市和平區中正路55號", "cat": "鍋物燒烤", "area": "梨山老街", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["高山香菇雞鍋", "雪花牛涮涮鍋", "海鮮總匯鍋", "泡菜豬肉鍋", "麻辣小火鍋"]},
+  {"shop": "和平三媽臭臭鍋", "addr": "台中市和平區東關路二段40號", "cat": "鍋物燒烤", "area": "和平市區", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["臭臭鍋", "海鮮鍋", "鴨血鍋", "麻辣鍋", "腸旺鍋"]},
+  {"shop": "梨山賓館火鍋城", "addr": "台中市和平區梨山路36號", "cat": "鍋物燒烤", "area": "梨山賓館商圈", "open": 12.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["酸菜白肉鍋", "藥膳羊肉爐", "高山香菇雞鍋", "海鮮豆腐鍋", "牛肉涮涮鍋"]},
+  {"shop": "谷關山城火鍋", "addr": "台中市和平區東關路一段70號", "cat": "鍋物燒烤", "area": "谷關溫泉區", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["原住民石板烤肉", "山藥排骨鍋", "香菇雞肉鍋", "泡菜鍋", "海鮮鍋"]},
+  {"shop": "梨山溫體牛火鍋", "addr": "台中市和平區梨山路25號", "cat": "鍋物燒烤", "area": "大梨山商圈", "open": 16.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["溫體牛肉鍋", "牛雜鍋", "炒牛肉", "牛筋", "高山高麗菜"]},
+  {"shop": "和平石頭火鍋", "addr": "台中市和平區東關路三段30號", "cat": "鍋物燒烤", "area": "和平市區", "open": 11.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["石頭火鍋", "沙茶牛肉鍋", "海鮮拼盤", "手工丸子", "烏龍麵"]},
+  {"shop": "梨山老街小火鍋", "addr": "台中市和平區中正路45號", "cat": "鍋物燒烤", "area": "梨山老街", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["原味豬肉鍋", "起司牛奶鍋", "咖哩鍋", "蕃茄海鮮鍋", "素食鍋"]},
+  {"shop": "谷關烤肉村", "addr": "台中市和平區東關路一段溫泉巷25號", "cat": "鍋物燒烤", "area": "谷關溫泉區", "open": 17.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["炭烤山豬肉", "烤香魚", "烤雞翅", "碳烤香菇", "烤玉米"]},
+  {"shop": "梨山高山羊肉爐", "addr": "台中市和平區梨山路80號", "cat": "鍋物燒烤", "area": "梨山風景區", "open": 16.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["紅燒羊肉爐", "清燉羊肉爐", "麵線", "腐竹", "凍豆腐"]},
+  {"shop": "和平涮涮鍋", "addr": "台中市和平區東關路二段60號", "cat": "鍋物燒烤", "area": "和平市區", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["日式昆布鍋", "味噌鍋", "番茄鍋", "泡菜鍋", "麻辣鍋"]},
+  {"shop": "梨山雲海火鍋", "addr": "台中市和平區中正路70號", "cat": "鍋物燒烤", "area": "大梨山商圈", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["高山高麗菜鍋", "香菇雞肉鍋", "霜降牛肉鍋", "海鮮總匯鍋", "手工餃"]},
+  {"shop": "谷關溫泉烤肉屋", "addr": "台中市和平區東關路一段80號", "cat": "鍋物燒烤", "area": "谷關溫泉區", "open": 17.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["石板烤豬肉", "炭烤秋刀魚", "烤杏鮑菇", "炭烤雞腿", "烤青椒"]},
+  {"shop": "梨山新佳陽火鍋", "addr": "台中市和平區中正路55號", "cat": "鍋物燒烤", "area": "梨山新佳陽", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["薑母鴨", "羊肉爐", "麻油雞", "香菇雞", "蔬菜盤"]},
+  {"shop": "和平炭火燒烤", "addr": "台中市和平區東關路三段55號", "cat": "鍋物燒烤", "area": "和平市區", "open": 17.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["碳烤牛排", "烤豬肋排", "烤花枝", "烤香菇", "生蠔"]},
+  {"shop": "梨山極品火鍋", "addr": "台中市和平區梨山路30號", "cat": "鍋物燒烤", "area": "梨山文物館", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["海陸双拼鍋", "沙茶豬肉鍋", "泡菜牛肉鍋", "起司牛奶鍋", "手工丸"]},
+  {"shop": "谷關鍋物世家", "addr": "台中市和平區東關路一段60號", "cat": "鍋物燒烤", "area": "谷關溫泉區", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["昆布海鮮鍋", "極品牛小排鍋", "養生菇菇鍋", "麻辣鴨血鍋", "豚骨拉麵鍋"]},
+  {"shop": "梨山四季火鍋", "addr": "台中市和平區中正路35號", "cat": "鍋物燒烤", "area": "梨山老街", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["高山野菜鍋", "土雞肉鍋", "羊肉爐", "酸菜白肉鍋", "鮮蝦鍋"]},
+  {"shop": "和平薑母鴨", "addr": "台中市和平區東關路二段70號", "cat": "鍋物燒烤", "area": "和平市區", "open": 16.5, "close": 24.0, "vip": false, "w": 1, "dishes": ["招牌薑母鴨", "鴨肉丸", "米血", "高麗菜", "豆皮"]},
+  {"shop": "梨山暖心火鍋", "addr": "台中市和平區梨山路75號", "cat": "鍋物燒烤", "area": "梨山風景區", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["麻辣鍋", "牛奶鍋", "昆布鍋", "番茄鍋", "素食鍋"]},
+  {"shop": "梨山高山披薩屋", "addr": "台中市和平區中正路20號", "cat": "異國美饌", "area": "梨山老街", "open": 11.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["高山高麗菜培根披薩", "夏威夷披薩", "總匯披薩", "起司焗烤薯條", "烤雞翅"]},
+  {"shop": "谷關異國料理坊", "addr": "台中市和平區東關路一段溫泉巷12號", "cat": "異國美饌", "area": "谷關溫泉區", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["泰式椒麻雞", "綠咖哩牛肉飯", "越式春捲", "南洋海鮮河粉", "泰式奶茶"]},
+  {"shop": "和平義大利麵坊", "addr": "台中市和平區東關路二段30號", "cat": "異國美饌", "area": "和平市區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["奶油培根義大利麵", "青醬蛤蜊義大利麵", "番茄肉醬麵", "焗烤起司麵", "玉米濃湯"]},
+  {"shop": "梨山美式漢堡店", "addr": "台中市和平區梨山路15號", "cat": "異國美饌", "area": "梨山賓館商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["經典起司牛肉堡", "香酥雞腿堡", "美式脆薯", "洋蔥圈", "可樂"]},
+  {"shop": "谷關日式拉麵", "addr": "台中市和平區東關路一段75號", "cat": "異國美饌", "area": "谷關溫泉區", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["豚骨拉麵", "地獄辛拉麵", "日式煎餃", "叉燒飯", "可樂餅"]},
+  {"shop": "梨山印度咖哩", "addr": "台中市和平區中正路50號", "cat": "異國美饌", "area": "大梨山商圈", "open": 11.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["奶油雞肉咖哩", "牛肉香料咖哩", "蒜香烤餅", "印度奶茶", "黃姜飯"]},
+  {"shop": "和平韓式料理", "addr": "台中市和平區東關路三段40號", "cat": "異國美饌", "area": "和平市區", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["韓式石鍋拌飯", "泡菜豆腐鍋", "海鮮煎餅", "辣炒年糕", "韓式炸雞"]},
+  {"shop": "梨山歐式餐館", "addr": "台中市和平區梨山路55號", "cat": "異國美饌", "area": "梨山風景區", "open": 12.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["法式烤春雞", "松露野菇燉飯", "凱薩沙拉", "南瓜濃湯", "提拉米蘇"]},
+  {"shop": "谷關越式料理", "addr": "台中市和平區東關路一段90號", "cat": "異國美饌", "area": "谷關溫泉區", "open": 10.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["牛肉河粉", "越式炸春捲", "涼拌木瓜絲", "法國麵包", "越式咖啡"]},
+  {"shop": "梨山墨西哥捲餅", "addr": "台中市和平區中正路65號", "cat": "異國美饌", "area": "梨山老街", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["牛肉起司捲餅", "雞肉莎莎醬捲餅", "玉米片佐酪梨醬", "墨西哥烤餅", "萊姆氣泡飲"]},
+  {"shop": "和平泰式小館", "addr": "台中市和平區東關路二段45號", "cat": "異國美饌", "area": "和平市區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["月亮蝦餅", "清蒸檸檬魚", "打拋豬肉飯", "酸辣海鮮湯", "摩摩喳喳"]},
+  {"shop": "梨山西班牙 tapas", "addr": "台中市和平區梨山路85號", "cat": "異國美饌", "area": "梨山新佳陽", "open": 12.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["西班牙海鮮飯", "蒜香鮮蝦", "西班牙烘蛋", "烤節瓜", "Sangria水果酒"]},
+  {"shop": "谷關美式牛排", "addr": "台中市和平區東關路一段65號", "cat": "異國美饌", "area": "谷關溫泉區", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["肋眼牛排", "菲力牛排", "黑胡椒豬排", "酥皮濃湯", "大蒜麵包"]},
+  {"shop": "梨山日式壽司屋", "addr": "台中市和平區中正路28號", "cat": "異國美饌", "area": "梨山老街", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["綜合握壽司", "鮭魚生魚片", "日式烏龍麵", "天婦羅蝦", "味噌湯"]},
+  {"shop": "和平南洋咖哩", "addr": "台中市和平區東關路三段15號", "cat": "異國美饌", "area": "和平市區", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["馬來西亞叻沙麵", "新加坡海南雞飯", "咖哩牛肉飯", "炸雞翅", "拉茶"]},
+  {"shop": "梨山土耳其咖啡", "addr": "台中市和平區梨山路42號", "cat": "異國美饌", "area": "梨山文物館", "open": 10.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["土耳其咖啡", "烤餅佐起司", "羊肉串", "中東沙拉", "土耳其紅茶"]},
+  {"shop": "谷關義式餐館", "addr": "台中市和平區東關路一段溫泉巷20號", "cat": "異國美饌", "area": "谷關溫泉區", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["瑪格麗特披薩", "海鮮墨魚麵", "松露薯條", "凱薩沙拉", "奶酪"]},
+  {"shop": "梨山希臘地中海", "addr": "台中市和平區中正路90號", "cat": "異國美饌", "area": "大梨山商圈", "open": 11.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["希臘沙拉", "烤羊排", "慕薩卡焗烤", " pita餅沾醬", "檸檬起司蛋糕"]},
+  {"shop": "和平美式炸雞", "addr": "台中市和平區東關路二段85號", "cat": "異國美饌", "area": "和平市區", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["脆皮炸雞桶", "起司薯條", "雞米花", "洋蔥圈", "檸檬紅茶"]},
+  {"shop": "梨山美式三明治", "addr": "台中市和平區梨山路10號", "cat": "異國美饌", "area": "梨山風景區", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["費城牛肉三明治", "燻鮭魚貝果", "起司火腿三明治", "薯餅", "美式黑咖啡"]},
+  {"shop": "梨山賓館咖啡廳", "addr": "台中市和平區梨山路36號", "cat": "咖啡午茶", "area": "梨山賓館商圈", "open": 9.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["梨山高山烏龍茶", "手沖咖啡", "蜂蜜鬆餅", "起司蛋糕", "手工餅乾"]},
+  {"shop": "谷關星巴克門市", "addr": "台中市和平區東關路一段溫泉巷16號", "cat": "咖啡午茶", "area": "谷關吊橋街", "open": 9.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["星巴克特選咖啡", "那堤", "焦糖瑪奇朵", "抹茶拿鐵", "肉桂捲"]},
+  {"shop": "梨山雲端茶坊", "addr": "台中市和平區中正路35號", "cat": "咖啡午茶", "area": "梨山老街", "open": 9.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["梨山烏龍茶", "蜜香紅茶", "高山綠茶", "茶香布丁", "綠豆糕"]},
+  {"shop": "和平路易莎咖啡", "addr": "台中市和平區東關路二段15號", "cat": "咖啡午茶", "area": "和平市區", "open": 7.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["莊園美式咖啡", "小農雪點鮮奶茶", "磚壓三明治", "起司蛋糕", "肉桂捲"]},
+  {"shop": "梨山高山咖啡館", "addr": "台中市和平區梨山路20號", "cat": "咖啡午茶", "area": "大梨山商圈", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["梨山手沖咖啡", "拿鐵咖啡", "卡布奇諾", "鬆餅", "生乳捲"]},
+  {"shop": "谷關溫泉咖啡", "addr": "台中市和平區東關路一段90號", "cat": "咖啡午茶", "area": "谷關溫泉區", "open": 9.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["溫泉蛋咖啡", "拿鐵", "水果茶", "鬆餅", "厚片吐司"]},
+  {"shop": "梨山茶文化館茶屋", "addr": "台中市和平區梨山路28號", "cat": "咖啡午茶", "area": "梨山文物館", "open": 9.0, "close": 18.5, "vip": false, "w": 1, "dishes": ["梨山初春茶", "冬片茶", "茶梅", "手工茶點", "茶葉蛋"]},
+  {"shop": "和平五十嵐", "addr": "台中市和平區東關路二段50號", "cat": "咖啡午茶", "area": "和平市區", "open": 9.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["珍珠奶茶", "一號", "四季春青茶", "波霸紅茶拿鐵", "冰淇淋紅茶"]},
+  {"shop": "梨山果香茶坊", "addr": "台中市和平區中正路45號", "cat": "咖啡午茶", "area": "梨山老街", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["水蜜桃冰茶", "蘋果綠茶", "百香果雙響砲", "黑糖珍珠鮮奶", "冬瓜檸檬"]},
+  {"shop": "谷關清心福全", "addr": "台中市和平區東關路一段85號", "cat": "咖啡午茶", "area": "谷關溫泉區", "open": 9.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["烏龍綠茶", "珍珠奶茶", "優多綠茶", "特級奶綠", "仙草凍奶茶"]},
+  {"shop": "梨山觀景咖啡", "addr": "台中市和平區梨山路80號", "cat": "咖啡午茶", "area": "梨山風景區", "open": 9.5, "close": 19.0, "vip": false, "w": 1, "dishes": ["高山手沖", "蜂蜜鬆餅", "水果水果茶", "起司蛋糕", "冰淇淋"]},
+  {"shop": "和平迷客夏", "addr": "台中市和平區東關路二段35號", "cat": "咖啡午茶", "area": "和平市區", "open": 9.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["大甲芋頭鮮奶", "珍珠紅茶拿鐵", "綠光鮮奶茶", "青檸香茶", "娜杯紅茶"]},
+  {"shop": "梨山新佳陽茶屋", "addr": "台中市和平區中正路60號", "cat": "咖啡午茶", "area": "梨山新佳陽", "open": 9.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["新佳陽高山茶", "紅茶拿鐵", "蜂蜜蛋糕", "綠豆沙", "仙草茶"]},
+  {"shop": "谷關茶水棧", "addr": "台中市和平區東關路一段100號", "cat": "咖啡午茶", "area": "谷關溫泉區", "open": 9.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["高山冷泡茶", "冬瓜青茶", "百香綠茶", "鮮奶茶", "布丁奶茶"]},
+  {"shop": "梨山森林咖啡", "addr": "台中市和平區梨山路65號", "cat": "咖啡午茶", "area": "大梨山商圈", "open": 9.0, "close": 18.5, "vip": false, "w": 1, "dishes": ["森林手沖咖啡", "卡布奇諾", "肉桂捲", "檸檬塔", "貝果"]},
+  {"shop": "和平CoCo都可", "addr": "台中市和平區東關路二段25號", "cat": "咖啡午茶", "area": "和平市區", "open": 9.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["珍珠奶茶", "奶茶三兄弟", "鮮芋牛奶", "百香雙響炮", "芒果冰沙"]},
+  {"shop": "梨山茶園手作坊", "addr": "台中市和平區中正路50號", "cat": "咖啡午茶", "area": "梨山老街", "open": 9.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["冷泡烏龍茶", "手作茶點", "茶香蛋糕", "紅茶拿鐵", "綠茶多酚"]},
+  {"shop": "谷關麗池午茶", "addr": "台中市和平區東關路一段溫泉巷30號", "cat": "咖啡午茶", "area": "谷關溫泉區", "open": 10.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["下午茶套餐", "水果鬆餅", "拿鐵咖啡", "英式紅茶", "手工餅乾"]},
+  {"shop": "梨山日出咖啡", "addr": "台中市和平區梨山路15號", "cat": "咖啡午茶", "area": "梨山風景區", "open": 8.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["日出特调咖啡", "美式咖啡", "抹茶蛋糕", "起司貝果", "水果茶"]},
+  {"shop": "和平鮮茶道", "addr": "台中市和平區東關路二段45號", "cat": "咖啡午茶", "area": "和平市區", "open": 9.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["阿里山鐵觀音", "香芋拿鐵", "翡翠檸檬", "珍珠奶茶", "曼特寧咖啡"]}
+];
+let audioCtx = null, soundOn = true, isSpinning = false;
+function initAudio() { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }
+function togSnd() { soundOn = !soundOn; document.getElementById('sndBtn').textContent = soundOn ? '🔊 音效開' : '🔇 音效關'; if (soundOn) { initAudio(); playTone(523.25, 'sine', 0.08, 0.15); } }
+function playTone(freq, type, dur, vol = 0.2, delay = 0) { if (!soundOn) return; initAudio(); if (!audioCtx) return; const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay); gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(audioCtx.currentTime + delay); osc.stop(audioCtx.currentTime + delay + dur); }
+function playTickSound() { playTone(800, 'triangle', 0.03, 0.08); }
+function playStopSound(s) { const f = [330, 392, 523.25]; playTone(f[s] || 440, 'sine', 0.14, 0.22); }
+function playJackpotSound() { [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50].forEach((f, i) => playTone(f, 'triangle', 0.18, 0.25, i * 0.1)); }
+function playWahLose() { playTone(311.13, 'sawtooth', 0.25, 0.15, 0); playTone(293.66, 'sawtooth', 0.25, 0.15, 0.22); playTone(277.18, 'sawtooth', 0.45, 0.15, 0.44); }
+function fireConfetti() { const c = document.getElementById('confettiCanvas'), ctx = c.getContext('2d'); c.width = window.innerWidth; c.height = window.innerHeight; const cols = ['#ffd700','#e94560','#00b894','#0984e3','#ffe066','#ffffff']; const ps = Array.from({length:90},()=>({x:Math.random()*c.width,y:Math.random()*c.height-c.height,w:Math.random()*8+5,h:Math.random()*5+3,color:cols[Math.floor(Math.random()*cols.length)],vy:Math.random()*3+2.5,vx:Math.random()*2-1,rot:Math.random()*360,vrot:Math.random()*6-3})); let f=0; function loop(){ ctx.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.rot+=p.vrot;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();}); if(++f<130) requestAnimationFrame(loop); else ctx.clearRect(0,0,c.width,c.height); } loop(); }
+function nowH() { const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+function fmtH(h) { return `${String(Math.floor(h)%24).padStart(2,'0')}:${String(Math.round((h-Math.floor(h))*60)).padStart(2,'0')}`; }
+function isOpenNow(s) { const cur = nowH(); return s.close > s.open ? (cur >= s.open && cur < s.close) : (cur >= s.open || cur < s.close); }
+function updateClock() { const d = new Date(); document.getElementById('liveClock').textContent = `🕒 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; updateCount(); }
+function getPool() { const cat = document.getElementById('catSelect').value, onlyOpen = document.getElementById('openCheck').checked; return shopsV6.filter(s => (cat === 'all' || s.cat === cat) && (!onlyOpen || isOpenNow(s))); }
+function updateCount() { const p = getPool(); document.getElementById('countText').textContent = `符合條件：${p.length} 家名店（${p.length * 5} 道菜）`; }
+function pickWeighted(pool) { const t = pool.reduce((a,s)=>a+(s.w||1),0); let r = Math.random()*t; for(const s of pool){ r-=(s.w||1); if(r<=0) return s; } return pool[pool.length-1]; }
+function buildReel(id, items, fin) { const st = document.getElementById(id), list = [...items, fin]; st.innerHTML = list.map(h=>`<div class="reel-item">${h}</div>`).join(''); st.style.transition='none'; st.style.transform='translateY(0px)'; return list.length-1; }
+function animateReel(id, idx, dur, step) { return new Promise(res=>{ const st = document.getElementById(id); let tc=0; const tm = setInterval(()=>{ if(++tc%2===0) playTickSound(); },85); requestAnimationFrame(()=>requestAnimationFrame(()=>{ st.style.transition=`transform ${dur}ms cubic-bezier(0.15,0.85,0.25,1)`; st.style.transform=`translateY(-${idx*106}px)`; })); setTimeout(()=>{ clearInterval(tm); playStopSound(step); res(); }, dur); }); }
+async function spinV6() {
+  if (isSpinning) return; const pool = getPool(); if (!pool.length) { alert('目前時段沒有符合條件的營業中店家！'); return; }
+  initAudio(); isSpinning = true; const btn = document.getElementById('spinBtn'), mac = document.getElementById('machineBox'), box = document.getElementById('resBox');
+  btn.disabled = true; btn.textContent = '🎰 命運轉動中...'; mac.classList.remove('win-glow'); box.style.display = 'none';
+  const chosen = pickWeighted(pool), hitDish = chosen.dishes[Math.floor(Math.random()*chosen.dishes.length)], openSt = isOpenNow(chosen);
+  const d1 = Array.from({length:14},()=>{ const r=shopsV6[Math.floor(Math.random()*shopsV6.length)]; return `🍽️<br>${r.dishes[Math.floor(Math.random()*r.dishes.length)]}`; });
+  const d2 = Array.from({length:18},()=>`🏪<br>${shopsV6[Math.floor(Math.random()*shopsV6.length)].shop}`);
+  const d3 = Array.from({length:22},(_,i)=>i%2===0?'🟢<br>營業中':'🔴<br>休息中');
+  const i1 = buildReel('st1',d1,`🍽️<br>${hitDish}`), i2 = buildReel('st2',d2,`🏪<br>${chosen.shop}`), i3 = buildReel('st3',d3,openSt?'🟢<br>營業中':'🔴<br>休息中');
+  await Promise.all([animateReel('st1',i1,1300,0), animateReel('st2',i2,1800,1), animateReel('st3',i3,2300,2)]);
+  box.style.display='block'; box.className = openSt ? 'result-card' : 'result-card closed';
+  document.getElementById('resText').innerHTML = openSt ? `🎉 恭喜抽中：【${chosen.shop}】的「<span style="color:#ffd700;">${hitDish}</span>」！` : `😅 抽中【${chosen.shop}】的「${hitDish}」，但目前非營業時間`;
+  document.getElementById('resHours').textContent = `${chosen.cat}｜${chosen.area}｜營業時間：${fmtH(chosen.open)} - ${fmtH(chosen.close)}`;
+  document.getElementById('resTags').innerHTML = chosen.dishes.map(d=>`<span class="dtag ${d===hitDish?'hit':''}">${d===hitDish?'★ '+d:d}</span>`).join('');
+  const mq = encodeURIComponent((chosen.addr ? chosen.addr + ' ' : '台中市和平區 ') + chosen.shop), sm = `我剛在【SpinLife 轉生活・和平百大美食拉霸機】抽中「${chosen.shop}」的招牌菜【${hitDish}】！`;
+    const gBase = 'https://www.google.com' + '/maps/search/?api=1&query=';
+  document.getElementById('resAction').innerHTML = '<a class="btn-map" href="' + gBase + mq + '" target="_blank">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText(\'' + sm.replace(/'/g, "\\'") + '\')">📤 分享給朋友</button>';
+  if (openSt) { mac.classList.add('win-glow'); playJackpotSound(); fireConfetti(); } else playWahLose();
+  btn.disabled = false; btn.textContent = '和平美食，再轉一次！'; isSpinning = false;
+}
+function copyShareText(t) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>alert('✅ 已複製美食戰果！')).catch(()=>fallbackCopy(t)); else fallbackCopy(t); }
+function fallbackCopy(t) { const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');alert('✅ 已複製美食戰果！');}catch(e){alert(t);} document.body.removeChild(ta); }
+updateClock(); setInterval(updateClock, 15000);
+</script>
+</body>
+</html>

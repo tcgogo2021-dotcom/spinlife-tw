@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpinLife 轉生活｜台中市梧棲區・百大美食拉霸機</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
+  body { margin: 0; padding: 12px 6px; background: linear-gradient(135deg, #141424 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+  .top-bar { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 6px; gap: 4px; }
+  .home-btn { background: #ffd700; color: #1a1a2e; font-size: 12px; font-weight: 900; padding: 4px 10px; border-radius: 20px; text-decoration: none; white-space: nowrap; }
+  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; }
+  .snd-btn { background: rgba(255,255,255,0.15); border: 1px solid #ffd700; color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+  .header { text-align: center; margin-bottom: 10px; }
+  .header h1 { margin: 0; font-size: 20px; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.4); }
+  .header p { margin: 3px 0 0; font-size: 11px; color: #b0b8d1; }
+  .main-arena { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 6px; width: 100%; max-width: 960px; }
+  .ad-column { flex: 0 0 21%; max-width: 175px; min-width: 72px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .ad-card { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.4); border-radius: 10px; padding: 6px 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-decoration: none; color: #fff; min-height: 72px; }
+  .ad-card.vacant { border: 1px dashed rgba(255,255,255,0.3); background: rgba(255,255,255,0.03); cursor: pointer; }
+  .ad-tag { font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 6px; margin-bottom: 3px; background: #ffd700; color: #1a1a2e; }
+  .ad-card.vacant .ad-tag { background: rgba(255,255,255,0.15); color: #bbb; }
+  .ad-title { font-size: 11px; font-weight: bold; line-height: 1.2; margin-bottom: 2px; }
+  .ad-sub { font-size: 9px; color: #ffe066; }
+  .center-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .filter-panel { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 10px; width: 100%; margin-bottom: 10px; }
+  select { width: 100%; padding: 8px; border-radius: 8px; border: none; background: #fff; color: #1a1a2e; font-size: 13px; font-weight: bold; outline: none; }
+  .open-row { margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .machine { background: #e94560; padding: 14px 8px; border-radius: 18px; width: 100%; border: 3px solid #ffd700; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+  .machine.win-glow { animation: winPulse 0.6s ease-in-out 3; }
+  @keyframes winPulse { 0%, 100% { box-shadow: 0 0 15px #ffd700; } 50% { box-shadow: 0 0 38px #fff, 0 0 55px #ffd700; } }
+  .slots { display: flex; gap: 5px; background: #0f3460; padding: 10px 6px; border-radius: 10px; }
+  .slot-win { flex: 1; background: #fff; color: #1a1a2e; border-radius: 8px; height: 106px; position: relative; overflow: hidden; box-shadow: inset 0 8px 10px -6px rgba(0,0,0,0.4), inset 0 -8px 10px -6px rgba(0,0,0,0.4); }
+  .slot-label { font-size: 9px; color: #fff; background: rgba(15,52,96,0.9); padding: 1px 6px; border-radius: 6px; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-weight: bold; z-index: 5; white-space: nowrap; }
+  .reel-strip { position: absolute; top: 0; left: 0; width: 100%; will-change: transform; }
+  .reel-item { height: 106px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16px 3px 4px; font-size: 13px; font-weight: 900; line-height: 1.2; color: #1a1a2e; }
+  .btn-spin { width: 100%; margin-top: 14px; padding: 14px; font-size: 16px; font-weight: bold; color: #1a1a2e; background: #ffd700; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 0 #b39700; }
+  .btn-spin:disabled { background: #888; box-shadow: none; color: #ccc; }
+  .result-card { display: none; margin-top: 12px; background: rgba(255,255,255,0.12); border: 1.5px solid #ffd700; border-radius: 12px; padding: 12px; width: 100%; text-align: center; }
+  .result-card.closed { border-color: #ff6b6b; background: rgba(255,75,75,0.15); }
+  .dish-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 8px 0; }
+  .dtag { background: rgba(255,255,255,0.15); padding: 2px 7px; border-radius: 10px; font-size: 11px; }
+  .dtag.hit { background: #ffd700; color: #1a1a2e; font-weight: bold; }
+  .act-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .btn-map { display: inline-block; background: #00b894; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+  .btn-share { background: #0984e3; color: #fff; border: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .footer-biz { margin-top: 16px; text-align: center; font-size: 11px; color: #8c96b5; }
+  .footer-biz a { color: #ffd700; text-decoration: underline; font-weight: bold; }
+  #confettiCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="top-bar">
+  <a class="home-btn" href="../../../../index.html">🏠 回總部大廳</a>
+  <span class="clock-badge" id="liveClock">🕒 --:--</span>
+  <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
+</div>
+<div class="header">
+  <h1>🎰 台中市梧棲區・百大美食拉霸機</h1>
+  <p>5 大精選分類 × 每類限量 20 席 × 嚴選 500 道招牌菜</p>
+</div>
+<div class="main-arena">
+  <div class="ad-column">
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">梧棲創始席位</div><div class="ad-sub">點擊加LINE洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">梧棲老街商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">文化路商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">梧棲觀光漁港</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">童綜合商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+  </div>
+  <div class="center-stage">
+    <div class="filter-panel">
+      <select id="catSelect" onchange="updateCount()">
+        <option value="all">🎲 1. 美食隨機抽（全區 100 家總池）</option>
+        <option value="人氣小吃">🥢 2. 人氣小吃（限量 20 家）</option>
+        <option value="台味合菜">🇹🇼 3. 台味合菜（限量 20 家）</option>
+        <option value="鍋物燒烤">🍲 4. 鍋物燒烤（限量 20 家）</option>
+        <option value="異國美饌">🌍 5. 異國美饌（限量 20 家）</option>
+        <option value="咖啡午茶">☕ 6. 咖啡午茶（限量 20 家）</option>
+      </select>
+      <div class="open-row">
+        <label style="display:flex; align-items:center; gap:5px; font-size:12px; color:#ffe066; font-weight:bold; cursor:pointer;"><input type="checkbox" id="openCheck" onchange="updateCount()" style="width:15px;height:15px;"> 🟢 僅抽目前營業中</label>
+        <span id="countText" style="font-size:11px; color:#b0b8d1; align-self:flex-end;">統計中...</span>
+      </div>
+    </div>
+    <div class="machine" id="machineBox">
+      <div class="slots">
+        <div class="slot-win"><span class="slot-label">第一軸・菜色</span><div class="reel-strip" id="st1"><div class="reel-item">🍽️<br>準備開轉</div></div></div>
+        <div class="slot-win"><span class="slot-label">第二軸・店家</span><div class="reel-strip" id="st2"><div class="reel-item">🏪<br>梧棲好店</div></div></div>
+        <div class="slot-win"><span class="slot-label">第三軸・狀態</span><div class="reel-strip" id="st3"><div class="reel-item">⏰<br>即時對時</div></div></div>
+      </div>
+      <button class="btn-spin" id="spinBtn" onclick="spinV6()">梧棲美食，開轉！</button>
+    </div>
+    <div class="result-card" id="resBox">
+      <div id="resText" style="font-weight:bold;font-size:14px;"></div>
+      <div id="resHours" style="font-size:12px;color:#ccc;margin-top:4px;"></div>
+      <div class="dish-tags" id="resTags"></div>
+      <div class="act-row" id="resAction"></div>
+    </div>
+  </div>
+  <div class="ad-column">
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">中棲路商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">中華路商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">大智路商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">梧棲運動公園</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">港埠路商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+  </div>
+</div>
+<div class="footer-biz">營運示範站：台中市梧棲區｜<a href="javascript:void(0)" onclick="location.href=encodeURI('../../../99_公司總部與招商資料/轉生活創業與招商簡報.html')">📊 查看創始商家招商簡報</a></div>
+<script>
+const shopsV6 = [
+  {"shop": "梧棲米糕", "addr": "台中市梧棲區梧棲路142號", "cat": "人氣小吃", "area": "梧棲老街商圈", "open": 10.5, "close": 19.0, "vip": false, "w": 1, "dishes": ["招牌米糕", "肉羹湯", "乾連肉", "滷蛋", "燙青菜"]},
+  {"shop": "王塔米糕店", "addr": "台中市梧棲區梧棲路統一街35號", "cat": "人氣小吃", "area": "梧棲老街商圈", "open": 9.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["筒仔米糕", "排骨酥湯", "金針排骨湯", "滷鴨蛋", "腸子湯"]},
+  {"shop": "林異香齋糕餅舖", "addr": "台中市梧棲區梧棲路170號", "cat": "人氣小吃", "area": "梧棲老街商圈", "open": 8.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["鹹蛋糕", "鳳梨酥", "蛋黃酥", "牛舌餅", "绿豆椪"]},
+  {"shop": "新天地梧棲創始店", "addr": "台中市梧棲區大智路二段400號", "cat": "台味合菜", "area": "大智路商圈", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["生魚片拼盤", "紅蟳米糕", "清蒸石斑", "佛跳牆", "海鮮羹"]},
+  {"shop": "梧棲來來海鮮餐廳", "addr": "台中市梧棲區中華路二段496號", "cat": "台味合菜", "area": "中華路商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["清蒸海上鮮", "炒海瓜子", "鹽酥中卷", "海鮮炒麵", "蚵仔酥"]},
+  {"shop": "八方雲集 梧棲中棲店", "addr": "台中市梧棲區中棲路二段100號", "cat": "人氣小吃", "area": "中棲路商圈", "open": 10.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["招牌鍋貼", "韭菜水餃", "酸辣湯", "玉米濃湯", "古早味乾麵"]},
+  {"shop": "四海遊龍 梧棲文化店", "addr": "台中市梧棲區文化路二段150號", "cat": "人氣小吃", "area": "文化路商圈", "open": 10.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["鍋貼", "水餃", "豆漿", "酸辣湯", "小菜"]},
+  {"shop": "三媽臭臭鍋 梧棲店", "addr": "台中市梧棲區中華路一段99號", "cat": "鍋物燒烤", "area": "中華路商圈", "open": 16.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["大腸臭臭鍋", "海鮮豆腐鍋", "鴨血鍋", "沙茶魚頭鍋", "麻辣鴨血"]},
+  {"shop": "麥當勞 梧棲文化店", "addr": "台中市梧棲區文化路二段220號", "cat": "異國美饌", "area": "文化路商圈", "open": 6.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["大麥克", "麥脆鷄", "薯條", "蛋捲冰淇淋", "鷄塊"]},
+  {"shop": "肯德基 梧棲文化店", "addr": "台中市梧棲區文化路二段180號", "cat": "異國美饌", "area": "文化路商圈", "open": 10.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["卡啦雞腿堡", "原味蛋塔", "薄皮嫩雞", "上校雞塊", "QQ地瓜球"]},
+  {"shop": "摩斯漢堡 梧棲童綜合店", "addr": "台中市梧棲區台灣大道八段699號", "cat": "異國美饌", "area": "童綜合商圈", "open": 6.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["MOS伯爵茶", "珍珠堡", "黃金薯餅", "米漢堡", "雞塊"]},
+  {"shop": "星巴克 梧棲門市", "addr": "台中市梧棲區台灣大道八段699號", "cat": "咖啡午茶", "area": "童綜合商圈", "open": 7.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["拿鐵", "焦糖瑪奇朵", "星冰樂", "法式可頌", "起司蛋糕"]},
+  {"shop": "路易莎咖啡 梧棲文化店", "addr": "台中市梧棲區文化路二段120號", "cat": "咖啡午茶", "area": "文化路商圈", "open": 7.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["小農雪點鮮奶茶", "莊園美式", "全麥吐司", "起司蛋磚壓", "司康"]},
+  {"shop": "五十嵐 梧棲文化店", "addr": "台中市梧棲區文化路二段90號", "cat": "咖啡午茶", "area": "文化路商圈", "open": 9.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["珍珠奶茶", "一號珍波椰", "四季春青茶", "波霸紅拿鐵", " grapefruit green tea"]},
+  {"shop": "清心福全 梧棲店", "addr": "台中市梧棲區中華路一段120號", "cat": "咖啡午茶", "area": "中華路商圈", "open": 9.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["烏龍綠茶", "優多綠茶", "珍珠奶茶", "特級綠茶", "仙草凍奶茶"]},
+  {"shop": "迷客夏 梧棲中華店", "addr": "台中市梧棲區中華路二段210號", "cat": "咖啡午茶", "area": "中華路商圈", "open": 9.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["大甲芋頭鮮奶", "珍珠紅茶拿鐵", "綠光鮮奶茶", "娜杯紅茶", "青檸香茶"]},
+  {"shop": "CoCo都可 梧棲文化店", "addr": "台中市梧棲區文化路二段75號", "cat": "咖啡午茶", "area": "文化路商圈", "open": 10.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["珍珠奶茶", "百香雙響炮", "奶茶三兄弟", "鮮芋牛奶", "綠茶"]},
+  {"shop": "悟饕池上飯包 梧棲中棲店", "addr": "台中市梧棲區中棲路二段150號", "cat": "人氣小吃", "area": "中棲路商圈", "open": 10.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["池上飯包", "排骨飯包", "雞腿飯包", "控肉飯包", "魚排飯包"]},
+  {"shop": "正忠排骨飯 梧棲店", "addr": "台中市梧棲區中華路二段300號", "cat": "人氣小吃", "area": "中華路商圈", "open": 10.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["正忠排骨飯", "香酥雞腿飯", "黑胡椒豬排飯", "鱈魚飯", "魯肉飯"]},
+  {"shop": "必勝客 梧棲文化店", "addr": "台中市梧棲區文化路二段160號", "cat": "異國美饌", "area": "文化路商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["夏威夷比薩", "超級總匯比薩", "和風章魚燒比薩", "烤雞翅", "薯星星"]},
+  {"shop": "達美樂 梧棲店", "addr": "台中市梧棲區中棲路二段120號", "cat": "異國美饌", "area": "中棲路商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["四喜比薩", "夏威夷披薩", "香蒜面包", "烤滋烤雞", "玉米濃湯"]},
+  {"shop": "梧棲港海鮮樓", "addr": "台中市梧棲區港埠路一段99號", "cat": "台味合菜", "area": "梧棲觀光漁港", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["清蒸龍膽石斑", "龍蝦沙拉", "處女蟳", "鮑魚海鮮粥", "炒山蘇"]},
+  {"shop": "阿沙力海鮮餐廳", "addr": "台中市梧棲區中華路二段450號", "cat": "台味合菜", "area": "中華路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["鹽烤大蝦", "海鮮米粉湯", "炒海瓜子", "蒜泥鮮蚵", "三杯中卷"]},
+  {"shop": "真好味海鮮餐廳", "addr": "台中市梧棲區港埠路一段150號", "cat": "台味合菜", "area": "梧棲觀光漁港", "open": 10.5, "close": 19.5, "vip": false, "w": 1, "dishes": ["生魚片", "清蒸石斑", "炒螺肉", "蚵仔煎", "鮮魚湯"]},
+  {"shop": "梧棲老街排骨酥麵", "addr": "台中市梧棲區梧棲路88號", "cat": "人氣小吃", "area": "梧棲老街商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["排骨酥麵", "排骨酥冬粉", "乾拌麵", "滷肉飯", "燙青菜"]},
+  {"shop": "阿財米糕 梧棲分店", "addr": "台中市梧棲區中華路一段200號", "cat": "人氣小吃", "area": "中華路商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["筒仔米糕", "肉羹湯", "滷蛋", "貢丸湯", "泡菜"]},
+  {"shop": "梧棲肉圓伯", "addr": "台中市梧棲區文化路二段50號", "cat": "人氣小吃", "area": "文化路商圈", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["招牌肉圓", "四神湯", "貢丸湯", "魚丸湯", "綜合湯"]},
+  {"shop": "老店蚵仔煎", "addr": "台中市梧棲區梧棲路110號", "cat": "人氣小吃", "area": "梧棲老街商圈", "open": 11.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["蚵仔煎", "蝦仁煎", "花枝煎", "蛋花湯", "魯肉飯"]},
+  {"shop": "梧棲陽春麵館", "addr": "台中市梧棲區中正里中興路20號", "cat": "人氣小吃", "area": "梧棲老街商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["陽春麵", "麻醬麵", "餛飩湯", "滷味拼盤", "燙青菜"]},
+  {"shop": "香菇肉羹專賣", "addr": "台中市梧棲區文化路一段100號", "cat": "人氣小吃", "area": "文化路商圈", "open": 10.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["香菇肉羹麵", "肉羹飯", "肉羹冬粉", "魯肉飯", "燙青菜"]},
+  {"shop": "梧棲水煎包", "addr": "台中市梧棲區梧棲路70號", "cat": "人氣小吃", "area": "梧棲老街商圈", "open": 14.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["高麗菜水煎包", "韭菜水煎包", "鮮肉包", "豆漿", "米漿"]},
+  {"shop": "梧棲臭豆腐", "addr": "台中市梧棲區文化路二段30號", "cat": "人氣小吃", "area": "文化路商圈", "open": 15.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["酥脆臭豆腐", "大腸豬血湯", "麵線糊", "紅茶", "豆花"]},
+  {"shop": "梧棲鹹酥雞", "addr": "台中市梧棲區中華路一段150號", "cat": "人氣小吃", "area": "中華路商圈", "open": 16.5, "close": 24.0, "vip": false, "w": 1, "dishes": ["鹹酥雞", "魷魚酥", "甜不辣", "雞皮", "四季豆"]},
+  {"shop": "梧棲大腸包小腸", "addr": "台中市梧棲區文化路一段200號", "cat": "人氣小吃", "area": "文化路商圈", "open": 14.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["原味大腸包小腸", "蒜香大腸包小腸", "辣味香腸", "烤黑輪", "關東煮"]},
+  {"shop": "阿蓮麵店", "addr": "台中市梧棲區大智路一段50號", "cat": "人氣小吃", "area": "大智路商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["乾意麵", "餛飩麵", "豬肝湯", "骨仔肉湯", "滷味"]},
+  {"shop": "梧棲古早味牛肉麵", "addr": "台中市梧棲區中華路二段100號", "cat": "人氣小吃", "area": "中華路商圈", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["紅燒牛肉麵", "清燉牛肉麵", "牛三寶麵", "滷牛腱", "小黃瓜"]},
+  {"shop": "老牌排骨酥湯", "addr": "台中市梧棲區梧棲路60號", "cat": "人氣小吃", "area": "梧棲老街商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["排骨酥湯", "排骨酥麵", "肉燥飯", "滷白菜", "油豆腐"]},
+  {"shop": "梧棲包子店", "addr": "台中市梧棲區文化路二段10號", "cat": "人氣小吃", "area": "文化路商圈", "open": 6.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["鮮肉包", "筍香包", "紅豆包", "黑糖饅頭", "豆漿"]},
+  {"shop": "梧棲烤肉飯", "addr": "台中市梧棲區中棲路二段80號", "cat": "人氣小吃", "area": "中棲路商圈", "open": 10.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["招牌烤肉飯", "烤雞腿飯", "烤排骨飯", "味噌湯", "荷包蛋"]},
+  {"shop": "梧棲涼麵", "addr": "台中市梧棲區中華路一段80號", "cat": "人氣小吃", "area": "中華路商圈", "open": 7.0, "close": 14.0, "vip": false, "w": 1, "dishes": ["招牌涼麵", "麻醬涼麵", "味噌湯", "蛋花湯", "貢丸湯"]},
+  {"shop": "海中寶海鮮餐廳", "addr": "台中市梧棲區港埠路一段200號", "cat": "台味合菜", "area": "梧棲觀光漁港", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["清蒸沙蝦", "鮮魚味噌湯", "炒海瓜子", "避風塘炒蟹", "鳳梨蝦球"]},
+  {"shop": "梧棲海鮮總匯", "addr": "台中市梧棲區文化路二段300號", "cat": "台味合菜", "area": "文化路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["海鮮火鍋", "蒜泥蒸蝦", "烤風螺", "糖醋魚片", "炒飯"]},
+  {"shop": "漁港食堂", "addr": "台中市梧棲區港埠路一段250號", "cat": "台味合菜", "area": "梧棲觀光漁港", "open": 10.5, "close": 19.5, "vip": false, "w": 1, "dishes": ["綜合生魚片", "清蒸石斑", "海鮮炒麵", "烤鮭魚頭", "蛤蜊湯"]},
+  {"shop": "港都海鮮餐廳", "addr": "台中市梧棲區中華路二段520號", "cat": "台味合菜", "area": "中華路商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["白斬雞", "清蒸海上鮮", "三杯中卷", "鐵板牛柳", "海鮮豆腐煲"]},
+  {"shop": "榕樹下海鮮", "addr": "台中市梧棲區大智路二段300號", "cat": "台味合菜", "area": "大智路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["炒螺肉", "蚵仔酥", "薑絲大腸", "客家小炒", "炒水蓮"]},
+  {"shop": "梧棲辦桌專家", "addr": "台中市梧棲區中棲路二段200號", "cat": "台味合菜", "area": "中棲路商圈", "open": 11.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["古早味米糕", "佛跳牆", "封肉筍絲", "清蒸鱸魚", "什錦海鮮羹"]},
+  {"shop": "阿嬌海鮮館", "addr": "台中市梧棲區中華路一段250號", "cat": "台味合菜", "area": "中華路商圈", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["炒海瓜子", "鹽酥蝦", "鮮蚵豆腐", "海鮮炒米粉", "魚頭米粉湯"]},
+  {"shop": "梧棲美食坊", "addr": "台中市梧棲區文化路二段130號", "cat": "台味合菜", "area": "文化路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["三杯雞", "宮保雞丁", "糖醋排骨", "清蒸鮮魚", "蛤蜊絲瓜"]},
+  {"shop": "海鮮大王餐廳", "addr": "台中市梧棲區港埠路一段300號", "cat": "台味合菜", "area": "梧棲觀光漁港", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["龍蝦三明治", "清蒸石斑", "避風塘炒蝦", "鮑魚菇湯", "炒山蘇"]},
+  {"shop": "梧棲鄉土料理", "addr": "台中市梧棲區梧棲路150號", "cat": "台味合菜", "area": "梧棲老街商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["菜脯蛋", "蔥爆牛肉", "薑絲炒大腸", "客家小炒", "福菜肉片湯"]},
+  {"shop": "大肚溪海鮮", "addr": "台中市梧棲區中華路二段350號", "cat": "台味合菜", "area": "中華路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["清蒸白帶魚", "紅燒海鮮豆腐", "炒海瓜子", "蒜泥白肉", "季節時蔬"]},
+  {"shop": "梧棲宴席會館", "addr": "台中市梧棲區大智路二段250號", "cat": "台味合菜", "area": "大智路商圈", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["烏魚子拼盤", "紅蟳米糕", "清蒸石斑魚", "干貝扒時蔬", "鳳凰玉米雞"]},
+  {"shop": "好口味快炒", "addr": "台中市梧棲區中棲路二段220號", "cat": "台味合菜", "area": "中棲路商圈", "open": 16.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["沙茶牛肉", "宮保雞丁", "蔥爆豬肉", "鹹蛋苦瓜", "炒麵"]},
+  {"shop": "阿發海產店", "addr": "台中市梧棲區港埠路一段350號", "cat": "台味合菜", "area": "梧棲觀光漁港", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["炒海瓜子", "鮮蝦粉絲煲", "烤軟絲", "清蒸石斑", "蛤蜊湯"]},
+  {"shop": "梧棲聚餐小館", "addr": "台中市梧棲區文化路二段250號", "cat": "台味合菜", "area": "文化路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["三杯中卷", "糖醋魚片", "鐵板豆腐", "炒高麗菜", "排骨酥湯"]},
+  {"shop": "老饕海鮮城", "addr": "台中市梧棲區中華路二段400號", "cat": "台味合菜", "area": "中華路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["生魚片拼盤", "龍蝦沙拉", "清蒸海魚", "避風塘炒蝦", "海鮮火鍋"]},
+  {"shop": "梧棲庄腳菜", "addr": "台中市梧棲區梧棲路200號", "cat": "台味合菜", "area": "梧棲老街商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["白斬土雞", "菜脯蛋", "炒過貓", "竹筍排骨湯", "滷豬腳"]},
+  {"shop": "香榭海鮮餐廳", "addr": "台中市梧棲區港埠路一段400號", "cat": "台味合菜", "area": "梧棲觀光漁港", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["清蒸龍膽石斑", "蒜泥蒸蝦", "陶板生蠔", "海鮮炒烏龍", "蛤蜊清湯"]},
+  {"shop": "梧棲風味小館", "addr": "台中市梧棲區大智路二段150號", "cat": "台味合菜", "area": "大智路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["客家小炒", "薑絲大腸", "梅干扣肉", "炒山蘇", "福菜肉片湯"]},
+  {"shop": "輕井澤鍋物 梧棲店", "addr": "台中市梧棲區文化路二段400號", "cat": "鍋物燒烤", "area": "文化路商圈", "open": 11.0, "close": 2.0, "vip": false, "w": 1, "dishes": ["梅花豬肉燒鍋", "四川麻辣鍋", "海鮮總匯鍋", "壽喜燒", "手打花枝漿"]},
+  {"shop": "石二鍋 梧棲中華店", "addr": "台中市梧棲區中華路二段280號", "cat": "鍋物燒烤", "area": "中華路商圈", "open": 11.5, "close": 22.5, "vip": false, "w": 1, "dishes": ["石頭鍋", "涮涮鍋", "雪花牛", "鮮魷魚", "檸檬冬瓜冰沙"]},
+  {"shop": "築間幸福鍋物 梧棲文化店", "addr": "台中市梧棲區文化路二段350號", "cat": "鍋物燒烤", "area": "文化路商圈", "open": 11.0, "close": 4.0, "vip": false, "w": 1, "dishes": ["石頭湯底", "極上牛豬雙拼", "海鮮總匯", "現撈活菌豬", "明治冰淇淋無限吃"]},
+  {"shop": "聚日式鍋物 梧棲店", "addr": "台中市梧棲區台灣大道八段699號", "cat": "鍋物燒烤", "area": "童綜合商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["札幌熊起司牛奶鍋", "極品牛雙拼", "海陸雙拼", "鯛魚鍋", "札幌金時抹茶冰淇淋"]},
+  {"shop": "老先覺麻辣窯燒鍋 梧棲店", "addr": "台中市梧棲區中華路一段180號", "cat": "鍋物燒烤", "area": "中華路商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["麻辣鍋", "龙骨鍋", "沙茶鍋", "芋頭排骨鍋", "滷鴨血"]},
+  {"shop": "六扇門時尚湯鍋 梧棲文化店", "addr": "台中市梧棲區文化路二段200號", "cat": "鍋物燒烤", "area": "文化路商圈", "open": 11.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["臭臭鍋", "牛奶鍋", "起司泡菜鍋", "麻辣鍋", "滷肉飯無限吃到飽"]},
+  {"shop": "億品鍋 梧棲店", "addr": "台中市梧棲區中棲路二段180號", "cat": "鍋物燒烤", "area": "中棲路商圈", "open": 11.0, "close": 22.5, "vip": false, "w": 1, "dishes": ["大腸臭臭鍋", "沙茶豬肉鍋", "海鮮豆腐鍋", "藥膳養生鍋", "豬油拌飯吃到飽"]},
+  {"shop": "饌巴黎火鍋 梧棲店", "addr": "台中市梧棲區大智路二段200號", "cat": "鍋物燒烤", "area": "大智路商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["海陸火鍋", "昆布高湯鍋", "麻辣鴨血鍋", "梅花豬肉盤", "綜合菜盤"]},
+  {"shop": "梧棲平價小火鍋", "addr": "台中市梧棲區梧棲路130號", "cat": "鍋物燒烤", "area": "梧棲老街商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["原味小火鍋", "泡菜小火鍋", "海鮮鍋", "牛肉鍋", "王子麵"]},
+  {"shop": "霸味薑母鴨 梧棲店", "addr": "台中市梧棲區中華路二段380號", "cat": "鍋物燒烤", "area": "中華路商圈", "open": 16.0, "close": 1.0, "vip": false, "w": 1, "dishes": ["薑母鴨", "鴨肉丸", "高麗菜", "米血", "豆皮"]},
+  {"shop": "帝一薑母鴨 梧棲店", "addr": "台中市梧棲區中棲路二段250號", "cat": "鍋物燒烤", "area": "中棲路商圈", "open": 16.0, "close": 0.5, "vip": false, "w": 1, "dishes": ["招牌薑母鴨", "麵線", "鴨肉小丸子", "金針菇", "凍豆腐"]},
+  {"shop": "炭火燒肉本舖 梧棲店", "addr": "台中市梧棲區文化路二段280號", "cat": "鍋物燒烤", "area": "文化路商圈", "open": 17.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["牛五花", "厚切牛排", "豬肋排", "烤生蠔", "日式麻糬"]},
+  {"shop": "梧棲串燒屋", "addr": "台中市梧棲區文化路二段90號", "cat": "鍋物燒烤", "area": "文化路商圈", "open": 17.5, "close": 1.0, "vip": false, "w": 1, "dishes": ["炭烤雞肉串", "烤秋刀魚", "烤生蠔", "烤甜不辣", "生啤酒"]},
+  {"shop": "野宴日式炭火燒肉 梧棲店", "addr": "台中市梧棲區大智路二段100號", "cat": "鍋物燒烤", "area": "大智路商圈", "open": 11.5, "close": 23.0, "vip": false, "w": 1, "dishes": ["燒肉吃到飽", "安格斯牛排", "海鮮拼盤", "冰淇淋", "石鍋拌飯"]},
+  {"shop": "梧棲羊肉爐", "addr": "台中市梧棲區中華路一段220號", "cat": "鍋物燒烤", "area": "中華路商圈", "open": 16.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["紅燒羊肉爐", "清燉羊肉爐", "羊肉片", "麵線", "凍豆腐"]},
+  {"shop": "一品羊肉爐 梧棲店", "addr": "台中市梧棲區中棲路二段130號", "cat": "鍋物燒烤", "area": "中棲路商圈", "open": 16.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["招牌羊肉爐", "羊排骨", "豆皮", "高麗菜", "香辣豆瓣醬"]},
+  {"shop": "梧棲海鮮燒烤", "addr": "台中市梧棲區港埠路一段180號", "cat": "鍋物燒烤", "area": "梧棲觀光漁港", "open": 16.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["烤風螺", "烤大蝦", "烤生蠔", "碳烤中卷", "啤酒"]},
+  {"shop": "日式燒肉居酒屋 梧棲店", "addr": "台中市梧棲區文化路二段170號", "cat": "鍋物燒烤", "area": "文化路商圈", "open": 17.0, "close": 1.0, "vip": false, "w": 1, "dishes": ["鹽烤牛舌", "烤雞軟骨", "日式炒烏龍", "烤鮭魚飯糰", "梅酒"]},
+  {"shop": "梧棲麻辣燙", "addr": "台中市梧棲區文化路二段60號", "cat": "鍋物燒烤", "area": "文化路商圈", "open": 16.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["麻辣鴨血", "麻辣豆腐", "科學麵", "肉片", "豆皮"]},
+  {"shop": "潮鍋物 梧棲店", "addr": "台中市梧棲區中華路二段320號", "cat": "鍋物燒烤", "area": "中華路商圈", "open": 11.0, "close": 22.5, "vip": false, "w": 1, "dishes": ["海鮮昆布鍋", "起司牛奶鍋", "極品牛肉盤", "鮮蝦盤", "自助吧吃到飽"]},
+  {"shop": "藏壽司 梧棲三井Outlet店", "addr": "台中市梧棲區臺灣大道十段168號", "cat": "異國美饌", "area": "梧棲老街商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["鮭魚壽司", "炙烤起司鮭魚", "茶碗蒸", "拉麵", "北海道乳酪蛋糕"]},
+  {"shop": "點點心 梧棲三井店", "addr": "台中市梧棲區臺灣大道十段168號", "cat": "異國美饌", "area": "梧棲老街商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["酥皮叉燒包", "香煎蘿蔔糕", "蟹子燒賣皇", "港式鮮蝦餃", "豬仔流沙包"]},
+  {"shop": "品田牧場 梧棲三井店", "addr": "台中市梧棲區臺灣大道十段168號", "cat": "異國美饌", "area": "梧棲老街商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["腰內豬排定食", "里肌豬排", "起司豬排", "日式茶碗蒸", "芝麻冰淇淋"]},
+  {"shop": "銀座杏子日式豬排 梧棲三井店", "addr": "台中市梧棲區臺灣大道十段168號", "cat": "異國美饌", "area": "梧棲老街商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["腰內豬排套餐", "炸蝦腰內豬排", "日式咖哩豬排", "高麗菜絲", "越光米飯"]},
+  {"shop": "金色三麥 梧棲三井店", "addr": "台中市梧棲區臺灣大道十段168號", "cat": "異國美饌", "area": "梧棲老街商圈", "open": 11.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["蜂蜜啤酒", "椒麻雞", "德國豬腳", "義大利麵", "酥炸中卷"]},
+  {"shop": "鎌倉紅澤 梧棲三井店", "addr": "台中市梧棲區臺灣大道十段168號", "cat": "異國美饌", "area": "梧棲老街商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["漢堡排定食", "起司漢堡排", "日式炸雞", "白飯", "味噌湯"]},
+  {"shop": "KUA`AINA 漢堡 梧棲三井店", "addr": "台中市梧棲區臺灣大道十段168號", "cat": "異國美饌", "area": "梧棲老街商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["酪梨培根漢堡", "夏威夷厚切起司漢堡", "薯條", "洋蔥圈", "鳳梨冰沙"]},
+  {"shop": "J.S. FOODIES TOKYO 梧棲三井店", "addr": "台中市梧棲區臺灣大道十段168號", "cat": "異國美饌", "area": "梧棲老街商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["奇蹟舒芙蕾鬆餅", "經典牛肉漢堡", "松露薯條", "拿鐵", "水果茶"]},
+  {"shop": "雞三和 梧棲三井店", "addr": "台中市梧棲區臺灣大道十段168號", "cat": "異國美饌", "area": "梧棲老街商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["親子丼", "名古屋雞肉串", "唐揚雞", "雞肉丸湯", "布丁"]},
+  {"shop": "宮武讚岐烏龍麵 梧棲三井店", "addr": "台中市梧棲區臺灣大道十段168號", "cat": "異國美饌", "area": "梧棲老街商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["鰆魚烏龍麵", "明太子烏龍麵", "炸蝦", "炸半熟蛋", "可樂餅"]},
+  {"shop": "梧棲義大利麵坊", "addr": "台中市梧棲區文化路二段110號", "cat": "異國美饌", "area": "文化路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["白酒蛤蜊義大利麵", "青醬培根義大利麵", "紅醬海鮮義大利麵", "起司焗烤筆管麵", "南瓜濃湯"]},
+  {"shop": "梧棲披薩專賣店", "addr": "台中市梧棲區中華路二段150號", "cat": "異國美饌", "area": "中華路商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["瑪格麗特披薩", "夏威夷披薩", "總匯披薩", "義式烤雞翅", "凱薩沙拉"]},
+  {"shop": "梧棲泰式料理", "addr": "台中市梧棲區大智路二段120號", "cat": "異國美饌", "area": "大智路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["月亮蝦餅", "綠咖哩雞", "椒麻雞", "清蒸檸檬魚", "泰式奶茶"]},
+  {"shop": "梧棲韓式料理", "addr": "台中市梧棲區中棲路二段160號", "cat": "異國美饌", "area": "中棲路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["石鍋拌飯", "泡菜豆腐鍋", "海鮮煎餅", "韓式炸雞", "辣炒年糕"]},
+  {"shop": "梧棲拉麵屋", "addr": "台中市梧棲區文化路二段210號", "cat": "異國美饌", "area": "文化路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["豚骨拉麵", "地獄拉麵", "味噌拉麵", "日式煎餃", "叉燒飯"]},
+  {"shop": "梧棲咖哩工房", "addr": "台中市梧棲區中華路一段110號", "cat": "異國美饌", "area": "中華路商圈", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["日式豬排咖哩", "唐揚雞咖哩", "牛肉咖哩", "起司可樂餅", "味噌湯"]},
+  {"shop": "梧棲美式漢堡", "addr": "台中市梧棲區大智路一段80號", "cat": "異國美饌", "area": "大智路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["經典起司牛肉堡", "培根雙層漢堡", "炸魚排堡", "美式脆薯", "可樂"]},
+  {"shop": "梧棲越南河粉", "addr": "台中市梧棲區中華路二段220號", "cat": "異國美饌", "area": "中華路商圈", "open": 10.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["牛肉河粉", "海鮮河粉", "越式春捲", "炸春捲", "越式咖啡"]},
+  {"shop": "梧棲港式燒臘", "addr": "台中市梧棲區文化路二段140號", "cat": "異國美饌", "area": "文化路商圈", "open": 10.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["三寶飯", "燒鴨飯", "油雞飯", "叉燒飯", "脆皮燒肉飯"]},
+  {"shop": "梧棲日式定食", "addr": "台中市梧棲區中棲路二段190號", "cat": "異國美饌", "area": "中棲路商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["鯖魚塩燒定食", "唐揚雞定食", "生魚片定食", "茶碗蒸", "味噌湯"]},
+  {"shop": "星巴克 梧棲三井門市", "addr": "台中市梧棲區臺灣大道十段168號", "cat": "咖啡午茶", "area": "梧棲老街商圈", "open": 10.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["焦糖瑪奇朵", "抹茶那堤", "美式咖啡", "法式可頌", "藍莓貝果"]},
+  {"shop": "路易莎咖啡 梧棲三井店", "addr": "台中市梧棲區臺灣大道十段168號", "cat": "咖啡午茶", "area": "梧棲老街商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["莊園拿鐵", "小農鮮奶茶", "義式磚壓吐司", "美式黑咖啡", "肉桂捲"]},
+  {"shop": "Mister Donut 梧棲三井門市", "addr": "台中市梧棲區臺灣大道十段168號", "cat": "咖啡午茶", "area": "梧棲老街商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["波堤甜甜圈", "歐菲香", "蜜糖波堤", "巧克力波堤", "現煮奶茶"]},
+  {"shop": "Cold Stone 梧棲三井門市", "addr": "台中市梧棲區臺灣大道十段168號", "cat": "咖啡午茶", "area": "梧棲老街商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["酷聖石冰淇淋", "創始者最愛", "草莓饗宴", "宇治莓好", "脆皮Waffle"]},
+  {"shop": "春水堂 梧棲三井店", "addr": "台中市梧棲區臺灣大道十段168號", "cat": "咖啡午茶", "area": "梧棲老街商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["珍珠奶茶", "功夫麵", "招牌豆乳雞", "米血糕", "黑糖桂圓茶"]},
+  {"shop": "Hagen-Dazs 梧棲三井店", "addr": "台中市梧棲區臺灣大道十段168號", "cat": "咖啡午茶", "area": "梧棲老街商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["香草冰淇淋", "草莓冰淇淋", "巧克力冰淇淋", "冰淇淋聖代", "水果百匯"]},
+  {"shop": "一芳台灣水果茶 梧棲文化店", "addr": "台中市梧棲區文化路二段85號", "cat": "咖啡午茶", "area": "文化路商圈", "open": 9.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["一芳水果茶", "蔗香烏龍", "粉圓鮮奶茶", "冬瓜檸檬", "洛神花茶"]},
+  {"shop": "麻古茶坊 梧棲文化店", "addr": "台中市梧棲區文化路二段95號", "cat": "咖啡午茶", "area": "文化路商圈", "open": 9.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["芝芝葡萄果粒", "楊枝甘露", "柳橙果粒茶", "高山金萱茶", "波霸紅茶拿鐵"]},
+  {"shop": "可不可熟成紅茶 梧棲文化店", "addr": "台中市梧棲區文化路二段105號", "cat": "咖啡午茶", "area": "文化路商圈", "open": 9.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["熟成紅茶", "麗春紅茶", "胭脂紅玉", "熟成歐蕾", "春芽綠茶"]},
+  {"shop": "清原芋圓 梧棲店", "addr": "台中市梧棲區中華路二段180號", "cat": "咖啡午茶", "area": "中華路商圈", "open": 10.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["芋頭鮮奶波波", "芋頭招牌", "仙草凍奶", "芋泥波波西米露", "招牌豆花"]},
+  {"shop": "梧棲日式咖啡館", "addr": "台中市梧棲區文化路二段150號", "cat": "咖啡午茶", "area": "文化路商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["手沖咖啡", "抹茶拿鐵", "日式鬆餅", "生乳捲", "布丁"]},
+  {"shop": "梧棲老街茶館", "addr": "台中市梧棲區梧棲路90號", "cat": "咖啡午茶", "area": "梧棲老街商圈", "open": 10.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["高山烏龍茶", "菊花普洱", "綠豆糕", "鳳梨酥", "梅子愛玉"]},
+  {"shop": "梧棲烘焙坊", "addr": "台中市梧棲區大智路二段80號", "cat": "咖啡午茶", "area": "大智路商圈", "open": 9.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["原味生乳包", "可頌麵包", "肉桂捲", "起司蛋糕", "蛋塔"]},
+  {"shop": "梧棲下午茶屋", "addr": "台中市梧棲區中棲路二段110號", "cat": "咖啡午茶", "area": "中棲路商圈", "open": 12.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["水果鬆餅", "拿鐵咖啡", "伯爵紅茶", "提拉米蘇", "檸檬塔"]},
+  {"shop": "梧棲甜點工作室", "addr": "台中市梧棲區中華路一段130號", "cat": "咖啡午茶", "area": "中華路商圈", "open": 13.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["草莓千層蛋糕", "抹茶戚風", "生巧克力塔", "水果茶", "鮮奶茶"]},
+  {"shop": "梧棲果汁吧", "addr": "台中市梧棲區文化路二段40號", "cat": "咖啡午茶", "area": "文化路商圈", "open": 10.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["木瓜牛奶", "酪梨牛奶", "綜合果汁", "西瓜汁", "芒果冰沙"]},
+  {"shop": "梧棲冰店", "addr": "台中市梧棲區文化路二段70號", "cat": "咖啡午茶", "area": "文化路商圈", "open": 12.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["芒果雪花冰", "紅豆牛奶冰", "芋頭西米露", "仙草凍", "珍珠豆花"]},
+  {"shop": "梧棲豆花坊", "addr": "台中市梧棲區梧棲路120號", "cat": "咖啡午茶", "area": "梧棲老街商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["傳統豆花", "花生豆花", "珍珠豆花", "粉圓豆花", "薑汁豆花"]},
+  {"shop": "梧棲茶棧", "addr": "台中市梧棲區中華路二段250號", "cat": "咖啡午茶", "area": "中華路商圈", "open": 10.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["珍珠奶茶", "綠茶多酚", "百香綠茶", "冬瓜青茶", "仙草甘茶"]},
+  {"shop": "梧棲咖啡小築", "addr": "台中市梧棲區大智路二段180號", "cat": "咖啡午茶", "area": "大智路商圈", "open": 10.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["義式濃縮", "卡布奇諾", "摩卡咖啡", "起司貝果", "手工餅乾"]}
+];
+let audioCtx = null, soundOn = true, isSpinning = false;
+function initAudio() { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }
+function togSnd() { soundOn = !soundOn; document.getElementById('sndBtn').textContent = soundOn ? '🔊 音效開' : '🔇 音效關'; if (soundOn) { initAudio(); playTone(523.25, 'sine', 0.08, 0.15); } }
+function playTone(freq, type, dur, vol = 0.2, delay = 0) { if (!soundOn) return; initAudio(); if (!audioCtx) return; const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay); gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(audioCtx.currentTime + delay); osc.stop(audioCtx.currentTime + delay + dur); }
+function playTickSound() { playTone(800, 'triangle', 0.03, 0.08); }
+function playStopSound(s) { const f = [330, 392, 523.25]; playTone(f[s] || 440, 'sine', 0.14, 0.22); }
+function playJackpotSound() { [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50].forEach((f, i) => playTone(f, 'triangle', 0.18, 0.25, i * 0.1)); }
+function playWahLose() { playTone(311.13, 'sawtooth', 0.25, 0.15, 0); playTone(293.66, 'sawtooth', 0.25, 0.15, 0.22); playTone(277.18, 'sawtooth', 0.45, 0.15, 0.44); }
+function fireConfetti() { const c = document.getElementById('confettiCanvas'), ctx = c.getContext('2d'); c.width = window.innerWidth; c.height = window.innerHeight; const cols = ['#ffd700','#e94560','#00b894','#0984e3','#ffe066','#ffffff']; const ps = Array.from({length:90},()=>({x:Math.random()*c.width,y:Math.random()*c.height-c.height,w:Math.random()*8+5,h:Math.random()*5+3,color:cols[Math.floor(Math.random()*cols.length)],vy:Math.random()*3+2.5,vx:Math.random()*2-1,rot:Math.random()*360,vrot:Math.random()*6-3})); let f=0; function loop(){ ctx.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.rot+=p.vrot;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();}); if(++f<130) requestAnimationFrame(loop); else ctx.clearRect(0,0,c.width,c.height); } loop(); }
+function nowH() { const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+function fmtH(h) { return `${String(Math.floor(h)%24).padStart(2,'0')}:${String(Math.round((h-Math.floor(h))*60)).padStart(2,'0')}`; }
+function isOpenNow(s) { const cur = nowH(); return s.close > s.open ? (cur >= s.open && cur < s.close) : (cur >= s.open || cur < s.close); }
+function updateClock() { const d = new Date(); document.getElementById('liveClock').textContent = `🕒 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; updateCount(); }
+function getPool() { const cat = document.getElementById('catSelect').value, onlyOpen = document.getElementById('openCheck').checked; return shopsV6.filter(s => (cat === 'all' || s.cat === cat) && (!onlyOpen || isOpenNow(s))); }
+function updateCount() { const p = getPool(); document.getElementById('countText').textContent = `符合條件：${p.length} 家名店（${p.length * 5} 道菜）`; }
+function pickWeighted(pool) { const t = pool.reduce((a,s)=>a+(s.w||1),0); let r = Math.random()*t; for(const s of pool){ r-=(s.w||1); if(r<=0) return s; } return pool[pool.length-1]; }
+function buildReel(id, items, fin) { const st = document.getElementById(id), list = [...items, fin]; st.innerHTML = list.map(h=>`<div class="reel-item">${h}</div>`).join(''); st.style.transition='none'; st.style.transform='translateY(0px)'; return list.length-1; }
+function animateReel(id, idx, dur, step) { return new Promise(res=>{ const st = document.getElementById(id); let tc=0; const tm = setInterval(()=>{ if(++tc%2===0) playTickSound(); },85); requestAnimationFrame(()=>requestAnimationFrame(()=>{ st.style.transition=`transform ${dur}ms cubic-bezier(0.15,0.85,0.25,1)`; st.style.transform=`translateY(-${idx*106}px)`; })); setTimeout(()=>{ clearInterval(tm); playStopSound(step); res(); }, dur); }); }
+async function spinV6() {
+  if (isSpinning) return; const pool = getPool(); if (!pool.length) { alert('目前時段沒有符合條件的營業中店家！'); return; }
+  initAudio(); isSpinning = true; const btn = document.getElementById('spinBtn'), mac = document.getElementById('machineBox'), box = document.getElementById('resBox');
+  btn.disabled = true; btn.textContent = '🎰 命運轉動中...'; mac.classList.remove('win-glow'); box.style.display = 'none';
+  const chosen = pickWeighted(pool), hitDish = chosen.dishes[Math.floor(Math.random()*chosen.dishes.length)], openSt = isOpenNow(chosen);
+  const d1 = Array.from({length:14},()=>{ const r=shopsV6[Math.floor(Math.random()*shopsV6.length)]; return `🍽️<br>${r.dishes[Math.floor(Math.random()*r.dishes.length)]}`; });
+  const d2 = Array.from({length:18},()=>`🏪<br>${shopsV6[Math.floor(Math.random()*shopsV6.length)].shop}`);
+  const d3 = Array.from({length:22},(_,i)=>i%2===0?'🟢<br>營業中':'🔴<br>休息中');
+  const i1 = buildReel('st1',d1,`🍽️<br>${hitDish}`), i2 = buildReel('st2',d2,`🏪<br>${chosen.shop}`), i3 = buildReel('st3',d3,openSt?'🟢<br>營業中':'🔴<br>休息中');
+  await Promise.all([animateReel('st1',i1,1300,0), animateReel('st2',i2,1800,1), animateReel('st3',i3,2300,2)]);
+  box.style.display='block'; box.className = openSt ? 'result-card' : 'result-card closed';
+  document.getElementById('resText').innerHTML = openSt ? `🎉 恭喜抽中：【${chosen.shop}】的「<span style="color:#ffd700;">${hitDish}</span>」！` : `😅 抽中【${chosen.shop}】的「${hitDish}」，但目前非營業時間`;
+  document.getElementById('resHours').textContent = `${chosen.cat}｜${chosen.area}｜營業時間：${fmtH(chosen.open)} - ${fmtH(chosen.close)}`;
+  document.getElementById('resTags').innerHTML = chosen.dishes.map(d=>`<span class="dtag ${d===hitDish?'hit':''}">${d===hitDish?'★ '+d:d}</span>`).join('');
+  const mq = encodeURIComponent((chosen.addr ? chosen.addr + ' ' : '台中市梧棲區 ') + chosen.shop), sm = `我剛在【SpinLife 轉生活・梧棲百大美食拉霸機】抽中「${chosen.shop}」的招牌菜【${hitDish}】！`;
+    const gBase = 'https://www.google.com' + '/maps/search/?api=1&query=';
+  document.getElementById('resAction').innerHTML = '<a class="btn-map" href="' + gBase + mq + '" target="_blank">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText(\'' + sm.replace(/'/g, "\\'") + '\')">📤 分享給朋友</button>';
+  if (openSt) { mac.classList.add('win-glow'); playJackpotSound(); fireConfetti(); } else playWahLose();
+  btn.disabled = false; btn.textContent = '梧棲美食，再轉一次！'; isSpinning = false;
+}
+function copyShareText(t) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>alert('✅ 已複製美食戰果！')).catch(()=>fallbackCopy(t)); else fallbackCopy(t); }
+function fallbackCopy(t) { const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');alert('✅ 已複製美食戰果！');}catch(e){alert(t);} document.body.removeChild(ta); }
+updateClock(); setInterval(updateClock, 15000);
+</script>
+</body>
+</html>

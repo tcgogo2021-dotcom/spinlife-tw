@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpinLife 轉生活｜台中市南屯區・百大美食拉霸機</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
+  body { margin: 0; padding: 12px 6px; background: linear-gradient(135deg, #141424 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+  .top-bar { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 6px; gap: 4px; }
+  .home-btn { background: #ffd700; color: #1a1a2e; font-size: 12px; font-weight: 900; padding: 4px 10px; border-radius: 20px; text-decoration: none; white-space: nowrap; }
+  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; }
+  .snd-btn { background: rgba(255,255,255,0.15); border: 1px solid #ffd700; color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+  .header { text-align: center; margin-bottom: 10px; }
+  .header h1 { margin: 0; font-size: 20px; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.4); }
+  .header p { margin: 3px 0 0; font-size: 11px; color: #b0b8d1; }
+  .main-arena { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 6px; width: 100%; max-width: 960px; }
+  .ad-column { flex: 0 0 21%; max-width: 175px; min-width: 72px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .ad-card { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.4); border-radius: 10px; padding: 6px 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-decoration: none; color: #fff; min-height: 72px; }
+  .ad-card.vacant { border: 1px dashed rgba(255,255,255,0.3); background: rgba(255,255,255,0.03); cursor: pointer; }
+  .ad-tag { font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 6px; margin-bottom: 3px; background: #ffd700; color: #1a1a2e; }
+  .ad-card.vacant .ad-tag { background: rgba(255,255,255,0.15); color: #bbb; }
+  .ad-title { font-size: 11px; font-weight: bold; line-height: 1.2; margin-bottom: 2px; }
+  .ad-sub { font-size: 9px; color: #ffe066; }
+  .center-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .filter-panel { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 10px; width: 100%; margin-bottom: 10px; }
+  select { width: 100%; padding: 8px; border-radius: 8px; border: none; background: #fff; color: #1a1a2e; font-size: 13px; font-weight: bold; outline: none; }
+  .open-row { margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .machine { background: #e94560; padding: 14px 8px; border-radius: 18px; width: 100%; border: 3px solid #ffd700; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+  .machine.win-glow { animation: winPulse 0.6s ease-in-out 3; }
+  @keyframes winPulse { 0%, 100% { box-shadow: 0 0 15px #ffd700; } 50% { box-shadow: 0 0 38px #fff, 0 0 55px #ffd700; } }
+  .slots { display: flex; gap: 5px; background: #0f3460; padding: 10px 6px; border-radius: 10px; }
+  .slot-win { flex: 1; background: #fff; color: #1a1a2e; border-radius: 8px; height: 106px; position: relative; overflow: hidden; box-shadow: inset 0 8px 10px -6px rgba(0,0,0,0.4), inset 0 -8px 10px -6px rgba(0,0,0,0.4); }
+  .slot-label { font-size: 9px; color: #fff; background: rgba(15,52,96,0.9); padding: 1px 6px; border-radius: 6px; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-weight: bold; z-index: 5; white-space: nowrap; }
+  .reel-strip { position: absolute; top: 0; left: 0; width: 100%; will-change: transform; }
+  .reel-item { height: 106px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16px 3px 4px; font-size: 13px; font-weight: 900; line-height: 1.2; color: #1a1a2e; }
+  .btn-spin { width: 100%; margin-top: 14px; padding: 14px; font-size: 16px; font-weight: bold; color: #1a1a2e; background: #ffd700; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 0 #b39700; }
+  .btn-spin:disabled { background: #888; box-shadow: none; color: #ccc; }
+  .result-card { display: none; margin-top: 12px; background: rgba(255,255,255,0.12); border: 1.5px solid #ffd700; border-radius: 12px; padding: 12px; width: 100%; text-align: center; }
+  .result-card.closed { border-color: #ff6b6b; background: rgba(255,75,75,0.15); }
+  .dish-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 8px 0; }
+  .dtag { background: rgba(255,255,255,0.15); padding: 2px 7px; border-radius: 10px; font-size: 11px; }
+  .dtag.hit { background: #ffd700; color: #1a1a2e; font-weight: bold; }
+  .act-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .btn-map { display: inline-block; background: #00b894; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+  .btn-share { background: #0984e3; color: #fff; border: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .footer-biz { margin-top: 16px; text-align: center; font-size: 11px; color: #8c96b5; }
+  .footer-biz a { color: #ffd700; text-decoration: underline; font-weight: bold; }
+  #confettiCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="top-bar">
+  <a class="home-btn" href="../../../../index.html">🏠 回總部大廳</a>
+  <span class="clock-badge" id="liveClock">🕒 --:--</span>
+  <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
+</div>
+<div class="header">
+  <h1>🎰 台中市南屯區・百大美食拉霸機</h1>
+  <p>5 大精選分類 × 每類限量 20 席 × 嚴選 500 道招牌菜</p>
+</div>
+<div class="main-arena">
+  <div class="ad-column">
+    <a class="ad-card" href="https://lin.ee" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">南屯創始席位</div><div class="ad-sub">點擊加LINE洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">南屯老街美食商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">公益路精誠商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">文心森林公園商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">黎明新村美食商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+  </div>
+  <div class="center-stage">
+    <div class="filter-panel">
+      <select id="catSelect" onchange="updateCount()">
+        <option value="all">🎲 1. 美食隨機抽（全區 100 家總池）</option>
+        <option value="人氣小吃">🥢 2. 人氣小吃（限量 20 家）</option>
+        <option value="台味合菜">🇹🇼 3. 台味合菜（限量 20 家）</option>
+        <option value="鍋物燒烤">🍲 4. 鍋物燒烤（限量 20 家）</option>
+        <option value="異國美饌">🌍 5. 異國美饌（限量 20 家）</option>
+        <option value="咖啡午茶">☕ 6. 咖啡午茶（限量 20 家）</option>
+      </select>
+      <div class="open-row">
+        <label style="display:flex; align-items:center; gap:5px; font-size:12px; color:#ffe066; font-weight:bold; cursor:pointer;"><input type="checkbox" id="openCheck" onchange="updateCount()" style="width:15px;height:15px;"> 🟢 僅抽目前營業中</label>
+        <span id="countText" style="font-size:11px; color:#b0b8d1; align-self:flex-end;">統計中...</span>
+      </div>
+    </div>
+    <div class="machine" id="machineBox">
+      <div class="slots">
+        <div class="slot-win"><span class="slot-label">第一軸・菜色</span><div class="reel-strip" id="st1"><div class="reel-item">🍽️<br>準備開轉</div></div></div>
+        <div class="slot-win"><span class="slot-label">第二軸・店家</span><div class="reel-strip" id="st2"><div class="reel-item">🏪<br>南屯好店</div></div></div>
+        <div class="slot-win"><span class="slot-label">第三軸・狀態</span><div class="reel-strip" id="st3"><div class="reel-item">⏰<br>即時對時</div></div></div>
+      </div>
+      <button class="btn-spin" id="spinBtn" onclick="spinV6()">南屯美食，開轉！</button>
+    </div>
+    <div class="result-card" id="resBox">
+      <div id="resText" style="font-weight:bold;font-size:14px;"></div>
+      <div id="resHours" style="font-size:12px;color:#ccc;margin-top:4px;"></div>
+      <div class="dish-tags" id="resTags"></div>
+      <div class="act-row" id="resAction"></div>
+    </div>
+  </div>
+  <div class="ad-column">
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">嶺東科大生活圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">八期豐樂公園商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">捷運南屯站商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">秀泰生活文心商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+    <a class="ad-card vacant" href="https://lin.ee" target="_blank"><span class="ad-tag">席位釋出</span><div class="ad-title">大墩路美食商圈</div><div class="ad-sub">限額 10 席洽談</div></a>
+  </div>
+</div>
+<div class="footer-biz">營運示範站：台中市南屯區｜<a href="javascript:void(0)" onclick="location.href=encodeURI('../../../99_公司總部與招商資料/轉生活創業與招商簡報.html')">📊 查看創始商家招商簡報</a></div>
+<script>
+const shopsV6 = [
+  {"shop": "盛香味三角街傳統米食", "addr": "台中市南屯區南屯路二段550號", "cat": "人氣小吃", "area": "南屯老街美食商圈", "open": 8.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["草仔粿", "紅龜粿", "芋粿巧", "米糕", "肉粽"]},
+  {"shop": "蕭記木仔麵", "addr": "台中市南屯區黎明路一段147號", "cat": "人氣小吃", "area": "南屯老街美食商圈", "open": 6.0, "close": 13.5, "vip": false, "w": 1, "dishes": ["切仔麵", "貢丸湯", "滷肉飯", "油豆腐", "嘴邊肉"]},
+  {"shop": "廖記大墩麻芛麵線", "addr": "台中市南屯區大墩路348號", "cat": "人氣小吃", "area": "大墩路美食商圈", "open": 6.5, "close": 13.0, "vip": false, "w": 1, "dishes": ["麻芛湯", "麻芛麵線", "地瓜麻芛", "肉燥飯", "小菜組合"]},
+  {"shop": "南屯豬腳麵線", "addr": "台中市南屯區五權西路二段702號", "cat": "人氣小吃", "area": "捷運南屯站商圈", "open": 10.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["當歸豬腳麵線", "鴨肉麵線", "當歸鴨湯", "米血鴨肉", "燙青菜"]},
+  {"shop": "忠勇路阿宏爌肉飯", "addr": "台中市南屯區忠勇路98-1號", "cat": "人氣小吃", "area": "嶺東科大生活圈", "open": 10.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["爌肉飯", "豬腳飯", "白菜滷", "味噌湯", "香腸"]},
+  {"shop": "台南羅燒肉飯", "addr": "台中市南屯區大墩路556號", "cat": "人氣小吃", "area": "大墩路美食商圈", "open": 10.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["燒肉飯", "魯肉飯", "味噌魚湯", "魚皮湯", "油豆腐"]},
+  {"shop": "南屯肉圓", "addr": "台中市南屯區南屯路二段541號", "cat": "人氣小吃", "area": "南屯老街美食商圈", "open": 11.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["脆皮肉圓", "貢丸湯", "豆腐湯", "綜合湯", "肉角碗粿"]},
+  {"shop": "嶺東肉圓", "addr": "台中市南屯區永春南路86號", "cat": "人氣小吃", "area": "嶺東科大生活圈", "open": 11.0, "close": 19.5, "vip": false, "w": 1, "dishes": ["彰化肉圓", "豬血湯", "貢丸湯", "肉羹麵", "甜不辣"]},
+  {"shop": "資豐美食", "addr": "台中市南屯區南屯路二段593號", "cat": "人氣小吃", "area": "南屯老街美食商圈", "open": 7.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["古早味油飯", "炒麵", "綜合羹", "苦瓜排骨湯", "滷蛋"]},
+  {"shop": "南屯蕭豬腳大王", "addr": "台中市南屯區大墩路183號", "cat": "人氣小吃", "area": "大墩路美食商圈", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["爌肉便當", "豬腳便當", "腿庫飯", "筍絲", "排骨湯"]},
+  {"shop": "謝記肉圓", "addr": "台中市南屯區向心南路946號", "cat": "人氣小吃", "area": "八期豐樂公園商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["清蒸肉圓", "四神湯", "肉羹湯", "筒仔米糕", "燙青菜"]},
+  {"shop": "八方雲集 台中南屯店", "addr": "台中市南屯區南屯路二段228號", "cat": "人氣小吃", "area": "南屯老街美食商圈", "open": 10.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["招牌鍋貼", "韓式辣味水餃", "酸辣湯", "玉米濃湯", "鮮肉水餃"]},
+  {"shop": "正忠排骨飯 台中大墩店", "addr": "台中市南屯區大墩路481號", "cat": "人氣小吃", "area": "大墩路美食商圈", "open": 10.5, "close": 20.0, "vip": false, "w": 1, "dishes": ["正忠排骨飯", "雞排飯", "燒排骨飯", "宮保雞丁飯", "爌肉飯"]},
+  {"shop": "梁社漢排骨 台中大墩店", "addr": "台中市南屯區大墩路696號", "cat": "人氣小吃", "area": "大墩路美食商圈", "open": 10.5, "close": 20.5, "vip": false, "w": 1, "dishes": ["炸排骨飯", "滷排骨飯", "炸雞腿飯", "椒麻雞飯", "蘿蔔排骨湯"]},
+  {"shop": "鬍鬚張魯肉飯 台中大墩店", "addr": "台中市南屯區大墩路476號", "cat": "人氣小吃", "area": "大墩路美食商圈", "open": 10.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["魯肉飯", "雞肉飯", "貢丸湯", "蹄膀便當", "唐山排骨"]},
+  {"shop": "阿開肉圓", "addr": "台中市南屯區南屯路二段565號", "cat": "人氣小吃", "area": "南屯老街美食商圈", "open": 9.0, "close": 19.0, "vip": false, "w": 1, "dishes": ["肉圓", "豆腐肉丸湯", "貢丸湯", "冬粉湯", "大腸湯"]},
+  {"shop": "三媽臭臭鍋 南屯店", "addr": "台中市南屯區南屯路二段218號", "cat": "人氣小吃", "area": "南屯老街美食商圈", "open": 11.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["大腸臭臭鍋", "海鮮豆腐鍋", "泡菜鍋", "鴨血鍋", "麻辣鍋"]},
+  {"shop": "段純貞牛肉麵 台中向心店", "addr": "台中市南屯區向心路67號", "cat": "人氣小吃", "area": "捷運南屯站商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["紅燒牛肉麵", "燉番茄牛肉麵", "成都煎蛋面", "滷水拼盤", "紅油抄手"]},
+  {"shop": "太原火雞肉飯大墩店", "addr": "台中市南屯區大墩路395號", "cat": "人氣小吃", "area": "大墩路美食商圈", "open": 10.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["火雞肉飯", "火雞肉便當", "下水湯", "紫菜湯", "滷豆腐"]},
+  {"shop": "四海遊龍 台中黎明店", "addr": "台中市南屯區黎明路一段1025號", "cat": "人氣小吃", "area": "南屯老街美食商圈", "open": 10.5, "close": 21.0, "vip": false, "w": 1, "dishes": ["招牌鍋貼", "韭菜水餃", "酸辣湯", "牛肉麵", "燙青菜"]},
+  {"shop": "易鼎活蝦 台中店", "addr": "台中市南屯區文心路一段378號", "cat": "台味合菜", "area": "文心森林公園商圈", "open": 11.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["胡椒蝦", "蒜頭蝦", "檸檬蝦", "羊肉爐", "蝦餅"]},
+  {"shop": "城市部落原住民風味餐廳 台中店", "addr": "台中市南屯區五權西路二段1161號", "cat": "台味合菜", "area": "捷運南屯站商圈", "open": 11.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["桶烤雞", "鹹豬肉", "竹筒飯", "烤魚", "野菜湯"]},
+  {"shop": "雅園新潮", "addr": "台中市南屯區大墩南路238號", "cat": "台味合菜", "area": "八期豐樂公園商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["片皮鴨", "海鮮羹", "蒸龍蝦", "東坡肉", "干貝蔬食"]},
+  {"shop": "滬舍餘味", "addr": "台中市南屯區公益路二段537號", "cat": "台味合菜", "area": "公益路精誠商圈", "open": 11.0, "close": 20.5, "vip": false, "w": 1, "dishes": ["生煎包", "小籠包", "油豆腐細粉", "醉雞", "豆沙鍋餅"]},
+  {"shop": "印月餐廳", "addr": "台中市南屯區公益路二段818號", "cat": "台味合菜", "area": "公益路精誠商圈", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["烤鴨三吃", "水煮牛肉", "牡丹鮮蝦", "東坡肉", "酸菜魚"]},
+  {"shop": "阿秋大肥鵝海鮮餐廳 向上店", "addr": "台中市南屯區向上路三段99號", "cat": "台味合菜", "area": "文心森林公園商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["阿秋大肥鵝", "秘製臭豆腐", "海鮮砂鍋粥", "生魚片拼盤", "櫻花蝦炒飯"]},
+  {"shop": "厝秘 功夫菜手札 麗明店", "addr": "台中市南屯區文心一路268號", "cat": "台味合菜", "area": "文心森林公園商圈", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["家芋滬曉", "蘇東坡肉", "金沙鮮蝦", "老鴨湯", "菜脯雞湯"]},
+  {"shop": "醉鴛鴦花園啤酒廣場", "addr": "台中市南屯區公益路二段266號", "cat": "台味合菜", "area": "公益路精誠商圈", "open": 16.5, "close": 1.5, "vip": false, "w": 1, "dishes": ["生猛海鮮熱炒", "烤蚵", "胡椒蝦", "三杯雞", "炒水蓮"]},
+  {"shop": "潮港城國際美食館", "addr": "台中市南屯區環中路四段2號", "cat": "台味合菜", "area": "八期豐樂公園商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["自助百匯海鮮", "現切牛肉", "生魚片", "港式點心", "清蒸鮮魚"]},
+  {"shop": "彭園婚宴會館 台中館", "addr": "台中市南屯區文心南路289號", "cat": "台味合菜", "area": "秀泰生活文心商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["彭家豆腐", "富貴雙方", "左宗棠雞", "生菜蝦松", "竹笙排骨湯"]},
+  {"shop": "仙客來海鮮熱炒", "addr": "台中市南屯區五權西路二段537號", "cat": "台味合菜", "area": "捷運南屯站商圈", "open": 16.5, "close": 1.0, "vip": false, "w": 1, "dishes": ["生魚片", "炒鳳螺", "宮保雞丁", "客家小炒", "鳳梨蝦球"]},
+  {"shop": "新天地餐飲集團 文心南館", "addr": "台中市南屯區文心南路279號", "cat": "台味合菜", "area": "秀泰生活文心商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["龍蝦冷盤", "魚翅羹", "鮑魚烏參", "清蒸石斑", "櫻花蝦米糕"]},
+  {"shop": "大塘海鮮熱炒", "addr": "台中市南屯區大墩路175號", "cat": "台味合菜", "area": "大墩路美食商圈", "open": 17.0, "close": 1.0, "vip": false, "w": 1, "dishes": ["薑絲蛤蜊湯", "蒜泥白肉", "鐵板牛柳", "炸喜多郎", "炒螺肉"]},
+  {"shop": "九號碼頭平價海鮮熱炒 向上店", "addr": "台中市南屯區向上路一段658號", "cat": "台味合菜", "area": "文心森林公園商圈", "open": 11.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["五更腸旺", "炒蛤蜊", "鹽酥蝦", "冷盤豬腳", "三杯中卷"]},
+  {"shop": "1010湘 台中文心秀泰店", "addr": "台中市南屯區文心南路289號6樓", "cat": "台味合菜", "area": "秀泰生活文心商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["神仙孜然手抓骨", "臭豆腐肥腸阿干鍋", "霸王魚頭", "辣椒炒豬肉", "金沙蝦球"]},
+  {"shop": "時時香 RICE BAR 台中文心秀泰店", "addr": "台中市南屯區文心南路289號6樓", "cat": "台味合菜", "area": "秀泰生活文心商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["3.5杯雞", "厚煎蝦餅", "阿婆紅燒肉", "剝皮辣椒雞湯", "楊枝甘露"]},
+  {"shop": "開飯川食堂 台中文心秀泰店", "addr": "台中市南屯區文心南路289號6樓", "cat": "台味合菜", "area": "秀泰生活文心商圈", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["流口水雞", "四川麻婆豆腐", "老乾媽牛肉", "催淚蛋", "炸銀絲卷"]},
+  {"shop": "鵝肉徐", "addr": "台中市南屯區永春東路808號", "cat": "台味合菜", "area": "八期豐樂公園商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["白斬鵝肉", "鵝米血", "鵝肝", "切仔麵", "筍干"]},
+  {"shop": "景園海鮮餐廳", "addr": "台中市南屯區黎明路一段101號", "cat": "台味合菜", "area": "南屯老街美食商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["海鮮台菜", "櫻花蝦油飯", "清蒸海魚", "佛跳牆", "海鮮羹"]},
+  {"shop": "頂園燒鵝 大墩店", "addr": "台中市南屯區大墩十七街127號", "cat": "台味合菜", "area": "大墩路美食商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["招牌燒鵝", "水煮魚", "東坡肉", "酸菜海鮮鍋", "港式點心"]},
+  {"shop": "屋馬燒肉 文心店", "addr": "台中市南屯區文心路一段436號", "cat": "鍋物燒烤", "area": "文心森林公園商圈", "open": 11.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["雞湯", "屋馬海鮮粥", "安格斯霜降牛", "極上松坂豬", "大草蝦"]},
+  {"shop": "輕井澤鍋物 公益店", "addr": "台中市南屯區公益路二段286號", "cat": "鍋物燒烤", "area": "公益路精誠商圈", "open": 11.0, "close": 2.0, "vip": false, "w": 1, "dishes": ["四川麻辣鍋", "和風燒鍋", "孜然麻辣鍋", "培根牛肉", "滷鴨血"]},
+  {"shop": "湯棧 公益店", "addr": "台中市南屯區公益路二段268號", "cat": "鍋物燒烤", "area": "公益路精誠商圈", "open": 11.0, "close": 2.0, "vip": false, "w": 1, "dishes": ["麻油雞鍋", "剝皮辣椒雞鍋", "燒酒雞鍋", "冷藏特選板腱牛", "古早味炊飯"]},
+  {"shop": "昭日堂燒肉", "addr": "台中市南屯區大墩十一街345號1樓", "cat": "鍋物燒烤", "area": "文心森林公園商圈", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["日本A5和牛", "極上豚肉拼盤", "海鮮大拼盤", "石鍋拌飯", "莫凡彼冰淇淋"]},
+  {"shop": "昭日堂鍋煮", "addr": "台中市南屯區大墩十一街345號2樓", "cat": "鍋物燒烤", "area": "文心森林公園商圈", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["黑松露黑蒜精力鍋", "麻辣鴛鴦鍋", "美國霜降牛", "蔬食放題自助吧", "海鮮拼盤"]},
+  {"shop": "肉多多火鍋 台中向上店", "addr": "台中市南屯區向上路一段692號", "cat": "鍋物燒烤", "area": "文心森林公園商圈", "open": 11.5, "close": 2.0, "vip": false, "w": 1, "dishes": ["爆炒川府麻辣湯", "肉蛋糕", "海陸雙拼", "蔬食自助吧", "霜淇淋"]},
+  {"shop": "拾七石頭火鍋 永春店", "addr": "台中市南屯區永春東路125號", "cat": "鍋物燒烤", "area": "八期豐樂公園商圈", "open": 11.0, "close": 2.0, "vip": false, "w": 1, "dishes": ["爆炒石頭鍋", "極上麻辣鍋", "四川麻辣豬肉鍋", "滷肥腸", "紅茶"]},
+  {"shop": "老四川巴蜀麻辣鴛鴦鍋 台中公益店", "addr": "台中市南屯區公益路二段114號", "cat": "鍋物燒烤", "area": "公益路精誠商圈", "open": 11.5, "close": 1.5, "vip": false, "w": 1, "dishes": ["巴蜀麻辣鍋", "養生白味鍋", "川味涼粉", "滷水拼盤", "花枝漿"]},
+  {"shop": "鼎王麻辣鍋 公益店", "addr": "台中市南屯區公益路二段36號", "cat": "鍋物燒烤", "area": "公益路精誠商圈", "open": 11.3, "close": 2.0, "vip": false, "w": 1, "dishes": ["麻辣鍋", "酸菜白肉鍋", "老油條", "招牌川丸子", "干貝滑"]},
+  {"shop": "無老鍋 公益店", "addr": "台中市南屯區公益路二段74號", "cat": "鍋物燒烤", "area": "公益路精誠商圈", "open": 11.5, "close": 2.0, "vip": false, "w": 1, "dishes": ["麵豆腐鍋", "無老養生鍋", "無老香辣鍋", "培根牛", "水蜜桃冰沙"]},
+  {"shop": "嗑肉石鍋 大墩店", "addr": "台中市南屯區大墩路693號", "cat": "鍋物燒烤", "area": "大墩路美食商圈", "open": 11.0, "close": 2.0, "vip": false, "w": 1, "dishes": ["經典石頭鍋", "玄米松豚鍋", "頂級極致全牛拼盤", "自助蔬食吧", "咖哩飯"]},
+  {"shop": "燒肉風間 Kazama 公益店", "addr": "台中市南屯區公益路二段556號", "cat": "鍋物燒烤", "area": "公益路精誠商圈", "open": 11.5, "close": 24.0, "vip": false, "w": 1, "dishes": ["羽下牛排", "關西風格燒肉套餐", "奶油啤酒", "風間煎餅", "提拉米蘇"]},
+  {"shop": "墨妃家京品燒肉", "addr": "台中市南屯區黎明路二段212號", "cat": "鍋物燒烤", "area": "黎明新村美食商圈", "open": 17.0, "close": 1.0, "vip": false, "w": 1, "dishes": ["中式宮廷燒肉套餐", "極上和牛", "上海燉奶", "富貴雙方", "海鮮煎餅"]},
+  {"shop": "森森燒肉 公益店", "addr": "台中市南屯區公益路二段211號", "cat": "鍋物燒烤", "area": "公益路精誠商圈", "open": 11.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["果香霜降牛", "極上和牛套餐", "甜點自助吧", "杏鮑菇", "海鮮拼盤"]},
+  {"shop": "築間幸福鍋物 台中大墩店", "addr": "台中市南屯區大墩路514號", "cat": "鍋物燒烤", "area": "大墩路美食商圈", "open": 11.0, "close": 4.0, "vip": false, "w": 1, "dishes": ["招牌石頭湯底", "海鮮總匯鍋", "熟成雪花牛", "明治冰淇淋", "自助蔬食吧"]},
+  {"shop": "小蒙牛頂級麻辣養生鍋 台中文心店", "addr": "台中市南屯區文心南路289號6樓", "cat": "鍋物燒烤", "area": "秀泰生活文心商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["蒙古麻辣鍋", "蒙古養生鍋", "安格斯黑牛", "哈根達斯冰淇淋", "黑珍豬"]},
+  {"shop": "灰鴿/ChaiPigeon 南屯店", "addr": "台中市南屯區永春東路968號", "cat": "鍋物燒烤", "area": "八期豐樂公園商圈", "open": 11.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["海陸雙人套餐", "龍蝦鍋", "極上和牛", "藥膳湯底", "日式雜炊"]},
+  {"shop": "萬客什鍋 向上店", "addr": "台中市南屯區向上路三段47號", "cat": "鍋物燒烤", "area": "文心森林公園商圈", "open": 11.5, "close": 5.0, "vip": false, "w": 1, "dishes": ["萬客燒酒雞鍋", "剝皮辣椒烏骨雞鍋", "招牌麻油炸蛋", "雪花牛肉", "雲花麻油飯"]},
+  {"shop": "溫十八頂級麻辣火鍋", "addr": "台中市南屯區文心路一段273號", "cat": "鍋物燒烤", "area": "文心森林公園商圈", "open": 17.0, "close": 23.5, "vip": false, "w": 1, "dishes": ["溫體牛肉", "十八香麻辣鍋", "老火大骨湯", "手工牛肉丸", "滷水三寶"]},
+  {"shop": "暮藏和牛鍋物", "addr": "台中市南屯區華美西街一段177號", "cat": "鍋物燒烤", "area": "公益路精誠商圈", "open": 11.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["日本A5和牛帝王蟹套餐", "活體帝王蟹", "和牛盛合", "昆布干貝湯", "水信玄餅"]},
+  {"shop": "薄多義義式手工披薩 台中文心店", "addr": "台中市南屯區文心南路289號B1", "cat": "異國美饌", "area": "秀泰生活文心商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["瑪格麗特披薩", "蜜仔蘋果披薩", "松露野菇義大利麵", "酥炸雞翅", "提拉米蘇"]},
+  {"shop": "薩莉亞意式餐廳 台中文心秀泰店", "addr": "台中市南屯區文心南路289號6樓", "cat": "異國美饌", "area": "秀泰生活文心商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["超值披薩", "肉醬焗烤飯", "蒜香墨魚麵", "烤雞翅", "提拉米蘇"]},
+  {"shop": "藏壽司 台中文心秀泰店", "addr": "台中市南屯區文心南路289號6樓", "cat": "異國美饌", "area": "秀泰生活文心商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["炙烤鮭魚三味", "熟成鮪魚", "茶碗蒸", "炸蝦天婦羅", "鯛魚燒霜淇淋"]},
+  {"shop": "壽司郎 台中黎明市政南店", "addr": "台中市南屯區市政南一路158號", "cat": "異國美饌", "area": "黎明新村美食商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["鮮蝦3貫", "鮪魚大腹", "炙烤羅勒鮮蝦", "烏龍麵", "雪花冰"]},
+  {"shop": "樂子 the Diner 台中店", "addr": "台中市南屯區文心南路289號1樓", "cat": "異國美饌", "area": "秀泰生活文心商圈", "open": 10.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["班尼迪克蛋", "美式培根漢堡", "法式吐司", "洋蔥圈", "巧克力奶昔"]},
+  {"shop": "莫凡彼餐廳 台中文心秀泰店", "addr": "台中市南屯區文心南路289號1樓", "cat": "異國美饌", "area": "秀泰生活文心商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["奶油青醬義大利麵", "瑞士起司鍋", "莫凡彼冰淇淋鬆餅", "西班牙海鮮烤飯", "熱卡布奇諾"]},
+  {"shop": "熱浪島南洋蔬食茶堂 台中旗艦店", "addr": "台中市南屯區向上路三段536號", "cat": "異國美饌", "area": "文心森林公園商圈", "open": 11.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["南洋叻沙麵", "海南雞飯(蔬食)", "沙爹串燒", "摩摩喳喳", "七葉奶茶"]},
+  {"shop": "花月嵐拉麵 台中文心秀泰店", "addr": "台中市南屯區文心南路289號6樓", "cat": "異國美饌", "area": "秀泰生活文心商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["大蒜拳骨拉麵", "銀次郎拉麵", "鐵板醬油炒飯", "酥炸雞塊", "蒜香豬肉飯"]},
+  {"shop": "涓豆腐 台中文心秀泰店", "addr": "台中市南屯區文心南路289號6樓", "cat": "異國美饌", "area": "秀泰生活文心商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["嫩豆腐煲", "海鮮厚煎餅", "韓式炸雞", "石鍋拌飯", "黑糖香柚豆花"]},
+  {"shop": "瓦城泰國料理 台中文心秀泰店", "addr": "台中市南屯區文心南路289號6樓", "cat": "異國美饌", "area": "秀泰生活文心商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["月亮蝦餅", "檸檬清蒸魚", "綠咖哩椰汁雞", "空心菜炒蝦醬", "泰式奶茶"]},
+  {"shop": "金色三麥 台中文心秀泰店", "addr": "台中市南屯區文心南路289號B1", "cat": "異國美饌", "area": "秀泰生活文心商圈", "open": 11.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["金色三麥超值大拼盤", "蜂蜜啤酒", "西班牙海鮮燉飯", "德式椒麻雞", "奶油雙鮮義大利麵"]},
+  {"shop": "麥當勞 台中五權西店", "addr": "台中市南屯區五權西路二段250號", "cat": "異國美饌", "area": "捷運南屯站商圈", "open": 0.0, "close": 24.0, "vip": false, "w": 1, "dishes": ["大麥克", "麥克雞塊", "薯條", "勁辣雞腿堡", "蛋捲冰淇淋"]},
+  {"shop": "肯德基 台中五權西門市", "addr": "台中市南屯區五權西路二段148號", "cat": "異國美饌", "area": "捷運南屯站商圈", "open": 7.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["咔啦脆雞", "原味蛋撻", "咔啦雞腿堡", "上校雞塊", "香酥玉米"]},
+  {"shop": "摩斯漢堡 台中向上店", "addr": "台中市南屯區向上路一段640號", "cat": "異國美饌", "area": "文心森林公園商圈", "open": 6.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["摩斯米漢堡", "摩斯吉士漢堡", "摩斯雞塊", "紅蜜紅茶", "玉米濃湯"]},
+  {"shop": "必勝客 台中南屯店", "addr": "台中市南屯區黎明路一段1058號", "cat": "異國美饌", "area": "南屯老街美食商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["超級總匯披薩", "夏威夷披薩", "BBQ烤雞", "芝心餅皮披薩", "薯金幣"]},
+  {"shop": "達美樂披薩 南屯店", "addr": "台中市南屯區黎明路一段992號", "cat": "異國美饌", "area": "南屯老街美食商圈", "open": 11.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["超值四喜披薩", "海鮮披薩", "香烤雞翅", "蒜香起司球", "蛋撻"]},
+  {"shop": "靜岡勝政日式豬排 台中文心秀泰店", "addr": "台中市南屯區文心南路289號6樓", "cat": "異國美饌", "area": "秀泰生活文心商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["腰內豬排套餐", "里肌豬排套餐", "蝦排套餐", "茶碗蒸", "高麗菜絲"]},
+  {"shop": "托斯卡尼尼義大利餐廳 台中文心店", "addr": "台中市南屯區文心路一段256號", "cat": "異國美饌", "area": "文心森林公園商圈", "open": 11.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["粉紅醬海鮮燉飯", "黑松露野菇義大利麵", "夏威夷披薩", "主廚濃湯", "提拉米蘇"]},
+  {"shop": "邁泉豬排 台中秀泰文心店", "addr": "台中市南屯區文心南路289號6樓", "cat": "異國美饌", "area": "秀泰生活文心商圈", "open": 11.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["腰內豬排三明治", "特選里肌豬排套餐", "腰內豬排丼", "日式咖哩豬排", "茶碗蒸"]},
+  {"shop": "赤鬼牛排 大墩店", "addr": "台中市南屯區大墩路632號", "cat": "異國美饌", "area": "大墩路美食商圈", "open": 11.0, "close": 22.5, "vip": false, "w": 1, "dishes": ["沙朗牛排", "菲力牛排", "酥烤雞排", "蒸蛋", "羅宋湯"]},
+  {"shop": "星巴克 黎明大墩門市", "addr": "台中市南屯區黎明路二段240號", "cat": "咖啡午茶", "area": "黎明新村美食商圈", "open": 7.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["美式咖啡", "拿鐵", "焦糖瑪奇朵", "摩卡星冰樂", "起司蛋糕"]},
+  {"shop": "星巴克 惠中門市", "addr": "台中市南屯區惠中路三段37號", "cat": "咖啡午茶", "area": "文心森林公園商圈", "open": 7.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["燕麥奶拿鐵", "抹茶那堤", "巧克力可頌", "牛肉可頌", "冷萃咖啡"]},
+  {"shop": "路易莎咖啡 台中文心南店", "addr": "台中市南屯區文心南路236號", "cat": "咖啡午茶", "area": "秀泰生活文心商圈", "open": 7.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["莊園拿鐵", "磚壓三明治", "口袋歐姆蛋", "黑金尋豆師手沖", "蛋撻"]},
+  {"shop": "cama cafe 台中大墩店", "addr": "台中市南屯區大墩路502號", "cat": "咖啡午茶", "area": "大墩路美食商圈", "open": 7.5, "close": 19.5, "vip": false, "w": 1, "dishes": ["經典拿鐵", "浮雲奶蓋咖啡", "手沖單品咖啡", "巧克花熱可可", "起司帕里尼"]},
+  {"shop": "50嵐 南屯黎明店", "addr": "台中市南屯區黎明路一段1019號", "cat": "咖啡午茶", "area": "南屯老街美食商圈", "open": 9.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["四季春青茶", "珍珠奶茶", "波霸奶茶", "一號(四季春珍波椰)", "紅茶拿鐵"]},
+  {"shop": "清心福全 南屯路店", "addr": "台中市南屯區南屯路二段270號", "cat": "咖啡午茶", "area": "南屯老街美食商圈", "open": 9.0, "close": 22.0, "vip": false, "w": 1, "dishes": ["烏龍綠茶", "翡翠烏龍", "珍珠奶茶", "優多綠茶", "冬瓜檸檬"]},
+  {"shop": "迷客夏 Milksha 台中大墩店", "addr": "台中市南屯區大墩路700號", "cat": "咖啡午茶", "area": "大墩路美食商圈", "open": 9.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["珍珠鮮奶", "芋頭鮮奶", "大甲芋頭綠茶拿鐵", "青梅綠茶", "焙茶鮮奶"]},
+  {"shop": "茶湯會 大墩店", "addr": "台中市南屯區大墩路682號", "cat": "咖啡午茶", "area": "大墩路美食商圈", "open": 9.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["觀音拿鐵", "翡翠檸檬", "珍珠觀音拿鐵", "蔗香紅茶", "碳焙鐵觀音"]},
+  {"shop": "可不可熟成紅茶 台中向上店", "addr": "台中市南屯區向上路一段631號", "cat": "咖啡午茶", "area": "文心森林公園商圈", "open": 9.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["熟成紅茶", "白玉歐蕾", "春芽綠茶", "胭脂紅茶", "熟成冷露"]},
+  {"shop": "麻古茶坊 台中大墩店", "addr": "台中市南屯區大墩路728號", "cat": "咖啡午茶", "area": "大墩路美食商圈", "open": 9.0, "close": 21.5, "vip": false, "w": 1, "dishes": ["楊枝甘露", "芝芝葡萄果粒", "高山金萱茶", "柳橙果粒茶", "波霸奶茶"]},
+  {"shop": "研果室 Yanguo Lab 台中嶺東店", "addr": "台中市南屯區永春南路106號", "cat": "咖啡午茶", "area": "嶺東科大生活圈", "open": 10.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["楊枝甘露", "冬瓜檸檬凍飲", "水果茶", "黑糖珍珠鮮奶", "草莓奶蓋"]},
+  {"shop": "憲賣咖啡 河南店", "addr": "台中市南屯區河南路四段245號", "cat": "咖啡午茶", "area": "黎明新村美食商圈", "open": 8.5, "close": 17.5, "vip": false, "w": 1, "dishes": ["北歐早餐拼盤", "手沖精品咖啡", "肉桂捲", "拿鐵咖啡", "酪梨吐司"]},
+  {"shop": "木門咖啡 Wooden Door", "addr": "台中市南屯區大墩十二街126號", "cat": "咖啡午茶", "area": "大墩路美食商圈", "open": 9.0, "close": 18.0, "vip": false, "w": 1, "dishes": ["格子鬆餅", "手沖單品咖啡", "鮮蝦沙拉", "冰滴咖啡", "奶油義大利麵"]},
+  {"shop": "多那之 台中河南門市", "addr": "台中市南屯區河南路四段468號", "cat": "咖啡午茶", "area": "黎明新村美食商圈", "open": 8.0, "close": 23.0, "vip": false, "w": 1, "dishes": ["招牌冰咖啡", "海鹽拿鐵", "草莓慕斯蛋糕", "波蘿麵包", "芋頭蛋糕"]},
+  {"shop": "拾個月蛋糕餅乾專賣店", "addr": "台中市南屯區黎明路二段491號", "cat": "咖啡午茶", "area": "黎明新村美食商圈", "open": 11.0, "close": 20.0, "vip": false, "w": 1, "dishes": ["鐵盒餅乾", "生乳卷", "檸檬塔", "起司蛋糕", "手工餅乾禮盒"]},
+  {"shop": "窩巷 Sweetholder", "addr": "台中市南屯區柳川東路一段56號", "cat": "咖啡午茶", "area": "八期豐樂公園商圈", "open": 12.5, "close": 18.5, "vip": false, "w": 1, "dishes": ["千層蛋糕", "草莓草莓塔", "富士山塔", "手沖咖啡", "抹茶塔"]},
+  {"shop": "瑪露連嫩仙草 大墩店", "addr": "台中市南屯區大墩路514號", "cat": "咖啡午茶", "area": "大墩路美食商圈", "open": 10.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["招牌嫩仙草", "芋Q", "仙草珍奶", "綜合冰", "奶油球嫩仙草"]},
+  {"shop": "春水堂 大墩店", "addr": "台中市南屯區大墩十九街9號", "cat": "咖啡午茶", "area": "大墩路美食商圈", "open": 10.5, "close": 22.0, "vip": false, "w": 1, "dishes": ["珍珠奶茶", "功夫麵", "滷牛肉乾拌麵", "蘿蔔糕", "黃金香酥雞"]},
+  {"shop": "一芳水果茶 台中南屯店", "addr": "台中市南屯區南屯路二段235號", "cat": "咖啡午茶", "area": "南屯老街美食商圈", "open": 10.0, "close": 21.0, "vip": false, "w": 1, "dishes": ["一芳水果茶", "黑糖粉圓鮮奶", "金鑽鳳梨綠", "溪口甘蔗青", "粉圓鮮奶茶"]},
+  {"shop": "烏弄原生茶飲 台中大墩店", "addr": "台中市南屯區大墩路525號", "cat": "咖啡午茶", "area": "大墩路美食商圈", "open": 9.5, "close": 21.5, "vip": false, "w": 1, "dishes": ["名間四季春", "冬片仔", "黑糖珍珠鮮奶", "金萱烏龍", "杏仁凍冬片"]}
+];
+let audioCtx = null, soundOn = true, isSpinning = false;
+function initAudio() { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }
+function togSnd() { soundOn = !soundOn; document.getElementById('sndBtn').textContent = soundOn ? '🔊 音效開' : '🔇 音效關'; if (soundOn) { initAudio(); playTone(523.25, 'sine', 0.08, 0.15); } }
+function playTone(freq, type, dur, vol = 0.2, delay = 0) { if (!soundOn) return; initAudio(); if (!audioCtx) return; const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay); gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(audioCtx.currentTime + delay); osc.stop(audioCtx.currentTime + delay + dur); }
+function playTickSound() { playTone(800, 'triangle', 0.03, 0.08); }
+function playStopSound(s) { const f = [330, 392, 523.25]; playTone(f[s] || 440, 'sine', 0.14, 0.22); }
+function playJackpotSound() { [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50].forEach((f, i) => playTone(f, 'triangle', 0.18, 0.25, i * 0.1)); }
+function playWahLose() { playTone(311.13, 'sawtooth', 0.25, 0.15, 0); playTone(293.66, 'sawtooth', 0.25, 0.15, 0.22); playTone(277.18, 'sawtooth', 0.45, 0.15, 0.44); }
+function fireConfetti() { const c = document.getElementById('confettiCanvas'), ctx = c.getContext('2d'); c.width = window.innerWidth; c.height = window.innerHeight; const cols = ['#ffd700','#e94560','#00b894','#0984e3','#ffe066','#ffffff']; const ps = Array.from({length:90},()=>({x:Math.random()*c.width,y:Math.random()*c.height-c.height,w:Math.random()*8+5,h:Math.random()*5+3,color:cols[Math.floor(Math.random()*cols.length)],vy:Math.random()*3+2.5,vx:Math.random()*2-1,rot:Math.random()*360,vrot:Math.random()*6-3})); let f=0; function loop(){ ctx.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.rot+=p.vrot;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();}); if(++f<130) requestAnimationFrame(loop); else ctx.clearRect(0,0,c.width,c.height); } loop(); }
+function nowH() { const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+function fmtH(h) { return `${String(Math.floor(h)%24).padStart(2,'0')}:${String(Math.round((h-Math.floor(h))*60)).padStart(2,'0')}`; }
+function isOpenNow(s) { const cur = nowH(); return s.close > s.open ? (cur >= s.open && cur < s.close) : (cur >= s.open || cur < s.close); }
+function updateClock() { const d = new Date(); document.getElementById('liveClock').textContent = `🕒 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; updateCount(); }
+function getPool() { const cat = document.getElementById('catSelect').value, onlyOpen = document.getElementById('openCheck').checked; return shopsV6.filter(s => (cat === 'all' || s.cat === cat) && (!onlyOpen || isOpenNow(s))); }
+function updateCount() { const p = getPool(); document.getElementById('countText').textContent = `符合條件：${p.length} 家名店（${p.length * 5} 道菜）`; }
+function pickWeighted(pool) { const t = pool.reduce((a,s)=>a+(s.w||1),0); let r = Math.random()*t; for(const s of pool){ r-=(s.w||1); if(r<=0) return s; } return pool[pool.length-1]; }
+function buildReel(id, items, fin) { const st = document.getElementById(id), list = [...items, fin]; st.innerHTML = list.map(h=>`<div class="reel-item">${h}</div>`).join(''); st.style.transition='none'; st.style.transform='translateY(0px)'; return list.length-1; }
+function animateReel(id, idx, dur, step) { return new Promise(res=>{ const st = document.getElementById(id); let tc=0; const tm = setInterval(()=>{ if(++tc%2===0) playTickSound(); },85); requestAnimationFrame(()=>requestAnimationFrame(()=>{ st.style.transition=`transform ${dur}ms cubic-bezier(0.15,0.85,0.25,1)`; st.style.transform=`translateY(-${idx*106}px)`; })); setTimeout(()=>{ clearInterval(tm); playStopSound(step); res(); }, dur); }); }
+async function spinV6() {
+  if (isSpinning) return; const pool = getPool(); if (!pool.length) { alert('目前時段沒有符合條件的營業中店家！'); return; }
+  initAudio(); isSpinning = true; const btn = document.getElementById('spinBtn'), mac = document.getElementById('machineBox'), box = document.getElementById('resBox');
+  btn.disabled = true; btn.textContent = '🎰 命運轉動中...'; mac.classList.remove('win-glow'); box.style.display = 'none';
+  const chosen = pickWeighted(pool), hitDish = chosen.dishes[Math.floor(Math.random()*chosen.dishes.length)], openSt = isOpenNow(chosen);
+  const d1 = Array.from({length:14},()=>{ const r=shopsV6[Math.floor(Math.random()*shopsV6.length)]; return `🍽️<br>${r.dishes[Math.floor(Math.random()*r.dishes.length)]}`; });
+  const d2 = Array.from({length:18},()=>`🏪<br>${shopsV6[Math.floor(Math.random()*shopsV6.length)].shop}`);
+  const d3 = Array.from({length:22},(_,i)=>i%2===0?'🟢<br>營業中':'🔴<br>休息中');
+  const i1 = buildReel('st1',d1,`🍽️<br>${hitDish}`), i2 = buildReel('st2',d2,`🏪<br>${chosen.shop}`), i3 = buildReel('st3',d3,openSt?'🟢<br>營業中':'🔴<br>休息中');
+  await Promise.all([animateReel('st1',i1,1300,0), animateReel('st2',i2,1800,1), animateReel('st3',i3,2300,2)]);
+  box.style.display='block'; box.className = openSt ? 'result-card' : 'result-card closed';
+  document.getElementById('resText').innerHTML = openSt ? `🎉 恭喜抽中：【${chosen.shop}】的「<span style="color:#ffd700;">${hitDish}</span>」！` : `😅 抽中【${chosen.shop}】的「${hitDish}」，但目前非營業時間`;
+  document.getElementById('resHours').textContent = `${chosen.cat}｜${chosen.area}｜營業時間：${fmtH(chosen.open)} - ${fmtH(chosen.close)}`;
+  document.getElementById('resTags').innerHTML = chosen.dishes.map(d=>`<span class="dtag ${d===hitDish?'hit':''}">${d===hitDish?'★ '+d:d}</span>`).join('');
+  const mq = encodeURIComponent((chosen.addr ? chosen.addr + ' ' : '台中市南屯區 ') + chosen.shop), sm = `我剛在【SpinLife 轉生活・南屯百大美食拉霸機】抽中「${chosen.shop}」的招牌菜【${hitDish}】！`;
+    const gBase = 'https://www.google.com' + '/maps/search/?api=1&query=';
+  document.getElementById('resAction').innerHTML = '<a class="btn-map" href="' + gBase + mq + '" target="_blank">📍 Google 地圖導航</a><button class="btn-share" onclick="copyShareText(\'' + sm.replace(/'/g, "\\'") + '\')">📤 分享給朋友</button>';
+  if (openSt) { mac.classList.add('win-glow'); playJackpotSound(); fireConfetti(); } else playWahLose();
+  btn.disabled = false; btn.textContent = '南屯美食，再轉一次！'; isSpinning = false;
+}
+function copyShareText(t) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>alert('✅ 已複製美食戰果！')).catch(()=>fallbackCopy(t)); else fallbackCopy(t); }
+function fallbackCopy(t) { const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');alert('✅ 已複製美食戰果！');}catch(e){alert(t);} document.body.removeChild(ta); }
+updateClock(); setInterval(updateClock, 15000);
+</script>
+</body>
+</html>
