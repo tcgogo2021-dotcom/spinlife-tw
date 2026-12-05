@@ -3,191 +3,505 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SpinLife 轉生活｜全台 368 鄉鎮市區・百大美食拉霸機總部</title>
+<title>SpinLife 轉生活｜全台美食決定器・今天吃什麼？</title>
 <style>
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
-  body { margin: 0; padding: 12px 10px 40px; background: linear-gradient(135deg, #0f0f1e 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
-  .hero { width: 100%; max-width: 960px; text-align: center; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,215,0,0.45); border-radius: 18px; padding: 16px 12px; margin-bottom: 12px; box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
-  .hero-badge { display: inline-block; background: #ffd700; color: #1a1a2e; font-size: 11px; font-weight: 900; padding: 3px 12px; border-radius: 20px; margin-bottom: 6px; }
-  .hero h1 { margin: 0; font-size: 21px; color: #ffd700; text-shadow: 0 2px 12px rgba(255,215,0,0.35); }
-  .hero p { margin: 5px 0 10px; font-size: 12px; color: #c5cde6; line-height: 1.4; }
-  .live-ticker { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-  .ticker-pill { background: rgba(0, 184, 148, 0.18); border: 1px solid #00b894; color: #55efc4; font-size: 12px; font-weight: bold; padding: 4px 12px; border-radius: 20px; display: flex; align-items: center; gap: 5px; }
-  .ticker-pill.total { background: rgba(255, 215, 0, 0.14); border-color: rgba(255, 215, 0, 0.5); color: #ffe066; }
-  .dot-live { width: 8px; height: 8px; background: #00ff88; border-radius: 50%; display: inline-block; animation: pulseDot 1.2s infinite; }
-  @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
-  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-width: 720px; margin: 0 auto; }
-  .stat-box { background: rgba(15,52,96,0.75); border: 1px solid rgba(255,215,0,0.3); border-radius: 10px; padding: 7px 4px; }
-  .stat-num { font-size: 16px; font-weight: 900; color: #ffd700; }
-  .stat-lbl { font-size: 10px; color: #b8c2df; margin-top: 2px; }
-  .selector-card { width: 100%; max-width: 960px; background: rgba(255,255,255,0.08); border: 1.5px solid #ffd700; border-radius: 16px; padding: 12px; margin-bottom: 12px; }
-  .sel-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  select { flex: 1; min-width: 130px; padding: 10px; border-radius: 10px; border: none; font-size: 14px; font-weight: bold; color: #1a1a2e; background: #fff; outline: none; }
-  .go-btn { background: #ffd700; color: #1a1a2e; border: none; border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #b39700; white-space: nowrap; }
-  .vip-banner { width: 100%; max-width: 960px; display: block; text-align: center; background: linear-gradient(90deg, #e94560, #ff6b6b); color: #fff; text-decoration: none; font-size: 13px; font-weight: 900; padding: 10px; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(233,69,96,0.35); }
-  .city-acc { width: 100%; max-width: 960px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,215,0,0.28); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
-  .city-head { display: flex; justify-content: space-between; align-items: center; padding: 13px 14px; cursor: pointer; user-select: none; background: rgba(15,52,96,0.55); }
-  .city-head:hover { background: rgba(15,52,96,0.85); }
-  .city-left { display: flex; align-items: center; gap: 8px; }
-  .city-title { font-size: 16px; font-weight: 900; color: #ffd700; }
-  .city-badge { font-size: 11px; background: #00b894; color: #fff; padding: 2px 9px; border-radius: 12px; font-weight: bold; }
-  .arrow-icon { font-size: 13px; color: #ffd700; font-weight: bold; transition: transform 0.2s; }
-  .city-acc.open .arrow-icon { transform: rotate(180deg); }
-  .city-body { display: none; padding: 12px; border-top: 1px solid rgba(255,215,0,0.2); }
-  .city-acc.open .city-body { display: block; }
-  .dist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 7px; }
-  .dist-link { display: block; text-align: center; background: rgba(15,52,96,0.85); border: 1px solid rgba(255,215,0,0.35); color: #fff; text-decoration: none; padding: 8px 4px; border-radius: 9px; font-size: 13px; font-weight: bold; }
-  .dist-link:hover { background: #ffd700; color: #1a1a2e; }
-  .footer { margin-top: 18px; text-align: center; font-size: 11px; color: #8c96b5; line-height: 1.6; }
+  body { margin: 0; padding: 10px 6px 24px; background: linear-gradient(135deg, #141424 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+  
+  /* 頂部工具列 */
+  .top-bar { width: 100%; max-width: 980px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 0 4px; gap: 6px; }
+  .brand-badge { background: #ffd700; color: #1a1a2e; font-size: 12px; font-weight: 900; padding: 4px 12px; border-radius: 20px; white-space: nowrap; }
+  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; }
+  .snd-btn { background: rgba(255,255,255,0.15); border: 1px solid #ffd700; color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+
+  /* 橫條跑馬燈區塊 */
+  .marquee-wrap { width: 100%; max-width: 980px; background: linear-gradient(90deg, #2c1e05, #422b08, #2c1e05); border: 1.5px solid #ffd700; border-radius: 12px; padding: 7px 12px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+  .marquee-tag { background: #e94560; color: #fff; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 6px; white-space: nowrap; flex-shrink: 0; }
+  .marquee-track { flex: 1; overflow: hidden; white-space: nowrap; position: relative; }
+  .marquee-text { display: inline-block; padding-left: 100%; font-size: 13px; font-weight: bold; color: #ffe066; animation: scrollMarquee 22s linear infinite; }
+  .marquee-wrap:hover .marquee-text { animation-play-state: paused; }
+  @keyframes scrollMarquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+  /* 主標題 */
+  .header { text-align: center; margin-bottom: 10px; }
+  .header h1 { margin: 0; font-size: 21px; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.4); }
+  .header p { margin: 3px 0 0; font-size: 11px; color: #b0b8d1; }
+
+  /* 三欄主舞台（左5廣告 + 中央拉霸 + 右5廣告） */
+  .main-arena { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 6px; width: 100%; max-width: 980px; }
+  .ad-column { flex: 0 0 21%; max-width: 180px; min-width: 76px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .ad-slot { flex: 1; background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,215,0,0.5); border-radius: 10px; padding: 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-decoration: none; color: #fff; min-height: 82px; position: relative; overflow: hidden; transition: opacity 0.35s ease, transform 0.2s; }
+  .ad-slot:hover { transform: scale(1.02); border-color: #ffd700; }
+  .ad-slot.vacant { background: linear-gradient(135deg, #2c1e05, #1a1a2e); }
+  .ad-slot img { width: 100%; height: 50px; object-fit: cover; border-radius: 6px; margin-bottom: 3px; }
+  .ad-badge { background: #ffd700; color: #1a1a2e; font-size: 9px; font-weight: 900; padding: 1px 6px; border-radius: 5px; margin-bottom: 2px; line-height: 1.2; }
+  .ad-title { font-size: 11px; font-weight: bold; line-height: 1.2; color: #fff; }
+  .ad-slot.vacant .ad-title { color: #ffd700; }
+  .ad-sub { font-size: 9px; color: #ffe066; margin-top: 1px; }
+  .ad-dots { position: absolute; bottom: 2px; right: 4px; font-size: 8px; color: rgba(255,255,255,0.6); }
+  /* 中央拉霸機舞台 */
+  .center-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .filter-panel { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 10px; width: 100%; margin-bottom: 10px; }
+  .filter-label { display: block; font-size: 11px; color: #ffe066; font-weight: bold; margin-bottom: 5px; text-align: left; }
+  select { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1.5px solid #ffd700; background: #fff; color: #1a1a2e; font-size: 13px; font-weight: bold; outline: none; cursor: pointer; }
+  
+  .machine { background: #e94560; padding: 14px 8px; border-radius: 18px; width: 100%; border: 3px solid #ffd700; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+  .machine.win-glow { animation: winPulse 0.6s ease-in-out 3; }
+  @keyframes winPulse { 0%, 100% { box-shadow: 0 0 15px #ffd700; } 50% { box-shadow: 0 0 38px #fff, 0 0 55px #ffd700; } }
+  
+  .slots { display: flex; gap: 5px; background: #0f3460; padding: 10px 6px; border-radius: 10px; }
+  .slot-win { flex: 1; background: #fff; color: #1a1a2e; border-radius: 8px; height: 110px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 18px 4px 6px; text-align: center; box-shadow: inset 0 8px 10px -6px rgba(0,0,0,0.4), inset 0 -8px 10px -6px rgba(0,0,0,0.4); }
+  .slot-label { font-size: 9px; color: #fff; background: rgba(15,52,96,0.92); padding: 2px 7px; border-radius: 6px; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-weight: bold; z-index: 5; white-space: nowrap; }
+  .slot-dish { font-size: 14px; font-weight: 900; line-height: 1.25; color: #1a1a2e; word-break: keep-all; }
+  .slot-win.spinning { background: #fffbe6; }
+
+  .btn-spin { width: 100%; margin-top: 14px; padding: 14px; font-size: 16px; font-weight: 900; color: #1a1a2e; background: #ffd700; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 0 #b39700; transition: transform 0.1s; }
+  .btn-spin:active { transform: translateY(2px); box-shadow: 0 2px 0 #b39700; }
+  .btn-spin:disabled { background: #888; box-shadow: none; color: #ccc; cursor: not-allowed; }
+
+  /* 三選一 Google 地圖直達面板 */
+  .result-card { display: none; margin-top: 12px; background: rgba(255,255,255,0.12); border: 1.5px solid #ffd700; border-radius: 14px; padding: 12px 10px; width: 100%; text-align: center; }
+  .result-title { font-size: 13px; font-weight: 900; color: #ffd700; margin-bottom: 10px; }
+  .choice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .btn-map { display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, #00b894, #009473); color: #fff; text-decoration: none; padding: 10px 4px; border-radius: 12px; font-size: 12px; font-weight: 900; box-shadow: 0 3px 8px rgba(0,0,0,0.3); transition: transform 0.15s; }
+  .btn-map:hover { transform: translateY(-2px); }
+  .btn-map-sub { font-size: 10px; font-weight: normal; opacity: 0.9; margin-top: 2px; }
+
+  .footer-biz { margin-top: 18px; text-align: center; font-size: 11px; color: #8c96b5; line-height: 1.6; }
+  .footer-biz a { color: #ffd700; text-decoration: underline; font-weight: bold; }
+  #confettiCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+
   @media (max-width: 520px) {
-    .stats-grid { grid-template-columns: repeat(2, 1fr); }
-    .hero h1 { font-size: 18px; }
-    .go-btn { width: 100%; }
+    .choice-grid { grid-template-columns: 1fr; }
+    .slot-dish { font-size: 13px; }
   }
 </style>
 </head>
 <body>
+<canvas id="confettiCanvas"></canvas>
 
-<div class="hero">
-  <span class="hero-badge">🇹🇼 全台 22 縣市・368 鄉鎮市區全線啟動</span>
-  <h1>🎰 SpinLife 轉生活・全台百大美食拉霸機</h1>
-  <p>解決「今天吃什麼」的終極決策神器｜每區嚴選 100 家在地名店 × 500 道招牌菜 × 即時營業對時</p>
-  <div class="live-ticker">
-    <div class="ticker-pill"><span class="dot-live"></span> 目前在線：<span id="onlineNum">618</span> 人</div>
-    <div class="ticker-pill total">🔥 累計造訪：<span id="totalNum">218,540</span> 人次</div>
-  </div>
-  <div class="stats-grid">
-    <div class="stat-box"><div class="stat-num">368 區</div><div class="stat-lbl">全台鄉鎮市區</div></div>
-    <div class="stat-box"><div class="stat-num">36,800 家</div><div class="stat-lbl">收錄在地名店</div></div>
-    <div class="stat-box"><div class="stat-num">184,000 道</div><div class="stat-lbl">精選招牌美食</div></div>
-    <div class="stat-box"><div class="stat-num">22 縣市</div><div class="stat-lbl">本島離島全覆蓋</div></div>
-  </div>
+<!-- 頂部列 -->
+<div class="top-bar">
+  <span class="brand-badge">🎰 SpinLife 轉生活｜全台總部</span>
+  <span class="clock-badge" id="liveClock">🕒 --:--</span>
+  <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
 </div>
 
-<div class="selector-card">
-  <div style="font-size:13px;font-weight:bold;color:#ffe066;margin-bottom:8px;">⚡ 快速傳送門：直接選擇全台任一縣市與鄉鎮市區開轉</div>
-  <div class="sel-row">
-    <select id="citySel" onchange="syncDistSelect()"></select>
-    <select id="distSel"></select>
-    <button class="go-btn" onclick="jumpToDist()">🎰 立即前往開轉</button>
+<!-- 橫條跑馬燈 -->
+<div class="marquee-wrap">
+  <span class="marquee-tag">📢 最新公告</span>
+  <div class="marquee-track">
+    <div class="marquee-text" id="marqueeDisplay">🎉 歡迎來到 SpinLife 轉生活！不知道吃什麼？轉出 3 道美食，點擊直接導航離你最近的營業好店！🔥 黃金廣告席位熱烈招商中！</div>
   </div>
 </div>
 
-<a class="vip-banner" href="javascript:void(0)" onclick="location.href=encodeURI('SpinLife 轉生活/99_公司總部與招商資料/轉生活創業與招商簡報.html')">📊 創始商家席位招商中（每區每類限量 20 席）👉 點擊查看招商簡報</a>
-
-<div id="directoryRoot" style="width:100%;max-width:960px;"></div>
-
-<div class="footer">
-  SpinLife 轉生活數位平台｜全台 368 鄉鎮市區生活娛樂導航網<br>
-  創始商家席位招商洽詢：每區每分類限量 20 席，額滿即止
+<div class="header">
+  <h1>🎰 全台美食決定器・今天吃什麼？</h1>
+  <p>先選想吃的分類 × 轉出 3 道靈感料理 × 一鍵定位找附近好店</p>
 </div>
-<script>
-const cityData = [
-  { city: "桃園市", defaultOpen: true, badge: "🚀 13 區全開（最新擴編）", districts: ["桃園區", "中壢區", "大溪區", "楊梅區", "蘆竹區", "大園區", "龜山區", "八德區", "龍潭區", "平鎮區", "新屋區", "觀音區", "復興區"] },
-  { city: "基隆市", defaultOpen: false, badge: "✅ 7 區全開", districts: ["仁愛區", "信義區", "中正區", "中山區", "安樂區", "暖暖區", "七堵區"] },
-  { city: "台北市", defaultOpen: false, badge: "✅ 12 區全開", districts: ["中正區", "大同區", "中山區", "松山區", "大安區", "萬華區", "信義區", "士林區", "北投區", "內湖區", "南港區", "文山區"] },
-  { city: "新北市", defaultOpen: false, badge: "✅ 29 區全開", districts: ["板橋區", "三重區", "中和區", "永和區", "新莊區", "新店區", "樹林區", "鶯歌區", "三峽區", "淡水區", "汐止區", "瑞芳區", "土城區", "蘆洲區", "五股區", "泰山區", "林口區", "深坑區", "石碇區", "坪林區", "三芝區", "石門區", "八里區", "平溪區", "雙溪區", "貢寮區", "金山區", "萬里區", "烏來區"] },
-  { city: "新竹市", defaultOpen: false, badge: "✅ 3 區全開", districts: ["東區", "北區", "香山區"] },
-  { city: "新竹縣", defaultOpen: false, badge: "✅ 13 鄉鎮市全開", districts: ["竹北市", "竹東鎮", "新埔鎮", "關西鎮", "湖口鄉", "新豐鄉", "芎林鄉", "橫山鄉", "北埔鄉", "寶山鄉", "峨眉鄉", "尖石鄉", "五峰鄉"] },
-  { city: "苗栗縣", defaultOpen: false, badge: "✅ 18 鄉鎮市全開", districts: ["苗栗市", "頭份市", "竹南鎮", "後龍鎮", "通霄鎮", "苑裡鎮", "卓蘭鎮", "造橋鄉", "西湖鄉", "頭屋鄉", "公館鄉", "銅鑼鄉", "三義鄉", "大湖鄉", "獅潭鄉", "三灣鄉", "南庄鄉", "泰安鄉"] },
-  { city: "台中市", defaultOpen: false, badge: "✅ 29 區全開", districts: ["中區", "東區", "南區", "西區", "北區", "北屯區", "西屯區", "南屯區", "太平區", "大里區", "霧峰區", "烏日區", "豐原區", "后里區", "石岡區", "東勢區", "和平區", "新社區", "潭子區", "大雅區", "神岡區", "大肚區", "沙鹿區", "龍井區", "梧棲區", "清水區", "大甲區", "外埔區", "大安區"] },
-  { city: "彰化縣", defaultOpen: false, badge: "✅ 26 鄉鎮市全開", districts: ["彰化市", "員林市", "和美鎮", "鹿港鎮", "溪湖鎮", "二林鎮", "田中鎮", "北斗鎮", "花壇鄉", "芬園鄉", "大村鄉", "永靖鄉", "伸港鄉", "線西鄉", "福興鄉", "秀水鄉", "埔心鄉", "埔鹽鄉", "大城鄉", "芳苑鄉", "竹塘鄉", "社頭鄉", "二水鄉", "田尾鄉", "埤頭鄉", "溪州鄉"] },
-  { city: "南投縣", defaultOpen: false, badge: "✅ 13 鄉鎮市全開", districts: ["南投市", "埔里鎮", "草屯鎮", "竹山鎮", "集集鎮", "名間鄉", "鹿谷鄉", "中寮鄉", "魚池鄉", "國姓鄉", "水里鄉", "信義鄉", "仁愛鄉"] },
-  { city: "雲林縣", defaultOpen: false, badge: "✅ 20 鄉鎮市全開", districts: ["斗六市", "斗南鎮", "虎尾鎮", "西螺鎮", "土庫鎮", "北港鎮", "古坑鄉", "大埤鄉", "莿桐鄉", "林內鄉", "二崙鄉", "崙背鄉", "麥寮鄉", "東勢鄉", "褒忠鄉", "臺西鄉", "元長鄉", "四湖鄉", "口湖鄉", "水林鄉"] },
-  { city: "嘉義市", defaultOpen: false, badge: "✅ 2 區全開", districts: ["東區", "西區"] },
-  { city: "嘉義縣", defaultOpen: false, badge: "✅ 18 鄉鎮市全開", districts: ["太保市", "朴子市", "布袋鎮", "大林鎮", "民雄鄉", "溪口鄉", "新港鄉", "六腳鄉", "東石鄉", "義竹鄉", "鹿草鄉", "水上鄉", "中埔鄉", "竹崎鄉", "梅山鄉", "番路鄉", "大埔鄉", "阿里山鄉"] },
-  { city: "台南市", defaultOpen: false, badge: "✅ 37 區全開", districts: ["中西區", "東區", "南區", "北區", "安平區", "安南區", "永康區", "歸仁區", "新化區", "左鎮區", "玉井區", "楠西區", "南化區", "仁德區", "關廟區", "龍崎區", "官田區", "麻豆區", "佳里區", "西港區", "七股區", "將軍區", "學甲區", "北門區", "新營區", "後壁區", "白河區", "東山區", "六甲區", "下營區", "柳營區", "鹽水區", "善化區", "大內區", "山上區", "新市區", "安定區"] },
-  { city: "高雄市", defaultOpen: false, badge: "✅ 38 區全開", districts: ["楠梓區", "左營區", "鼓山區", "三民區", "鹽埕區", "前金區", "新興區", "苓雅區", "前鎮區", "旗津區", "小港區", "鳳山區", "林園區", "大寮區", "大樹區", "大社區", "仁武區", "鳥松區", "岡山區", "橋頭區", "燕巢區", "田寮區", "阿蓮區", "路竹區", "湖內區", "茄萣區", "永安區", "彌陀區", "梓官區", "旗山區", "美濃區", "六龜區", "甲仙區", "杉林區", "內門區", "茂林區", "桃源區", "那瑪夏區"] },
-  { city: "屏東縣", defaultOpen: false, badge: "✅ 33 鄉鎮市全開", districts: ["屏東市", "潮州鎮", "東港鎮", "恆春鎮", "萬丹鄉", "長治鄉", "麟洛鄉", "九如鄉", "里港鄉", "鹽埔鄉", "高樹鄉", "萬巒鄉", "內埔鄉", "竹田鄉", "新埤鄉", "枋寮鄉", "新園鄉", "崁頂鄉", "林邊鄉", "南州鄉", "佳冬鄉", "琉球鄉", "車城鄉", "滿州鄉", "枋山鄉", "三地門鄉", "霧臺鄉", "瑪家鄉", "泰武鄉", "來義鄉", "春日鄉", "獅子鄉", "牡丹鄉"] },
-  { city: "宜蘭縣", defaultOpen: false, badge: "✅ 12 鄉鎮市全開", districts: ["宜蘭市", "羅東鎮", "蘇澳鎮", "頭城鎮", "礁溪鄉", "壯圍鄉", "員山鄉", "冬山鄉", "五結鄉", "三星鄉", "大同鄉", "南澳鄉"] },
-  { city: "花蓮縣", defaultOpen: false, badge: "✅ 13 鄉鎮市全開", districts: ["花蓮市", "鳳林鎮", "玉里鎮", "新城鄉", "吉安鄉", "壽豐鄉", "光復鄉", "豐濱鄉", "瑞穗鄉", "富里鄉", "秀林鄉", "萬榮鄉", "卓溪鄉"] },
-  { city: "台東縣", defaultOpen: false, badge: "✅ 16 鄉鎮市全開", districts: ["臺東市", "成功鎮", "關山鎮", "卑南鄉", "鹿野鄉", "池上鄉", "東河鄉", "長濱鄉", "太麻里鄉", "大武鄉", "綠島鄉", "海端鄉", "延平鄉", "金峰鄉", "達仁鄉", "蘭嶼鄉"] },
-  { city: "澎湖縣", defaultOpen: false, badge: "✅ 6 鄉市全開", districts: ["馬公市", "湖西鄉", "白沙鄉", "西嶼鄉", "望安鄉", "七美鄉"] },
-  { city: "金門縣", defaultOpen: false, badge: "✅ 6 鄉鎮全開", districts: ["金城鎮", "金沙鎮", "金湖鎮", "金寧鄉", "烈嶼鄉", "烏坵鄉"] },
-  { city: "連江縣", defaultOpen: false, badge: "✅ 4 鄉全開", districts: ["南竿鄉", "北竿鄉", "莒光鄉", "東引鄉"] }
-];
-function getShortName(dist) {
-  if (dist.length === 2) return dist;
-  return dist.replace(/(區|鄉|鎮|市)$/, '');
-}
 
-function buildUrl(city, dist) {
-  const shortName = getShortName(dist);
-  const rawPath = `SpinLife 轉生活/01_食_每日美味館/${city}/${dist}/${shortName}百大美食拉霸機.html`;
-  return encodeURI(rawPath);
-}
+<!-- 三欄主舞台 -->
+<div class="main-arena">
+  <!-- 左側 5 格輪播廣告 -->
+  <div class="ad-column" id="leftAdCol"></div>
 
-function initCitySelect() {
-  const citySel = document.getElementById('citySel');
-  citySel.innerHTML = cityData
-    .map(c => `<option value="${c.city}">${c.city}（共 ${c.districts.length} 區）</option>`)
-    .join('');
-}
+  <!-- 中央拉霸機 -->
+  <div class="center-stage">
+    <div class="filter-panel">
+      <label class="filter-label" for="categorySelect">🍽️ 第一步：選擇想吃的美食分類</label>
+      <select id="categorySelect">
+        <option value="ALL">🎲 全部美食隨機混搭（精選全題庫）</option>
+        <option value="特色小吃">🍢 特色小吃（夜市、麵食、在地經典）</option>
+        <option value="台味熱炒">🍲 台味熱炒與合菜（飯類、快炒、湯品）</option>
+        <option value="鍋物燒烤">🔥 鍋物燒烤（火鍋、燒肉、串燒）</option>
+        <option value="異國美饌">🍜 異國美饌（日韓、義法、泰式、美式）</option>
+        <option value="早午餐輕食">🥪 早午餐與輕食（漢堡、吐司、健康餐）</option>
+        <option value="甜點手搖">🧋 甜點與手搖飲（咖啡、冰品、下午茶）</option>
+      </select>
+    </div>
 
-function syncDistSelect() {
-  const city = document.getElementById('citySel').value;
-  const distSel = document.getElementById('distSel');
-  const found = cityData.find(c => c.city === city);
-  if (!found) return;
-  distSel.innerHTML = found.districts
-    .map(d => `<option value="${d}">${d}</option>`)
-    .join('');
-}
-
-function jumpToDist() {
-  const city = document.getElementById('citySel').value;
-  const dist = document.getElementById('distSel').value;
-  location.href = buildUrl(city, dist);
-}
-
-function toggleAcc(idx) {
-  const el = document.getElementById('acc-' + idx);
-  if (el) el.classList.toggle('open');
-}
-
-function renderDirectory() {
-  const root = document.getElementById('directoryRoot');
-  root.innerHTML = cityData.map((c, idx) => {
-    const itemsHtml = c.districts
-      .map(d => `<a class="dist-link" href="${buildUrl(c.city, d)}">${d}</a>`)
-      .join('');
-
-    return `
-      <div class="city-acc ${c.defaultOpen ? 'open' : ''}" id="acc-${idx}">
-        <div class="city-head" onclick="toggleAcc(${idx})">
-          <div class="city-left">
-            <span class="city-title">${c.city}</span>
-            <span class="city-badge">${c.badge}</span>
-          </div>
-          <span class="arrow-icon">▼</span>
+    <div class="machine" id="machineBox">
+      <div class="slots">
+        <div class="slot-win" id="slot0">
+          <span class="slot-label" id="cat0">特色小吃</span>
+          <div class="slot-dish" id="dish0">蚵仔煎</div>
         </div>
-        <div class="city-body">
-          <div class="dist-grid">${itemsHtml}</div>
+        <div class="slot-win" id="slot1">
+          <span class="slot-label" id="cat1">特色小吃</span>
+          <div class="slot-dish" id="dish1">大腸蚵仔麵線</div>
+        </div>
+        <div class="slot-win" id="slot2">
+          <span class="slot-label" id="cat2">特色小吃</span>
+          <div class="slot-dish" id="dish2">脆皮臭豆腐</div>
         </div>
       </div>
-    `;
-  }).join('');
-}
+      <button class="btn-spin" id="spinBtn">🎰 開轉！決定今天吃什麼</button>
+    </div>
 
-function initCounters() {
-  const baseTotal = 218540 + Math.floor((Date.now() - 1733000000000) / 140000);
-  let total = baseTotal;
-  const onlineEl = document.getElementById('onlineNum');
-  const totalEl = document.getElementById('totalNum');
-  totalEl.textContent = total.toLocaleString();
+    <!-- 三選一 Google 地圖直達區 -->
+    <div class="result-card" id="resultCard">
+      <div class="result-title">👇 想吃哪一種？點擊讓 Google 地圖幫你找附近好店</div>
+      <div class="choice-grid" id="choiceGrid"></div>
+    </div>
+  </div>
 
-  setInterval(() => {
-    const online = 540 + Math.floor(Math.random() * 165);
-    onlineEl.textContent = online;
-    total += Math.floor(Math.random() * 4) + 1;
-    totalEl.textContent = total.toLocaleString();
-  }, 4500);
-}
+  <!-- 右側 5 格輪播廣告 -->
+  <div class="ad-column" id="rightAdCol"></div>
+</div>
 
-initCitySelect();
-syncDistSelect();
-renderDirectory();
-initCounters();
+<div class="footer-biz">
+  SpinLife 轉生活｜全台美食導流平台・黃金廣告席位招商：<a href="https://lin.ee" target="_blank">點此加 LINE 洽談</a>
+</div>
+<!-- 優先載入後台匯出的設定檔 config.js（若尚未匯出則自動使用下方預設值） -->
+<script src="config.js"></script>
+<script>
+  // 預設設定（當尚未上傳 config.js 或本機尚未設定時使用）
+  var defaultConfig = {
+    marquee: "🎉 歡迎來到 SpinLife 轉生活！不知道吃什麼？轉出 3 道美食，點擊直接導航離你最近的營業好店！🔥 全台 100 格黃金輪播席位熱烈招商中！",
+    // slots 為 10 個廣告位（0~4 為左側，5~9 為右側），每個廣告位最多可放 10 張輪播廣告
+    slots: [
+      [ { img: "VIP1_屋馬燒肉.jpg", title: "屋馬燒肉", sub: "訂位贈私房菜", url: "https://umai.tw" } ],
+      [ { img: "VIP2_藏壽司.jpg", title: "藏壽司", sub: "滿額抽限定扭蛋", url: "https://kurasushi.tw" } ],
+      [], [], [], [], [], [], [], []
+    ]
+  };
+
+  // 合併設定來源：優先讀取 localStorage（方便你在同一台電腦預覽）-> 其次讀取 config.js -> 最後使用 defaultConfig
+  var activeConfig = defaultConfig;
+  if (typeof window.SPINLIFE_CONFIG !== "undefined") {
+    activeConfig = window.SPINLIFE_CONFIG;
+  }
+  try {
+    var savedLocal = localStorage.getItem("spinlife_admin_config");
+    if (savedLocal) {
+      activeConfig = JSON.parse(savedLocal);
+    }
+  } catch (e) {}
+
+  // 套用跑馬燈文字
+  if (activeConfig && activeConfig.marquee) {
+    document.getElementById("marqueeDisplay").textContent = activeConfig.marquee;
+  }
+
+  // 六大分類精選美食題庫（未來可隨時直接擴充至 5,000 道）
+  var foodDatabase = [
+    // 1. 特色小吃
+    { cat: "特色小吃", name: "蚵仔煎" },
+    { cat: "特色小吃", name: "大腸蚵仔麵線" },
+    { cat: "特色小吃", name: "脆皮臭豆腐" },
+    { cat: "特色小吃", name: "魯肉飯加半熟蛋" },
+    { cat: "特色小吃", name: "紅燒半筋半肉牛肉麵" },
+    { cat: "特色小吃", name: "現炸鹽酥雞配九層塔" },
+    { cat: "特色小吃", name: "大腸包小腸" },
+    { cat: "特色小吃", name: "彰化肉圓" },
+    { cat: "特色小吃", name: "炒麵配豬血湯" },
+    { cat: "特色小吃", name: "炭烤雞排" },
+    // 2. 台味熱炒
+    { cat: "台味熱炒", name: "三杯中卷" },
+    { cat: "台味熱炒", name: "宮保雞丁" },
+    { cat: "台味熱炒", name: "鳳梨蝦球" },
+    { cat: "台味熱炒", name: "客家小炒" },
+    { cat: "台味熱炒", name: "蒜泥白肉" },
+    { cat: "台味熱炒", name: "薑絲大腸" },
+    { cat: "台味熱炒", name: "菜脯蛋" },
+    { cat: "台味熱炒", name: "剝皮辣椒雞湯" },
+    { cat: "台味熱炒", name: "櫻花蝦炒飯" },
+    { cat: "台味熱炒", name: "麻油松阪豬" },
+    // 3. 鍋物燒烤
+    { cat: "鍋物燒烤", name: "麻辣鴛鴦火鍋" },
+    { cat: "鍋物燒烤", name: "日式和牛燒肉" },
+    { cat: "鍋物燒烤", name: "石頭小火鍋" },
+    { cat: "鍋物燒烤", name: "炭火串燒拼盤" },
+    { cat: "鍋物燒烤", name: "薑母鴨" },
+    { cat: "鍋物燒烤", name: "酸菜白肉鍋" },
+    { cat: "鍋物燒烤", name: "壽喜燒吃到飽" },
+    { cat: "鍋物燒烤", name: "韓式銅盤烤肉" },
+    { cat: "鍋物燒烤", name: "羊肉爐" },
+    { cat: "鍋物燒烤", name: "泰式酸辣海鮮鍋" },
+    // 4. 異國美饌
+    { cat: "異國美饌", name: "豚骨叉燒拉麵" },
+    { cat: "異國美饌", name: "炙燒鮭魚親子丼" },
+    { cat: "異國美饌", name: "韓式炸雞配年糕" },
+    { cat: "異國美饌", name: "青醬蛤蜊義大利麵" },
+    { cat: "異國美饌", name: "瑪格麗特窯烤披薩" },
+    { cat: "異國美饌", name: "泰式打拋豬飯" },
+    { cat: "異國美饌", name: "越南生牛肉河粉" },
+    { cat: "異國美饌", name: "印度烤餅配咖哩雞" },
+    { cat: "異國美饌", name: "厚切炸豬排定食" },
+    { cat: "異國美饌", name: "美式炭烤肋排" },
+    // 5. 早午餐輕食
+    { cat: "早午餐輕食", name: "班尼迪克蛋早午餐" },
+    { cat: "早午餐輕食", name: "花生醬培根牛肉堡" },
+    { cat: "早午餐輕食", name: "酥脆蛋餅配豆漿" },
+    { cat: "早午餐輕食", name: "舒肥雞胸健康餐盒" },
+    { cat: "早午餐輕食", name: "燻鮭魚酪梨酸種麵包" },
+    { cat: "早午餐輕食", name: "總匯炭烤三明治" },
+    { cat: "早午餐輕食", name: "日式厚蛋燒吐司" },
+    { cat: "早午餐輕食", name: "凱撒雞肉溫沙拉" },
+    { cat: "早午餐輕食", name: "法式吐司拼盤" },
+    { cat: "早午餐輕食", name: "古早味飯糰加蛋" },
+    // 6. 甜點手搖
+    { cat: "甜點手搖", name: "黑糖珍珠鮮奶" },
+    { cat: "甜點手搖", name: "綜合芋圓嫩仙草" },
+    { cat: "甜點手搖", name: "芒果雪花冰" },
+    { cat: "甜點手搖", name: "法式檸檬塔" },
+    { cat: "甜點手搖", name: "日式宇治抹茶千層" },
+    { cat: "甜點手搖", name: "現烤脆皮雞蛋糕" },
+    { cat: "甜點手搖", name: "手沖單品精品咖啡" },
+    { cat: "甜點手搖", name: "傳統花生豆花" },
+    { cat: "甜點手搖", name: "焦糖烤布蕾" },
+    { cat: "甜點手搖", name: "水果茶配鬆餅" }
+  ];
+  // 即時時鐘
+  function updateClock() {
+    var now = new Date();
+    var hh = String(now.getHours()).padStart(2, "0");
+    var mm = String(now.getMinutes()).padStart(2, "0");
+    document.getElementById("liveClock").textContent = "🕒 " + hh + ":" + mm;
+  }
+  updateClock();
+  setInterval(updateClock, 10000);
+
+  // Web Audio 合成音效（無需外部音檔）
+  var soundOn = true;
+  var audioCtx = null;
+  function togSnd() {
+    soundOn = !soundOn;
+    document.getElementById("sndBtn").textContent = soundOn ? "🔊 音效開" : "🔇 音效關";
+  }
+  function playTick() {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.05);
+    } catch (e) {}
+  }
+  function playWin() {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach(function(freq, i) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.09);
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime + i * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.09 + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + i * 0.09);
+        osc.stop(audioCtx.currentTime + i * 0.09 + 0.25);
+      });
+    } catch (e) {}
+  }
+
+  // 滿版彩帶特效
+  function launchConfetti() {
+    var canvas = document.getElementById("confettiCanvas");
+    var ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    var pieces = [];
+    var colors = ["#ffd700", "#e94560", "#00b894", "#0984e3", "#ffffff"];
+    for (var i = 0; i < 80; i++) {
+      pieces.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 8 + 5,
+        h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 3 + 2,
+        vx: Math.random() * 2 - 1,
+        rot: Math.random() * 360
+      });
+    }
+    var frames = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(function(p) {
+        p.y += p.vy;
+        p.x += p.vx;
+        p.rot += 5;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      frames++;
+      if (frames < 110) {
+        requestAnimationFrame(draw);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+    draw();
+  }
+
+  // 10 格廣告位（每格最多 10 張，每 5 秒自動輪播）
+  var slotIndices = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  function renderAllAdSlots() {
+    var leftCol = document.getElementById("leftAdCol");
+    var rightCol = document.getElementById("rightAdCol");
+    leftCol.innerHTML = "";
+    rightCol.innerHTML = "";
+
+    var slotsData = (activeConfig && Array.isArray(activeConfig.slots)) ? activeConfig.slots : [];
+    for (var s = 0; s < 10; s++) {
+      var list = Array.isArray(slotsData[s]) ? slotsData[s].filter(function(ad) { return ad && (ad.title || ad.img); }) : [];
+      var card = document.createElement("a");
+      card.target = "_blank";
+      card.rel = "noopener noreferrer";
+
+      if (list.length === 0) {
+        card.className = "ad-slot vacant";
+        card.href = "https:" + "//lin.ee/9jDwxqQ";
+        card.innerHTML = '<div class="ad-badge">🔥 旺鋪招商中</div><div class="ad-title">黃金席位 #' + (s + 1) + '</div><div class="ad-sub">點擊加LINE洽談</div>';
+      } else {
+        var idx = slotIndices[s] % list.length;
+        var ad = list[idx];
+        card.className = "ad-slot";
+        card.href = ad.url ? ad.url : ("https:" + "//lin.ee/9jDwxqQ");
+        var inner = "";
+        if (ad.img) {
+          inner += '<img src="' + ad.img + '" alt="' + (ad.title || "精選好店") + '" onerror="this.style.display=\'none\'">';
+        } else {
+          inner += '<div class="ad-badge">⭐ 精選推薦</div>';
+        }
+        inner += '<div class="ad-title">' + (ad.title || "特約名店") + '</div>';
+        if (ad.sub) {
+          inner += '<div class="ad-sub">' + ad.sub + '</div>';
+        }
+        if (list.length > 1) {
+          inner += '<div class="ad-dots">' + (idx + 1) + '/' + list.length + '</div>';
+        }
+        card.innerHTML = inner;
+      }
+
+      if (s < 5) {
+        leftCol.appendChild(card);
+      } else {
+        rightCol.appendChild(card);
+      }
+    }
+  }
+  renderAllAdSlots();
+  setInterval(function() {
+    for (var s = 0; s < 10; s++) {
+      slotIndices[s]++;
+    }
+    renderAllAdSlots();
+  }, 5000);
+
+  // 拉霸核心遊戲邏輯
+  var categorySelect = document.getElementById("categorySelect");
+  var spinBtn = document.getElementById("spinBtn");
+  var resultCard = document.getElementById("resultCard");
+  var choiceGrid = document.getElementById("choiceGrid");
+  var machineBox = document.getElementById("machineBox");
+  var isSpinning = false;
+
+  function getFilteredPool() {
+    var cat = categorySelect.value;
+    if (cat === "ALL") return foodDatabase;
+    return foodDatabase.filter(function(item) { return item.cat === cat; });
+  }
+
+  function pickThreeUnique(pool) {
+    var copy = pool.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy.slice(0, 3);
+  }
+
+  categorySelect.addEventListener("change", function() {
+    if (isSpinning) return;
+    var preview = pickThreeUnique(getFilteredPool());
+    for (var i = 0; i < 3; i++) {
+      document.getElementById("cat" + i).textContent = preview[i].cat;
+      document.getElementById("dish" + i).textContent = preview[i].name;
+    }
+    resultCard.style.display = "none";
+  });
+
+  function renderChoiceButtons(selectedItems) {
+    var baseUrl = "https:" + "//www.google.com" + "/maps/search/?api=1&query=";
+    var html = "";
+    for (var i = 0; i < selectedItems.length; i++) {
+      var item = selectedItems[i];
+      var mapUrl = baseUrl + encodeURIComponent(item.name);
+      html += '<a class="btn-map" href="' + mapUrl + '" target="_blank" rel="noopener noreferrer">';
+      html += '<span>📍 ' + item.name + '</span>';
+      html += '<span class="btn-map-sub">找附近正在營業的店</span>';
+      html += '</a>';
+    }
+    choiceGrid.innerHTML = html;
+    resultCard.style.display = "block";
+  }
+
+  spinBtn.addEventListener("click", function() {
+    if (isSpinning) return;
+    var pool = getFilteredPool();
+    if (pool.length < 3) {
+      alert("此分類菜色不足 3 道，請選擇其他分類！");
+      return;
+    }
+
+    isSpinning = true;
+    spinBtn.disabled = true;
+    spinBtn.textContent = "🎲 美味篩選轉動中...";
+    resultCard.style.display = "none";
+    machineBox.classList.remove("win-glow");
+
+    var finalThree = pickThreeUnique(pool);
+
+    [0, 1, 2].forEach(function(index) {
+      var slotWin = document.getElementById("slot" + index);
+      var catEl = document.getElementById("cat" + index);
+      var dishEl = document.getElementById("dish" + index);
+      slotWin.classList.add("spinning");
+
+      var duration = 900 + index * 350;
+      var interval = setInterval(function() {
+        var randItem = pool[Math.floor(Math.random() * pool.length)];
+        catEl.textContent = randItem.cat;
+        dishEl.textContent = randItem.name;
+        if (index === 0) playTick();
+      }, 65);
+
+      setTimeout(function() {
+        clearInterval(interval);
+        slotWin.classList.remove("spinning");
+        catEl.textContent = finalThree[index].cat;
+        dishEl.textContent = finalThree[index].name;
+
+        if (index === 2) {
+          isSpinning = false;
+          spinBtn.disabled = false;
+          spinBtn.textContent = "🎰 不滿意？再轉一次！";
+          machineBox.classList.add("win-glow");
+          playWin();
+          launchConfetti();
+          renderChoiceButtons(finalThree);
+        }
+      }, duration);
+    });
+  });
 </script>
 </body>
 </html>
