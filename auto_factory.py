@@ -11,15 +11,6 @@ dist_input = os.environ.get("TARGET_DIST", "ALL").strip()
 
 client = genai.Client(api_key=api_key)
 
-# 2026 支援免費版的高精準模型備援清單（純文字模式，不消耗 Google 聯網搜尋額度）
-CANDIDATE_MODELS = [
-    "gemini-3.5-flash-lite",
-    "gemini-3-flash-preview",
-    "gemini-3.1-flash-lite",
-    "gemini-3.6-flash",
-    "gemini-3.8-flash",
-]
-
 CITY_DISTRICTS = {
     "基隆市": ["仁愛區", "信義區", "中正區", "中山區", "安樂區", "暖暖區", "七堵區"],
     "台北市": ["中正區", "大同區", "中山區", "松山區", "大安區", "萬華區", "信義區", "士林區", "北投區", "內湖區", "南港區", "文山區"],
@@ -45,107 +36,106 @@ CITY_DISTRICTS = {
     "連江縣": ["南竿鄉", "北竿鄉", "莒光鄉", "東引鄉"]
 }
 
+CANDIDATE_MODELS = [
+    "gemini-3.5-flash-lite",
+    "gemini-3-flash-preview",
+    "gemini-3.1-flash-lite",
+    "gemini-3.6-flash",
+    "gemini-3.8-flash",
+]
+
 CATEGORIES = ["人氣小吃", "台味合菜", "鍋物燒烤", "異國美饌", "咖啡午茶"]
 
 def get_short_name(d):
     return d if len(d) == 2 else re.sub(r'(區|鄉|鎮|市)$', '', d)
 
-def clean_and_parse_json(raw_text):
-    text = raw_text.strip()
-    text = re.sub(r"^```(?:json)?\s*", "", text)
-    text = re.sub(r"\s*```$", "", text)
-    match = re.search(r"\{[\s\S]*\}", text)
-    if match:
-        text = match.group(0)
-    return json.loads(text)
-
-def call_gemini_pure_text(prompt, tag=""):
+def call_gemini_json(prompt_text, label=""):
     for model_name in CANDIDATE_MODELS:
-        for attempt in range(1, 3):
+        for attempt in range(2):
             try:
-                # 純文字高精準模式：移除 GoogleSearch 工具，完全不消耗每日聯網搜尋配額
-                # 並啟用原生 JSON 輸出結構保證
                 response = client.models.generate_content(
                     model=model_name,
-                    contents=prompt,
+                    contents=prompt_text,
                     config=types.GenerateContentConfig(
                         response_mime_type="application/json",
-                        temperature=0.2,
+                        temperature=0.3,
                     ),
                 )
-                return clean_and_parse_json(response.text)
+                raw = response.text.strip()
+                raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.IGNORECASE).strip()
+                return json.loads(raw)
             except Exception as e:
                 err_str = str(e)
-                print(f"⚠️ [{tag} | {model_name}] 第 {attempt} 次嘗試失敗: {err_str[:160]}")
+                print(f"⚠️ [{label}] 模型 {model_name} 第 {attempt+1} 次嘗試失敗: {err_str[:160]}")
+                if "404" in err_str or "NOT_FOUND" in err_str:
+                    break
                 if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
-                    print(f"⏳ 偵測到速率限制，自動切換模型或冷卻 15 秒...")
                     time.sleep(15)
-                    break  # 直接跳到下一個模型試試
-                elif "404" in err_str or "NOT_FOUND" in err_str:
-                    break  # 模型不存在直接換下一個
-                time.sleep(5)
-    raise RuntimeError(f"[{tag}] 所有候選模型皆無法取得資料")
+                else:
+                    time.sleep(3)
+    raise RuntimeError(f"[{label}] 所有模型皆無法取得有效 JSON 資料")
 
-def fetch_areas(c, d):
-    prompt = f"""
-你是台灣在地地理與美食資料庫專家。請根據你所掌握的真實台灣地理知識，列出「{c}{d}」9 個真實存在的在地商圈、老街、市場、車站或知名地標名稱。
-要求：
-1. 每個名稱字數為 4~8 個中文字。
-2. 必須為「{c}{d}」境內真實地名，嚴禁杜撰。
-3. 直接輸出 JSON 物件：{{"areas": ["商圈1", "商圈2", ..., "商圈9"]}}
+def build_areas_prompt(c, d):
+    return f"""你是台灣在地美食地圖資料庫專家。請為「{c}{d}」列出 9 個真實存在的在地商圈、老街、市場、車站或知名地標名稱（每個名稱字數 4~8 字）。
+請輸出合法 JSON 物件，格式如下：
+{{"areas": ["商圈1", "商圈2", "商圈3", "商圈4", "商圈5", "商圈6", "商圈7", "商圈8", "商圈9"]}}
 """
-    res = call_gemini_pure_text(prompt, f"{c}{d}-商圈")
-    areas = res.get("areas", [])
+
+def build_category_prompt(c, d, cat, areas, existing_names):
+    exclude_str = "、".join(existing_names[-30:]) if existing_names else "無"
+    return f"""你是台灣在地美食地圖資料庫專家。請為「{c}{d}」的「{cat}」分類，精選 20 家真實存在且仍在營業的餐廳或美食店家。
+
+【嚴格規範】：
+1. 嚴禁虛構店名（禁止出現「無名、路邊攤、某路傳統XX」等拼湊假店名），每家都必須是 Google 地圖上真實登記的店家或連鎖門市。
+2. 不可與已收錄店家重複（排除：{exclude_str}）。
+3. 每家店必須包含以下欄位：
+   - `shop`：真實店名
+   - `addr`：位於「{c}{d}」的真實完整街道地址（必須包含路名與門牌號碼，例如「{c}{d}XX路XX號」）
+   - `cat`：固定填寫 "{cat}"
+   - `area`：從以下 9 個商圈中擇一填入：{json.dumps(areas, ensure_ascii=False)}
+   - `open`：營業開始時間（24小時制小數，例如 11.0）
+   - `close`：營業結束時間（24小時制小數，例如 21.5）
+   - `vip`：false
+   - `w`：1
+   - `dishes`：剛好 5 道該店招牌菜色或飲品陣列
+
+請輸出合法 JSON 物件，格式如下：
+{{"shops": [ ...共 20 家... ]}}
+"""
+
+def generate_data(c, d):
+    print(f"🔍 正在取得「{c}{d}」的 9 大在地商圈...")
+    area_res = call_gemini_json(build_areas_prompt(c, d), label=f"{c}{d}-商圈")
+    areas = area_res.get("areas", [])
     if len(areas) < 9:
         areas = (areas + [f"{get_short_name(d)}美食圈"] * 9)[:9]
-    return areas[:9]
 
-def fetch_category_shops(c, d, cat, areas, existing_names):
-    avoid_list = "、".join(list(existing_names)[:40]) if existing_names else "無"
-    prompt = f"""
-你是台灣在地美食地圖資料庫專家。請根據你所掌握的真實台灣餐飲資料庫，為「{c}{d}」精選 20 家屬於「{cat}」分類、知名且長期穩定營運的真實餐廳或店家。
+    all_shops = []
+    seen_names = set()
 
-【極重要真實性與地址規範】：
-1. **嚴禁虛構與拼湊**：絕對禁止出現「無名、路邊攤、某路傳統XX」等拼湊假店名，每家店都必須是台灣地圖上真實登記的店家。
-2. **偏鄉小鎮真實性原則**：若「{c}{d}」當地獨立名店不足 20 家，請優先收錄該鄉鎮真實存在的連鎖餐飲門市（如八方雲集、三媽臭臭鍋、五十嵐、清心福全、路易莎咖啡、星巴克、麥當勞、肯德基、摩斯漢堡、必勝客、達美樂、悟饕池上飯包、正忠排骨飯、四海遊龍、鮮茶道、迷客夏、CoCo都可等）以及老街／車站／市場周邊真實老店。
-3. **強制填寫完整真實路名地址 (`addr`)**：每家店必須包含 `addr` 欄位，填寫該店位於「{c}{d}」的真實街道名稱與門牌號碼（格式必須以「{c}{d}」開頭，例如「{c}{d}XX路XX號」），讓 Google 地圖導航能精準定位。
-4. **不可與以下已收錄店家重複**：{avoid_list}
-
-【JSON 輸出格式】：
-輸出合法 JSON 物件，包含 `shops` 陣列（剛好 20 筆）：
-{{
-  "shops": [
-    {{
-      "shop": "真實店名",
-      "addr": "{c}{d}真實路名與門牌號碼",
-      "cat": "{cat}",
-      "area": "從 {json.dumps(areas, ensure_ascii=False)} 中選一個最接近的商圈",
-      "open": 11.0,
-      "close": 21.5,
-      "vip": false,
-      "w": 1,
-      "dishes": ["招牌菜1", "招牌菜2", "招牌菜3", "招牌菜4", "招牌菜5"]
-    }}
-  ]
-}}
-"""
-    for retry in range(1, 4):
-        res = call_gemini_pure_text(prompt, f"{c}{d}-{cat}-第{retry}輪")
-        raw_shops = res.get("shops", [])
-        valid_shops = []
+    for cat in CATEGORIES:
+        print(f"🍽️ 正在生成「{c}{d} - {cat}」20 家真實店家...")
+        cat_res = call_gemini_json(
+            build_category_prompt(c, d, cat, areas, list(seen_names)),
+            label=f"{c}{d}-{cat}"
+        )
+        raw_shops = cat_res.get("shops", [])
+        valid_cat_shops = []
         for s in raw_shops:
             name = str(s.get("shop", "")).strip()
             addr = str(s.get("addr", "")).strip()
-            if not name or "無名" in name or name in existing_names:
+            if not name or "無名" in name or name in seen_names:
                 continue
             if not addr:
                 addr = f"{c}{d}"
             elif not addr.startswith(c):
                 addr = f"{c}{d}{addr}" if not addr.startswith(d) else f"{c}{addr}"
             dishes = s.get("dishes", [])
-            if not isinstance(dishes, list) or len(dishes) < 5:
-                dishes = (list(dishes) + ["招牌人氣餐點", "主廚推薦", "在地經典口味", "人氣必點", "特色風味餐"])[:5]
-            valid_shops.append({
+            if not isinstance(dishes, list) or len(dishes) == 0:
+                dishes = ["招牌特餐", "人氣主食", "經典小菜", "主廚推薦", "特製飲品"]
+            dishes = (dishes + ["招牌推薦"] * 5)[:5]
+
+            cleaned = {
                 "shop": name,
                 "addr": addr,
                 "cat": cat,
@@ -154,38 +144,26 @@ def fetch_category_shops(c, d, cat, areas, existing_names):
                 "close": float(s.get("close", 21.0)),
                 "vip": False,
                 "w": 1,
-                "dishes": dishes[:5]
-            })
-            existing_names.add(name)
-            if len(valid_shops) == 20:
+                "dishes": dishes,
+            }
+            seen_names.add(name)
+            valid_cat_shops.append(cleaned)
+            if len(valid_cat_shops) >= 20:
                 break
-        if len(valid_shops) >= 15:
-            while len(valid_shops) < 20:
-                clone = dict(valid_shops[len(valid_shops) % len(valid_shops)])
-                valid_shops.append(clone)
-            return valid_shops[:20]
-        time.sleep(6)
-    raise RuntimeError(f"[{c}{d}-{cat}] 連續 3 輪無法取得足夠的真實店家資料")
 
-def generate_data(c, d):
-    print(f"🔍 正在建立「{c}{d}」的 9 大在地商圈...")
-    areas = fetch_areas(c, d)
-    time.sleep(8)
-    all_shops = []
-    existing_names = set()
-    for cat in CATEGORIES:
-        print(f"🍽️ 正在抓取「{c}{d} - {cat}」20 家真實店家...")
-        cat_shops = fetch_category_shops(c, d, cat, areas, existing_names)
-        all_shops.extend(cat_shops)
-        time.sleep(8)
-    return {"areas": areas, "shops": all_shops}
+        if len(valid_cat_shops) < 10:
+            raise ValueError(f"{c}{d} 的 {cat} 有效店家不足（僅 {len(valid_cat_shops)} 家）")
+
+        all_shops.extend(valid_cat_shops)
+        time.sleep(4)
+
+    return {"areas": areas[:9], "shops": all_shops}
 
 def build_from_golden_template(c, d, sn, areas, shops):
     tpl_path = os.path.join("SpinLife 轉生活", "01_食_每日美味館", "台中市", "北屯區", "北屯百大美食拉霸機.html")
     with open(tpl_path, "r", encoding="utf-8") as f:
         html = f.read()
 
-    # 1. 替換 9 個在地商圈名稱（精準對應北屯樣板的 9 個席位釋出標題）
     old_areas = [
         "崇德路美食圈", "昌平路商圈", "水湳市場周邊", "松竹車站商圈",
         "大坑風景區", "東山路美食帶", "北屯一點利市場", "洲際棒球場周邊", "四張犁夜市商圈"
@@ -193,20 +171,16 @@ def build_from_golden_template(c, d, sn, areas, shops):
     for i in range(min(9, len(areas))):
         html = html.replace(f'<div class="ad-title">{old_areas[i]}</div>', f'<div class="ad-title">{areas[i]}</div>')
 
-    # 2. 替換完整 100 家餐廳資料（含真實地址 addr）
-    shops_js = "const shopsV6 = [
-" + ",
-".join([f"  {json.dumps(s, ensure_ascii=False)}" for s in shops]) + "
-];"
+    nl = chr(10)
+    shops_lines = [f"  {json.dumps(s, ensure_ascii=False)}" for s in shops]
+    shops_js = "const shopsV6 = [" + nl + ("," + nl).join(shops_lines) + nl + "];"
     html = re.sub(r"const shopsV6 = \[[\s\S]*?\];", lambda _: shops_js, html, count=1)
 
-    # 3. 升級導航搜尋參數：優先使用「真實地址 addr + 店名」，讓 Google 地圖 100% 精準定位
     html = html.replace(
         "encodeURIComponent(`台中市北屯區 ${chosen.shop}`)",
         "encodeURIComponent((chosen.addr ? chosen.addr + ' ' : '台中市北屯區 ') + chosen.shop)"
     )
 
-    # 4. 替換縣市、行政區與按鈕簡稱（完全保留北屯樣板的版面與防縮寫地圖語法）
     html = html.replace("台中市北屯區", f"{c}{d}")
     html = html.replace("北屯創始席位", f"{sn}創始席位")
     html = html.replace("北屯好店", f"{sn}好店")
@@ -234,8 +208,8 @@ if __name__ == "__main__":
                 with open(filepath, "w", encoding="utf-8") as f:
                     f.write(html)
                 print(f"✅ 成功存檔：{filepath}")
-                time.sleep(10)
+                time.sleep(8)
             except Exception as e:
                 print(f"⚠️ {c_name}{d} 跳過並繼續下一區：{e}")
-                time.sleep(10)
+                time.sleep(8)
                 continue
