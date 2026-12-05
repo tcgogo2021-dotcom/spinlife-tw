@@ -444,9 +444,9 @@
       });
       choicePanel.style.display = "none";
     });
-    // 動態生成「想吃哪一種？」三個 Google 地圖直達按鈕（防前端過濾器自動改寫網址）
+    // 動態生成「想吃哪一種？」三個 Google 地圖直達按鈕（防網址自動縮寫破解版）
     function renderChoiceButtons(selectedItems) {
-      var baseUrl = "https:" + "https://google.com" + "/maps/search/?api=1&query=";
+      var baseUrl = "https:" + "//www.google.com" + "/maps/search/?api=1&query=";
       var html = "";
       for (var i = 0; i < selectedItems.length; i++) {
         var item = selectedItems[i];
