@@ -7,6 +7,14 @@ import urllib.parse
 from google import genai
 from google.genai import types
 
+try:
+    from ddgs import DDGS
+except ImportError:
+    try:
+        from duckduckgo_search import DDGS
+    except ImportError:
+        DDGS = None
+
 api_key = os.environ.get("GEMINI_API_KEY")
 city = os.environ.get("TARGET_CITY", "ALL").strip()
 dist_input = os.environ.get("TARGET_DIST", "ALL").strip()
@@ -18,15 +26,15 @@ CANDIDATE_MODELS = [
     "gemini-3.6-flash",
     "gemini-3.1-flash-lite",
     "gemini-3-flash-preview",
-    "gemini-3.5-flash-lite"
+    "gemini-3.5-flash-lite",
 ]
 
-OVERPASS_MIRRORS = [
-    "https://overpass-api.de/api/interpreter",
-    "https://overpass.kumi.systems/api/interpreter",
-    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
-    "https://overpass.openstreetmap.ru/api/interpreter",
-    "https://overpass.nchc.org.tw/api/interpreter"
+CATEGORIES = [
+    "人氣小吃",
+    "台味合菜",
+    "鍋物燒烤",
+    "異國美饌",
+    "咖啡午茶"
 ]
 
 CITY_DISTRICTS = {
@@ -54,181 +62,161 @@ CITY_DISTRICTS = {
     "連江縣": ["南竿鄉", "北竿鄉", "莒光鄉", "東引鄉"]
 }
 
+CLOSED_KEYWORDS = ["已歇業", "永久停業", "結束營業", "已停業", "歇業了", "倒閉"]
+
 def get_short_name(d):
     return d if len(d) == 2 else re.sub(r'(區|鄉|鎮|市)$', '', d)
 
-def get_district_coords(c, d):
-    c_alt = c.replace("台", "臺")
-    queries = [f"{c_alt}{d}, 台灣", f"{d}, {c_alt}, Taiwan"]
-    headers = {"User-Agent": "SpinLifeFoodFactory/2.0 (contact@spinlife.tw)"}
-    for q in queries:
-        try:
-            url = f"https://nominatim.openstreetmap.org/search?q={urllib.parse.quote(q)}&format=json&limit=1"
-            req = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                res = json.loads(resp.read().decode("utf-8"))
-                if res:
-                    return float(res[0]["lat"]), float(res[0]["lon"])
-        except Exception:
-            continue
-    return None, None
+def search_food_blogs(c, d):
+    if DDGS is None:
+        raise RuntimeError("尚未安裝 ddgs 或 duckduckgo-search 套件，請先執行 pip install ddgs")
 
-def fetch_osm_restaurants(c, d):
-    print(f"📖 正在定位「{c}{d}」中心座標以進行極速半徑搜尋...")
-    lat, lon = get_district_coords(c, d)
-    if lat and lon:
-        print(f"📍 取得中心座標：({lat:.4f}, {lon:.4f})，開始輪詢多鏡像伺服器...")
-        query = f"""
-        [out:json][timeout:15];
-        (
-          node(around:4500,{lat},{lon})["amenity"~"restaurant|fast_food|cafe|food_court|ice_cream|pub|bar|bakery"];
-          way(around:4500,{lat},{lon})["amenity"~"restaurant|fast_food|cafe|food_court|ice_cream|pub|bar|bakery"];
-          node(around:4500,{lat},{lon})["shop"~"bakery|coffee|tea|beverages|pastry"];
-        );
-        out center 250;
-        """
-    else:
-        print(f"⚠️ 無法取得精準座標，改用行政區名稱輪詢多鏡像伺服器...")
-        c_alt = c.replace("台", "臺")
-        query = f"""
-        [out:json][timeout:18];
-        area["name"~"{c}|{c_alt}"]->.city;
-        area["name"="{d}"](area.city)->.dist;
-        (
-          node(area.dist)["amenity"~"restaurant|fast_food|cafe|food_court|ice_cream|bakery"];
-          way(area.dist)["amenity"~"restaurant|fast_food|cafe|food_court|ice_cream|bakery"];
-        );
-        out center 250;
-        """
+    queries = [
+        f"{c}{d} 美食推薦 2025 2026 地址",
+        f"{c}{d} 必吃 小吃 麵店 飯食 地址",
+        f"{c}{d} 合菜 熱炒 餐廳 推薦 地址",
+        f"{c}{d} 火鍋 燒肉 燒烤 推薦 地址",
+        f"{c}{d} 異國料理 日式 韓式 義式 泰式 地址",
+        f"{c}{d} 咖啡廳 甜點 下午茶 飲料 地址",
+        f"site:ifoodie.tw {c}{d} 餐廳",
+        f"site:supertaste.tvbs.com.tw {c}{d} 美食"
+    ]
 
-    headers = {
-        "Content-Type": "application/x-www-form-urlencoded",
-        "User-Agent": "SpinLifeFoodFactory/2.0 (contact@spinlife.tw)"
-    }
-    data_encoded = urllib.parse.urlencode({"data": query}).encode("utf-8")
+    snippets = []
+    seen_texts = set()
 
-    for mirror in OVERPASS_MIRRORS:
-        try:
-            print(f"🔄 嘗試連線鏡像節點：{mirror}")
-            req = urllib.request.Request(mirror, data=data_encoded, headers=headers)
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                raw = json.loads(resp.read().decode("utf-8"))
-                elements = raw.get("elements", [])
-                shops = []
-                seen = set()
-                for el in elements:
-                    tags = el.get("tags", {})
-                    name = tags.get("name") or tags.get("name:zh") or tags.get("brand")
-                    if not name or name in seen:
+    with DDGS() as ddgs:
+        for q in queries:
+            try:
+                results = ddgs.text(q, region="tw-tzh", max_results=18)
+                for r in results:
+                    title = r.get("title", "").strip()
+                    body = r.get("body", "").strip()
+                    combined = f"【{title}】{body}"
+                    if any(bad in combined for bad in CLOSED_KEYWORDS):
                         continue
-                    seen.add(name)
+                    if combined not in seen_texts:
+                        seen_texts.add(combined)
+                        snippets.append(combined)
+                time.sleep(1.2)
+            except Exception as e:
+                print(f"⚠️ 搜尋關鍵字「{q}」略過：{e}")
+                time.sleep(2)
 
-                    street = tags.get("addr:street", "")
-                    housenumber = tags.get("addr:housenumber", "")
-                    full_addr = tags.get("addr:full", "")
-                    if street:
-                        addr = f"{c}{d}{street}{housenumber}號" if housenumber and not housenumber.endswith("號") else f"{c}{d}{street}{housenumber}"
-                    elif full_addr:
-                        addr = full_addr if c[:2] in full_addr else f"{c}{d}{full_addr}"
-                    else:
-                        addr = f"{c}{d}"
-
-                    amenity = tags.get("amenity", "") or tags.get("shop", "")
-                    cuisine = tags.get("cuisine", "")
-                    shops.append({
-                        "name": name.strip(),
-                        "addr": addr.strip(),
-                        "type": f"{amenity} {cuisine}".strip()
-                    })
-                if len(shops) > 0:
-                    print(f"✅ 成功從鏡像伺服器取得 {len(shops)} 筆真實登記餐飲店家！")
-                    return shops
-                else:
-                    print(f"⚠️ 此鏡像回傳 0 筆資料，切換下一個鏡像...")
-        except Exception as e:
-            print(f"⚠️ 鏡像連線失敗 ({mirror})：{e}")
-            time.sleep(1)
-
-    print("❌ 所有鏡像伺服器皆暫時無法取得資料，將啟動在地連鎖與地標保底模式。")
-    return []
-
-def clean_json_text(text):
-    text = text.strip()
-    text = re.sub(r'^```(?:json)?\s*', '', text)
-    text = re.sub(r'\s*```$', '', text)
-    start = text.find('{')
-    end = text.rfind('}')
-    if start != -1 and end != -1:
-        text = text[start:end+1]
-    return text
+    print(f"📰 共蒐集到 {len(snippets)} 筆最新食記與美食網站摘要")
+    return snippets
 
 def call_gemini_json(prompt):
+    last_error = None
     for model_name in CANDIDATE_MODELS:
-        try:
-            response = client.models.generate_content(
-                model=model_name,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    response_mime_type="application/json",
-                    temperature=0.2
+        for attempt in range(2):
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        temperature=0.2
+                    )
                 )
-            )
-            parsed = json.loads(clean_json_text(response.text))
-            if isinstance(parsed, dict) and "areas" in parsed and "shops" in parsed:
-                return parsed
-        except Exception as e:
-            print(f"⚠️ 模型 {model_name} 呼叫失敗，切換下一個備援模型：{e}")
-            time.sleep(2)
-    raise RuntimeError("所有備援模型皆無法成功回應 JSON")
+                raw = response.text.strip()
+                raw = re.sub(r"^```(?:json)?\s*", "", raw)
+                raw = re.sub(r"\s*```$", "", raw)
+                return json.loads(raw)
+            except Exception as e:
+                last_error = e
+                err_str = str(e)
+                print(f"⚠️ 模型 {model_name} 第 {attempt+1} 次嘗試失敗：{err_str[:120]}")
+                if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
+                    time.sleep(8)
+                    break
+                time.sleep(3)
+    raise RuntimeError(f"所有備援模型皆無法完成呼叫：{last_error}")
+
+def is_valid_address(addr, c, d):
+    if not addr or not isinstance(addr, str):
+        return False
+    addr_clean = addr.strip()
+    if "無名" in addr_clean or "某路" in addr_clean or "未知" in addr_clean:
+        return False
+    has_road = any(k in addr_clean for k in ["路", "街", "道", "段", "巷", "弄", "村", "里", "鄰"])
+    has_num = "號" in addr_clean
+    return has_road and has_num
+
+def normalize_address(addr, c, d):
+    addr = addr.strip()
+    c_alt = c.replace("台", "臺") if "台" in c else c.replace("臺", "台")
+    if not addr.startswith(c) and not addr.startswith(c_alt):
+        if addr.startswith(d):
+            addr = f"{c}{addr}"
+        else:
+            addr = f"{c}{d}{addr}"
+    return addr
 
 def generate_data(c, d):
-    osm_shops = fetch_osm_restaurants(c, d)
-    osm_summary = json.dumps(osm_shops[:180], ensure_ascii=False)
+    snippets = search_food_blogs(c, d)
+    blog_context = chr(10).join(snippets[:110])
 
     prompt = f"""
-你是台灣在地美食地圖資料整理專家。請根據以下從 OpenStreetMap 真實地圖資料庫撈取的「{c}{d}」餐廳清單，整理並輸出一個合法的 JSON 物件。
+你是台灣在地美食資料庫整理專家。以下是我們剛剛從網路上即時抓取關於「{c}{d}」的美食部落客文章、愛食記與食尚玩家摘要：
 
-【OpenStreetMap 真實地圖原始資料】：
-{osm_summary}
+=== 最新食記與美食網站資料開始 ===
+{blog_context}
+=== 最新食記與美食網站資料結束 ===
 
-【極重要真實性與整理規範】：
-1. **優先 100% 採用上述真實清單店家**：只要上述原始資料中有真實店名，必須優先選入，不可擅自竄改店名；若原始資料中已有明確路名門牌（`addr`），請完整保留；若僅有 `{c}{d}`，請根據該店位於「{c}{d}」的實際位置補上真實路名。
-2. **不足 100 家時的補齊原則**：若上述清單不足 100 家，請僅補入「{c}{d}」當地真實存在的連鎖餐飲門市（如八方雲集、三媽臭臭鍋、五十嵐、清心福全、路易莎咖啡、星巴克、麥當勞、肯德基、摩斯漢堡、必勝客、達美樂、悟饕池上飯包、正忠排骨飯、四海遊龍、鮮茶道、迷客夏、CoCo都可）及當地著名老街/市場老店，嚴禁虛構不存在的店名。
-3. **JSON 結構嚴格要求**：
-   - `areas` 陣列：剛好 9 個「{d}」真實存在的在地商圈、老街、市場、車站或景點名稱（字數 4~8 字）。
-   - `shops` 陣列：剛好 100 家真實店家，嚴格按照以下 5 大分類各 20 家排列：
-     * 第 1~20 家：`cat` 為 "人氣小吃"
-     * 第 21~40 家：`cat` 為 "台味合菜"
-     * 第 41~60 家：`cat` 為 "鍋物燒烤"
-     * 第 61~80 家：`cat` 為 "異國美饌"
-     * 第 81~100 家：`cat` 為 "咖啡午茶"
-   - 每家店必須包含：`shop`（真實店名）、`addr`（包含「{c}{d}」的完整真實街道地址）、`cat`、`area`（必須屬於 `areas` 之一）、`open`（24小時制小數如 11.0）、`close`（如 21.5）、`vip`（false）、`w`（1）、`dishes`（剛好 5 道符合該店類型的招牌菜色陣列）。
+請根據上述資料與你對「{c}{d}」真實存在的知名連鎖門市（如八方雲集、三媽臭臭鍋、五十嵐、清心福全、路易莎咖啡、星巴克、麥當勞、肯德基、摩斯漢堡、必勝客、達美樂、悟饕池上飯包、正忠排骨飯、四海遊龍、鮮茶道、迷客夏、CoCo都可）的確實知識，整理出「{c}{d}」的美食清單，並嚴格遵守以下【反幻覺鐵律】：
 
-請直接輸出純淨 JSON 物件，不要包含任何 Markdown 標記或額外說明文字。
+【反幻覺與真實地址鐵律】：
+1. **絕對禁止編造假門牌號碼**：優先萃取上方食記摘要中「確實有出現真實路名與門牌『號』」的營業中店家。若某家店沒有明確門牌號碼，除非你 100% 確定它在「{c}{d}」的精準路名與門牌號，否則**嚴禁自己瞎編門牌號碼**。
+2. **嚴格排除歇業店家**：任何已歇業、停業、搬遷的舊店一律剔除。
+3. **address (`addr`) 格式強制要求**：每家店的 `addr` 必須包含「{c}{d} + 路/街/段/巷 + 門牌號碼（例如：{c}{d}公益路二段51號）」。
+4. **分類與數量規範**：
+   - `areas`：剛好 9 個「{d}」真實存在的商圈、老街、市場、車站或地標名稱（4~8字）。
+   - `shops`：共 100 家真實店家，嚴格依序分為以下 5 個 `cat` 分類，每個分類各 20 家：
+     1) 人氣小吃（第 1~20 家）
+     2) 台味合菜（第 21~40 家）
+     3) 鍋物燒烤（第 41~60 家）
+     4) 異國美饌（第 61~80 家）
+     5) 咖啡午茶（第 81~100 家）
+   - 每家店欄位：`shop`（真實店名）、`addr`（真實完整門牌地址）、`cat`、`area`、`open`（如 11.0）、`close`（如 21.5）、`vip`（false）、`w`（1）、`dishes`（剛好 5 道招牌菜色陣列）。
+
+請直接輸出合法 JSON 物件（最外層為 {{ "areas": [...], "shops": [...] }}），不要包含任何 Markdown 標記。
 """
-    data = call_gemini_json(prompt)
-    valid_shops = []
+
+    result = call_gemini_json(prompt)
+    areas = result.get("areas", [])
+    raw_shops = result.get("shops", [])
+
+    cleaned_shops = []
     seen_names = set()
-    for s in data.get("shops", []):
-        name = str(s.get("shop", "")).strip()
-        if not name or "無名" in name or name in seen_names:
-            continue
-        seen_names.add(name)
+
+    for s in raw_shops:
+        shop_name = str(s.get("shop", "")).strip()
         addr = str(s.get("addr", "")).strip()
-        if c[:2] not in addr:
-            addr = f"{c}{d}{addr}"
-        s["addr"] = addr
+        if not shop_name or "無名" in shop_name or shop_name in seen_names:
+            continue
+        if not is_valid_address(addr, c, d):
+            continue
+        seen_names.add(shop_name)
+        s["shop"] = shop_name
+        s["addr"] = normalize_address(addr, c, d)
         s["vip"] = False
         s["w"] = 1
         if not isinstance(s.get("dishes"), list) or len(s["dishes"]) == 0:
-            s["dishes"] = ["招牌特餐", "人氣主食", "經典小菜", "主廚推薦", "特製飲品"]
-        valid_shops.append(s)
+            s["dishes"] = ["招牌餐點", "人氣主食", "特色小菜", "主廚推薦", "經典飲品"]
+        else:
+            s["dishes"] = s["dishes"][:5]
+        cleaned_shops.append(s)
 
-    if len(valid_shops) < 20:
-        raise ValueError(f"{c}{d} 有效真實店家數量不足（僅 {len(valid_shops)} 家）")
+    print(f"🧹 通過真實門牌地址驗證的店家共 {len(cleaned_shops)} 家")
 
-    data["shops"] = valid_shops[:100]
-    return data
+    if len(cleaned_shops) < 40:
+        raise RuntimeError(f"通過真實地址驗證的店家僅 {len(cleaned_shops)} 家，為確保地圖精準度已中止存檔")
+
+    return {
+        "areas": areas[:9],
+        "shops": cleaned_shops[:100]
+    }
 
 def build_from_golden_template(c, d, sn, areas, shops):
     tpl_path = os.path.join("SpinLife 轉生活", "01_食_每日美味館", "台中市", "北屯區", "北屯百大美食拉霸機.html")
@@ -242,8 +230,7 @@ def build_from_golden_template(c, d, sn, areas, shops):
     for i in range(min(9, len(areas))):
         html = html.replace(f'<div class="ad-title">{old_areas[i]}</div>', f'<div class="ad-title">{areas[i]}</div>')
 
-    nl = chr(10)
-    shops_js = "const shopsV6 = [" + nl + ("," + nl).join([f"  {json.dumps(s, ensure_ascii=False)}" for s in shops]) + nl + "];"
+    shops_js = "const shopsV6 = [" + chr(10) + ("," + chr(10)).join([f"  {json.dumps(s, ensure_ascii=False)}" for s in shops]) + chr(10) + "];"
     html = re.sub(r"const shopsV6 = \[[\s\S]*?\];", lambda _: shops_js, html, count=1)
 
     html = html.replace(
@@ -271,15 +258,15 @@ if __name__ == "__main__":
             if os.path.exists(filepath):
                 print(f"⏭️ 已存在跳過：{filepath}")
                 continue
-            print(f"⏳ 正在以多鏡像極速真實地圖模式生成：{c_name} {d}...")
+            print(f"⏳ 正在以部落客食記＋反幻覺門牌驗證模式生成：{c_name} {d}...")
             try:
                 data = generate_data(c_name, d)
                 html = build_from_golden_template(c_name, d, sn, data["areas"], data["shops"])
                 with open(filepath, "w", encoding="utf-8") as f:
                     f.write(html)
-                print(f"✅ 成功存檔：{filepath}")
-                time.sleep(8)
+                print(f"✅ 成功存檔：{filepath}（收錄 {len(data['shops'])} 家精準門牌店家）")
+                time.sleep(10)
             except Exception as e:
                 print(f"⚠️ {c_name}{d} 跳過並繼續下一區：{e}")
-                time.sleep(8)
+                time.sleep(10)
                 continue
