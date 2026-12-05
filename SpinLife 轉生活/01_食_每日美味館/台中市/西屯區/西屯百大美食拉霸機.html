@@ -444,12 +444,13 @@
       });
       choicePanel.style.display = "none";
     });
-        // 動態生成「想吃哪一種？」三個 Google 地圖直達按鈕
+     // 動態生成「想吃哪一種？」三個 Google 地圖直達按鈕（防前端過濾器自動改寫網址）
     function renderChoiceButtons(selectedItems) {
+      var baseUrl = "https:" + "https://google.com" + "/maps/search/?api=1&query=";
       var html = "";
       for (var i = 0; i < selectedItems.length; i++) {
         var item = selectedItems[i];
-        var mapUrl = "https://google.com" + encodeURIComponent(item.name);
+        var mapUrl = baseUrl + encodeURIComponent(item.name);
         html += '<a class="map-choice-btn" href="' + mapUrl + '" target="_blank" rel="noopener noreferrer">';
         html += '<span>📍 ' + item.name + '</span>';
         html += '<span class="map-choice-sub">點我找附近店家</span>';
@@ -501,6 +502,4 @@
     });
   </script>
 </body>
-</html>
-
 </html>
