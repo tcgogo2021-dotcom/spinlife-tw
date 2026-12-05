@@ -30,7 +30,7 @@
   /* 三欄主舞台（左5廣告 + 中央拉霸 + 右5廣告） */
   .main-arena { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 6px; width: 100%; max-width: 980px; }
   .ad-column { flex: 0 0 21%; max-width: 180px; min-width: 76px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
-  .ad-slot { flex: 1; background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,215,0,0.5); border-radius: 10px; padding: 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-decoration: none; color: #fff; min-height: 82px; position: relative; overflow: hidden; transition: opacity 0.35s ease, transform 0.2s; }
+  .ad-slot { flex: 1; background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,215,0,0.5); border-radius: 10px; padding: 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-decoration: none; color: #fff; min-height: 82px; position: relative; overflow: hidden; transition: transform 0.2s; }
   .ad-slot:hover { transform: scale(1.02); border-color: #ffd700; }
   .ad-slot.vacant { background: linear-gradient(135deg, #2c1e05, #1a1a2e); }
   .ad-slot img { width: 100%; height: 50px; object-fit: cover; border-radius: 6px; margin-bottom: 3px; }
@@ -91,7 +91,7 @@
 <div class="marquee-wrap">
   <span class="marquee-tag">📢 最新公告</span>
   <div class="marquee-track">
-    <div class="marquee-text" id="marqueeDisplay">🎉 歡迎來到 SpinLife 轉生活！不知道吃什麼？轉出 3 道美食，點擊直接導航離你最近的營業好店！🔥 黃金廣告席位熱烈招商中！</div>
+    <div class="marquee-text" id="marqueeDisplay">🎉 歡迎來到 SpinLife 轉生活！不知道吃什麼？轉出 3 道美食，點擊直接導航離你最近的營業好店！🔥 全台 100 格黃金輪播席位熱烈招商中！</div>
   </div>
 </div>
 
@@ -155,18 +155,16 @@
 <!-- 優先載入後台匯出的設定檔 config.js（若尚未匯出則自動使用下方預設值） -->
 <script src="config.js"></script>
 <script>
-  // 預設設定（當尚未上傳 config.js 或本機尚未設定時使用）
+  // 預設設定：全場 10 格皆為乾淨的黃金招商席位，無任何預設店家名稱
   var defaultConfig = {
     marquee: "🎉 歡迎來到 SpinLife 轉生活！不知道吃什麼？轉出 3 道美食，點擊直接導航離你最近的營業好店！🔥 全台 100 格黃金輪播席位熱烈招商中！",
-    // slots 為 10 個廣告位（0~4 為左側，5~9 為右側），每個廣告位最多可放 10 張輪播廣告
     slots: [
-      [ { img: "VIP1_屋馬燒肉.jpg", title: "屋馬燒肉", sub: "訂位贈私房菜", url: "https://umai.tw" } ],
-      [ { img: "VIP2_藏壽司.jpg", title: "藏壽司", sub: "滿額抽限定扭蛋", url: "https://kurasushi.tw" } ],
-      [], [], [], [], [], [], [], []
+      [], [], [], [], [],
+      [], [], [], [], []
     ]
   };
 
-  // 合併設定來源：優先讀取 localStorage（方便你在同一台電腦預覽）-> 其次讀取 config.js -> 最後使用 defaultConfig
+  // 合併設定來源：優先讀取 localStorage -> 其次讀取 config.js -> 最後使用 defaultConfig
   var activeConfig = defaultConfig;
   if (typeof window.SPINLIFE_CONFIG !== "undefined") {
     activeConfig = window.SPINLIFE_CONFIG;
@@ -260,162 +258,180 @@
     document.getElementById("liveClock").textContent = "🕒 " + hh + ":" + mm;
   }
   updateClock();
-  setInterval(updateClock, 10000);
+  setInterval(updateClock, 15000);
 
-  // Web Audio 合成音效（無需外部音檔）
+  // Web Audio API 擬真拉霸音效（免外部音檔）
   var soundOn = true;
   var audioCtx = null;
+
   function togSnd() {
     soundOn = !soundOn;
     document.getElementById("sndBtn").textContent = soundOn ? "🔊 音效開" : "🔇 音效關";
   }
-  function playTick() {
+
+  function playTone(freq, type, duration, vol) {
     if (!soundOn) return;
     try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
       var osc = audioCtx.createOscillator();
       var gain = audioCtx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(520, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol || 0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start();
-      osc.stop(audioCtx.currentTime + 0.05);
-    } catch (e) {}
-  }
-  function playWin() {
-    if (!soundOn) return;
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      var notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach(function(freq, i) {
-        var osc = audioCtx.createOscillator();
-        var gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.09);
-        gain.gain.setValueAtTime(0.14, audioCtx.currentTime + i * 0.09);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.09 + 0.25);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(audioCtx.currentTime + i * 0.09);
-        osc.stop(audioCtx.currentTime + i * 0.09 + 0.25);
-      });
+      osc.stop(audioCtx.currentTime + duration);
     } catch (e) {}
   }
 
-  // 滿版彩帶特效
-  function launchConfetti() {
-    var canvas = document.getElementById("confettiCanvas");
-    var ctx = canvas.getContext("2d");
+  function playWinFanfare() {
+    if (!soundOn) return;
+    var notes = [523.25, 659.25, 783.99, 1046.50];
+    for (var i = 0; i < notes.length; i++) {
+      (function(idx) {
+        setTimeout(function() {
+          playTone(notes[idx], "triangle", 0.25, 0.12);
+        }, idx * 100);
+      })(i);
+    }
+  }
+
+  // 滿版彩帶慶祝特效
+  var canvas = document.getElementById("confettiCanvas");
+  var ctx = canvas.getContext("2d");
+  var particles = [];
+
+  function resizeCanvas() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    var pieces = [];
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  function launchConfetti() {
+    particles = [];
     var colors = ["#ffd700", "#e94560", "#00b894", "#0984e3", "#ffffff"];
-    for (var i = 0; i < 80; i++) {
-      pieces.push({
+    for (var i = 0; i < 85; i++) {
+      particles.push({
         x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height - canvas.height,
-        w: Math.random() * 8 + 5,
-        h: Math.random() * 6 + 4,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        vy: Math.random() * 3 + 2,
-        vx: Math.random() * 2 - 1,
+        y: -10 - Math.random() * 100,
+        r: 4 + Math.random() * 5,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vx: -2 + Math.random() * 4,
+        vy: 2.5 + Math.random() * 4.5,
         rot: Math.random() * 360
       });
     }
-    var frames = 0;
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      pieces.forEach(function(p) {
-        p.y += p.vy;
-        p.x += p.vx;
-        p.rot += 5;
+    requestAnimationFrame(drawConfetti);
+  }
+
+  function drawConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    var alive = false;
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += 5;
+      if (p.y < canvas.height + 20) {
+        alive = true;
         ctx.save();
         ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot * Math.PI / 180);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4);
         ctx.restore();
-      });
-      frames++;
-      if (frames < 110) {
-        requestAnimationFrame(draw);
-      } else {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
     }
-    draw();
+    if (alive) {
+      requestAnimationFrame(drawConfetti);
+    }
   }
 
-  // 10 格廣告位（每格最多 10 張，每 5 秒自動輪播）
-  var slotIndices = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-  function renderAllAdSlots() {
+  // 左右 10 格廣告位渲染（無跳閃設計：僅在真正有 2 張以上輪播圖時才局部更新）
+  var slideIndex = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  var lineUrl = "https:" + "//lin.ee/9jDwxqQ";
+
+  function buildSingleAdHtml(slotIdx) {
+    var list = (activeConfig.slots && activeConfig.slots[slotIdx]) ? activeConfig.slots[slotIdx] : [];
+    var seatNum = slotIdx + 1;
+    if (!list || list.length === 0) {
+      return '<a class="ad-slot vacant" href="' + lineUrl + '" target="_blank" rel="noopener noreferrer">' +
+             '<div class="ad-badge">🔥 旺鋪招商中</div>' +
+             '<div class="ad-title">黃金席位 #' + seatNum + '</div>' +
+             '<div class="ad-sub">點擊加 LINE 洽談</div>' +
+             '</a>';
+    }
+    var curIdx = slideIndex[slotIdx] % list.length;
+    var ad = list[curIdx];
+    var targetUrl = (ad.url && ad.url.trim() !== "") ? ad.url : lineUrl;
+    var imgHtml = (ad.img && ad.img.trim() !== "") ? '<img src="' + ad.img + '" alt="' + (ad.title || "") + '">' : '';
+    var dotsHtml = list.length > 1 ? '<span class="ad-dots">' + (curIdx + 1) + '/' + list.length + '</span>' : '';
+    return '<a class="ad-slot" href="' + targetUrl + '" target="_blank" rel="noopener noreferrer">' +
+           imgHtml +
+           '<div class="ad-title">' + (ad.title || "特約好店") + '</div>' +
+           '<div class="ad-sub">' + (ad.sub || "") + '</div>' +
+           dotsHtml +
+           '</a>';
+  }
+
+  function initAllAds() {
     var leftCol = document.getElementById("leftAdCol");
     var rightCol = document.getElementById("rightAdCol");
-    leftCol.innerHTML = "";
-    rightCol.innerHTML = "";
-
-    var slotsData = (activeConfig && Array.isArray(activeConfig.slots)) ? activeConfig.slots : [];
-    for (var s = 0; s < 10; s++) {
-      var list = Array.isArray(slotsData[s]) ? slotsData[s].filter(function(ad) { return ad && (ad.title || ad.img); }) : [];
-      var card = document.createElement("a");
-      card.target = "_blank";
-      card.rel = "noopener noreferrer";
-
-      if (list.length === 0) {
-        card.className = "ad-slot vacant";
-        card.href = "https:" + "//lin.ee/9jDwxqQ";
-        card.innerHTML = '<div class="ad-badge">🔥 旺鋪招商中</div><div class="ad-title">黃金席位 #' + (s + 1) + '</div><div class="ad-sub">點擊加LINE洽談</div>';
-      } else {
-        var idx = slotIndices[s] % list.length;
-        var ad = list[idx];
-        card.className = "ad-slot";
-        card.href = ad.url ? ad.url : ("https:" + "//lin.ee/9jDwxqQ");
-        var inner = "";
-        if (ad.img) {
-          inner += '<img src="' + ad.img + '" alt="' + (ad.title || "精選好店") + '" onerror="this.style.display=\'none\'">';
-        } else {
-          inner += '<div class="ad-badge">⭐ 精選推薦</div>';
-        }
-        inner += '<div class="ad-title">' + (ad.title || "特約名店") + '</div>';
-        if (ad.sub) {
-          inner += '<div class="ad-sub">' + ad.sub + '</div>';
-        }
-        if (list.length > 1) {
-          inner += '<div class="ad-dots">' + (idx + 1) + '/' + list.length + '</div>';
-        }
-        card.innerHTML = inner;
-      }
-
-      if (s < 5) {
-        leftCol.appendChild(card);
-      } else {
-        rightCol.appendChild(card);
-      }
+    var leftHtml = "";
+    var rightHtml = "";
+    for (var i = 0; i < 5; i++) {
+      leftHtml += '<div id="adWrap' + i + '" style="flex:1;display:flex;">' + buildSingleAdHtml(i) + '</div>';
     }
+    for (var j = 5; j < 10; j++) {
+      rightHtml += '<div id="adWrap' + j + '" style="flex:1;display:flex;">' + buildSingleAdHtml(j) + '</div>';
+    }
+    leftCol.innerHTML = leftHtml;
+    rightCol.innerHTML = rightHtml;
   }
-  renderAllAdSlots();
+
+  initAllAds();
+
+  // 每 5 秒僅針對「有 2 張以上輪播圖」的席位局部切換，空席位或單張廣告完全不重繪、零跳閃
   setInterval(function() {
-    for (var s = 0; s < 10; s++) {
-      slotIndices[s]++;
+    for (var i = 0; i < 10; i++) {
+      var list = (activeConfig.slots && activeConfig.slots[i]) ? activeConfig.slots[i] : [];
+      if (list.length > 1) {
+        slideIndex[i] = (slideIndex[i] + 1) % list.length;
+        var wrap = document.getElementById("adWrap" + i);
+        if (wrap) {
+          wrap.innerHTML = buildSingleAdHtml(i);
+        }
+      }
     }
-    renderAllAdSlots();
   }, 5000);
 
-  // 拉霸核心遊戲邏輯
+  // 拉霸遊戲核心邏輯
   var categorySelect = document.getElementById("categorySelect");
   var spinBtn = document.getElementById("spinBtn");
+  var machineBox = document.getElementById("machineBox");
   var resultCard = document.getElementById("resultCard");
   var choiceGrid = document.getElementById("choiceGrid");
-  var machineBox = document.getElementById("machineBox");
+
+  var slotsUi = [
+    { win: document.getElementById("slot0"), cat: document.getElementById("cat0"), dish: document.getElementById("dish0") },
+    { win: document.getElementById("slot1"), cat: document.getElementById("cat1"), dish: document.getElementById("dish1") },
+    { win: document.getElementById("slot2"), cat: document.getElementById("cat2"), dish: document.getElementById("dish2") }
+  ];
+
   var isSpinning = false;
 
   function getFilteredPool() {
-    var cat = categorySelect.value;
-    if (cat === "ALL") return foodDatabase;
-    return foodDatabase.filter(function(item) { return item.cat === cat; });
+    var val = categorySelect.value;
+    if (val === "ALL") return foodDatabase;
+    return foodDatabase.filter(function(item) { return item.cat === val; });
   }
 
   function pickThreeUnique(pool) {
@@ -431,14 +447,16 @@
 
   categorySelect.addEventListener("change", function() {
     if (isSpinning) return;
-    var preview = pickThreeUnique(getFilteredPool());
+    var pool = getFilteredPool();
+    var preview = pickThreeUnique(pool);
     for (var i = 0; i < 3; i++) {
-      document.getElementById("cat" + i).textContent = preview[i].cat;
-      document.getElementById("dish" + i).textContent = preview[i].name;
+      slotsUi[i].cat.textContent = preview[i].cat;
+      slotsUi[i].dish.textContent = preview[i].name;
     }
     resultCard.style.display = "none";
   });
 
+  // 防網址縮寫的 Google 地圖一鍵搜尋按鈕
   function renderChoiceButtons(selectedItems) {
     var baseUrl = "https:" + "//www.google.com" + "/maps/search/?api=1&query=";
     var html = "";
@@ -447,7 +465,7 @@
       var mapUrl = baseUrl + encodeURIComponent(item.name);
       html += '<a class="btn-map" href="' + mapUrl + '" target="_blank" rel="noopener noreferrer">';
       html += '<span>📍 ' + item.name + '</span>';
-      html += '<span class="btn-map-sub">找附近正在營業的店</span>';
+      html += '<span class="btn-map-sub">點我找附近店家</span>';
       html += '</a>';
     }
     choiceGrid.innerHTML = html;
@@ -458,7 +476,7 @@
     if (isSpinning) return;
     var pool = getFilteredPool();
     if (pool.length < 3) {
-      alert("此分類菜色不足 3 道，請選擇其他分類！");
+      alert("此分類菜色不足 3 道，請切換其他分類！");
       return;
     }
 
@@ -470,32 +488,31 @@
 
     var finalThree = pickThreeUnique(pool);
 
-    [0, 1, 2].forEach(function(index) {
-      var slotWin = document.getElementById("slot" + index);
-      var catEl = document.getElementById("cat" + index);
-      var dishEl = document.getElementById("dish" + index);
-      slotWin.classList.add("spinning");
-
+    slotsUi.forEach(function(slot, index) {
+      slot.win.classList.add("spinning");
       var duration = 900 + index * 350;
       var interval = setInterval(function() {
         var randItem = pool[Math.floor(Math.random() * pool.length)];
-        catEl.textContent = randItem.cat;
-        dishEl.textContent = randItem.name;
-        if (index === 0) playTick();
+        slot.cat.textContent = randItem.cat;
+        slot.dish.textContent = randItem.name;
+        if (index === 0) {
+          playTone(420 + Math.random() * 180, "sine", 0.04, 0.04);
+        }
       }, 65);
 
       setTimeout(function() {
         clearInterval(interval);
-        slotWin.classList.remove("spinning");
-        catEl.textContent = finalThree[index].cat;
-        dishEl.textContent = finalThree[index].name;
+        slot.win.classList.remove("spinning");
+        slot.cat.textContent = finalThree[index].cat;
+        slot.dish.textContent = finalThree[index].name;
+        playTone(660 + index * 120, "triangle", 0.14, 0.09);
 
         if (index === 2) {
           isSpinning = false;
           spinBtn.disabled = false;
           spinBtn.textContent = "🎰 不滿意？再轉一次！";
           machineBox.classList.add("win-glow");
-          playWin();
+          playWinFanfare();
           launchConfetti();
           renderChoiceButtons(finalThree);
         }
