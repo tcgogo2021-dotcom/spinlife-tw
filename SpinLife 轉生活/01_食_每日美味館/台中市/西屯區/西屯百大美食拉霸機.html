@@ -207,6 +207,7 @@
     font-weight: 800;
     box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
     transition: transform 0.15s;
+    cursor: pointer;
   }
   .map-choice-btn:hover {
     transform: translateY(-2px);
@@ -443,16 +444,20 @@
       });
       choicePanel.style.display = "none";
     });
-    // 動態生成「想吃哪一種？」三個 Google 地圖直達按鈕
+    // 動態生成「想吃哪一種？」三個 Google 地圖直達按鈕（防縮寫標準地圖語法）
     function renderChoiceButtons(selectedItems) {
       choiceGrid.innerHTML = "";
       selectedItems.forEach(item => {
         const btn = document.createElement("a");
         btn.className = "map-choice-btn";
-        // 點擊直接開啟 Google 地圖並依使用者當下定位搜尋該道美食
-        btn.href = `https://google.com{encodeURIComponent(item.name)}`;
+        const mapUrl = `https://google.com{encodeURIComponent(item.name)}`;
+        btn.href = mapUrl;
         btn.target = "_blank";
         btn.rel = "noopener noreferrer";
+        btn.onclick = function(e) {
+          e.preventDefault();
+          window.open(mapUrl, "_blank", "noopener,noreferrer");
+        };
         btn.innerHTML = `
           <span>📍 ${item.name}</span>
           <span class="map-choice-sub">點我找附近店家</span>
