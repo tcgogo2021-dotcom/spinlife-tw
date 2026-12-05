@@ -3,278 +3,69 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SpinLife 轉生活｜西屯美食菜色拉霸機</title>
+<title>SpinLife 轉生活｜台中市西屯區・百大美食拉霸機</title>
 <style>
-  :root {
-    --bg-dark: #0f172a;
-    --card-bg: #1e293b;
-    --gold: #fbbf24;
-    --gold-glow: rgba(251, 191, 36, 0.45);
-    --accent: #f97316;
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
-  }
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-    background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
-    color: var(--text-main);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 24px 16px;
-  }
-  .container {
-    width: 100%;
-    max-width: 680px;
-    background: var(--card-bg);
-    border: 2px solid rgba(251, 191, 36, 0.35);
-    border-radius: 24px;
-    padding: 28px 20px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px var(--gold-glow);
-    text-align: center;
-  }
-  .brand-tag {
-    display: inline-block;
-    background: rgba(251, 191, 36, 0.15);
-    color: var(--gold);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    padding: 4px 14px;
-    border-radius: 999px;
-    border: 1px solid rgba(251, 191, 36, 0.4);
-    margin-bottom: 10px;
-  }
-  h1 {
-    font-size: 26px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    margin-bottom: 6px;
-    background: linear-gradient(to right, #fff, #fde68a);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .subtitle {
-    font-size: 14px;
-    color: var(--text-muted);
-    margin-bottom: 22px;
-  }
-  /* 分類下拉選單區塊 */
-  .filter-box {
-    margin-bottom: 20px;
-    text-align: left;
-  }
-  .filter-label {
-    display: block;
-    font-size: 13px;
-    color: var(--gold);
-    font-weight: 700;
-    margin-bottom: 8px;
-  }
-  select.cat-select {
-    width: 100%;
-    padding: 12px 16px;
-    font-size: 16px;
-    font-weight: 700;
-    color: #fff;
-    background: #0f172a;
-    border: 2px solid rgba(251, 191, 36, 0.5);
-    border-radius: 14px;
-    outline: none;
-    cursor: pointer;
-    appearance: none;
-    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://w3.org' viewBox='0 0 24 24' fill='none' stroke='%23fbbf24' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-    background-repeat: no-repeat;
-    background-position: right 14px center;
-    background-size: 18px;
-  }
-  select.cat-select:focus {
-    border-color: var(--gold);
-    box-shadow: 0 0 12px var(--gold-glow);
-  }
-
-  /* 三格拉霸機螢幕 */
-  .slot-machine {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    background: #090d16;
-    padding: 14px 10px;
-    border-radius: 18px;
-    border: 2px solid #334155;
-    margin-bottom: 20px;
-    box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.85);
-  }
-  .reel {
-    background: linear-gradient(180deg, #1e293b 0%, #0f172a 50%, #1e293b 100%);
-    border: 1.5px solid rgba(251, 191, 36, 0.35);
-    border-radius: 12px;
-    height: 112px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 8px 6px;
-    position: relative;
-    overflow: hidden;
-    transition: transform 0.2s, border-color 0.2s;
-  }
-  .reel.spinning {
-    border-color: var(--accent);
-    box-shadow: 0 0 14px rgba(249, 115, 22, 0.4);
-  }
-  .reel-cat {
-    font-size: 11px;
-    color: var(--gold);
-    background: rgba(251, 191, 36, 0.12);
-    padding: 2px 8px;
-    border-radius: 999px;
-    margin-bottom: 6px;
-  }
-  .reel-dish {
-    font-size: 17px;
-    font-weight: 800;
-    color: #fff;
-    line-height: 1.3;
-    word-break: keep-all;
-  }
-
-  /* 啟動拉桿按鈕 */
-  .spin-btn {
-    width: 100%;
-    padding: 16px;
-    font-size: 19px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    color: #0f172a;
-    background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
-    border: none;
-    border-radius: 16px;
-    cursor: pointer;
-    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
-    transition: transform 0.15s, filter 0.15s;
-  }
-  .spin-btn:hover {
-    filter: brightness(1.06);
-  }
-  .spin-btn:active {
-    transform: scale(0.98);
-  }
-  .spin-btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-
-  /* 三選一 Google 地圖直達區塊 */
-  .choice-panel {
-    display: none;
-    margin-top: 22px;
-    padding: 18px 14px;
-    background: rgba(15, 23, 42, 0.85);
-    border: 1.5px dashed rgba(251, 191, 36, 0.5);
-    border-radius: 16px;
-    animation: fadeIn 0.35s ease;
-  }
-  .choice-title {
-    font-size: 15px;
-    font-weight: 800;
-    color: #fde68a;
-    margin-bottom: 12px;
-  }
-  .choice-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
-  .map-choice-btn {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    padding: 12px 6px;
-    background: linear-gradient(180deg, #10b981 0%, #059669 100%);
-    color: #fff;
-    text-decoration: none;
-    border-radius: 12px;
-    font-size: 14px;
-    font-weight: 800;
-    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
-    transition: transform 0.15s;
-    cursor: pointer;
-  }
-  .map-choice-btn:hover {
-    transform: translateY(-2px);
-  }
-  .map-choice-sub {
-    font-size: 11px;
-    font-weight: 500;
-    opacity: 0.9;
-  }
-
-  /* 保留西屯創始席位廣告區 */
-  .ads-section {
-    margin-top: 28px;
-    padding-top: 20px;
-    border-top: 1px solid #334155;
-    text-align: left;
-  }
-  .ads-header {
-    font-size: 14px;
-    font-weight: 800;
-    color: var(--gold);
-    margin-bottom: 12px;
-    text-align: center;
-  }
-  .ads-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
-  .ad-card {
-    background: #0f172a;
-    border: 1px solid #334155;
-    border-radius: 10px;
-    padding: 10px 8px;
-    text-align: center;
-  }
-  .ad-title {
-    font-size: 12px;
-    font-weight: 700;
-    color: #e2e8f0;
-    margin-bottom: 4px;
-  }
-  .ad-status {
-    font-size: 11px;
-    color: var(--gold);
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  @media (max-width: 480px) {
-    .reel-dish { font-size: 15px; }
-    .choice-grid { grid-template-columns: 1fr; }
-    .ads-grid { grid-template-columns: repeat(2, 1fr); }
-  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
+  body { margin: 0; padding: 12px 6px; background: linear-gradient(135deg, #141424 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+  .top-bar { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 6px; gap: 4px; }
+  .home-btn { background: #ffd700; color: #1a1a2e; font-size: 12px; font-weight: 900; padding: 4px 10px; border-radius: 20px; text-decoration: none; white-space: nowrap; }
+  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; }
+  .snd-btn { background: rgba(255,255,255,0.15); border: 1px solid #ffd700; color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+  .header { text-align: center; margin-bottom: 10px; }
+  .header h1 { margin: 0; font-size: 20px; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.4); }
+  .header p { margin: 3px 0 0; font-size: 11px; color: #b0b8d1; }
+  .main-arena { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 6px; width: 100%; max-width: 960px; }
+  .ad-column { flex: 0 0 21%; max-width: 175px; min-width: 72px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .ad-card { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.4); border-radius: 10px; padding: 6px 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-decoration: none; color: #fff; min-height: 72px; }
+  .ad-title { font-size: 11px; font-weight: bold; line-height: 1.2; margin-bottom: 2px; }
+  .ad-sub { font-size: 9px; color: #ffe066; }
+  .center-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .filter-panel { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 10px; width: 100%; margin-bottom: 10px; }
+  .filter-label { display: block; font-size: 11px; color: #ffe066; font-weight: bold; margin-bottom: 5px; }
+  select { width: 100%; padding: 8px; border-radius: 8px; border: none; background: #fff; color: #1a1a2e; font-size: 13px; font-weight: bold; outline: none; cursor: pointer; }
+  .machine { background: #e94560; padding: 14px 8px; border-radius: 18px; width: 100%; border: 3px solid #ffd700; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+  .machine.win-glow { animation: winPulse 0.6s ease-in-out 3; }
+  @keyframes winPulse { 0%, 100% { box-shadow: 0 0 15px #ffd700; } 50% { box-shadow: 0 0 38px #fff, 0 0 55px #ffd700; } }
+  .slots { display: flex; gap: 5px; background: #0f3460; padding: 10px 6px; border-radius: 10px; }
+  .slot-win { flex: 1; background: #fff; color: #1a1a2e; border-radius: 8px; height: 106px; position: relative; overflow: hidden; box-shadow: inset 0 8px 10px -6px rgba(0,0,0,0.4), inset 0 -8px 10px -6px rgba(0,0,0,0.4); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 18px 4px 4px; text-align: center; }
+  .slot-label { font-size: 9px; color: #fff; background: rgba(15,52,96,0.9); padding: 1px 6px; border-radius: 6px; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-weight: bold; z-index: 5; white-space: nowrap; }
+  .slot-dish { font-size: 13px; font-weight: 900; line-height: 1.25; color: #1a1a2e; word-break: keep-all; }
+  .btn-spin { width: 100%; margin-top: 14px; padding: 14px; font-size: 16px; font-weight: bold; color: #1a1a2e; background: #ffd700; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 0 #b39700; }
+  .btn-spin:active { transform: translateY(2px); box-shadow: 0 2px 0 #b39700; }
+  .btn-spin:disabled { background: #888; box-shadow: none; color: #ccc; cursor: not-allowed; }
+  .result-card { display: none; margin-top: 12px; background: rgba(255,255,255,0.12); border: 1.5px solid #ffd700; border-radius: 12px; padding: 12px; width: 100%; text-align: center; }
+  .result-title { font-size: 13px; font-weight: bold; color: #ffe066; margin-bottom: 8px; }
+  .act-row { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .btn-map { flex: 1; min-width: 90px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; background: #00b894; color: #fff; text-decoration: none; padding: 8px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; box-shadow: 0 3px 0 #00896f; }
+  .btn-map small { font-size: 9px; font-weight: normal; opacity: 0.9; margin-top: 2px; }
+  .footer-biz { margin-top: 16px; text-align: center; font-size: 11px; color: #8c96b5; }
+  .footer-biz a { color: #ffd700; text-decoration: underline; font-weight: bold; }
+  #confettiCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
 </style>
 </head>
 <body>
-  <div class="container">
-    <div class="brand-tag">SPINLIFE 轉生活｜西屯美食提案機</div>
-    <h1>台中市西屯區｜今天吃什麼？</h1>
-    <p class="subtitle">先選想吃的料理類型，一鍵轉出 3 道精選美食，點擊直接導航附近好店！</p>
-
-    <!-- 分類下拉選單 -->
-    <div class="filter-box">
-      <label class="filter-label" for="categorySelect">🍽️ 選擇美食分類（篩選題庫）</label>
-      <select id="categorySelect" class="cat-select">
+<canvas id="confettiCanvas"></canvas>
+<div class="top-bar">
+  <a class="home-btn" href="../../../../index.html">🏠 回總部大廳</a>
+  <span class="clock-badge" id="liveClock">🕒 --:--</span>
+  <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
+</div>
+<div class="header">
+  <h1>🎰 台中市西屯區・百大美食拉霸機</h1>
+  <p>選擇想吃的美食分類 × 一鍵轉出 3 道精選料理 × 點擊直接導航附近好店</p>
+</div>
+<div class="main-arena">
+  <div class="ad-column">
+    <a class="ad-card" href="https://lin.ee/9jDwxqQ" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">西屯創始席位</div><div class="ad-sub">點擊加LINE洽談</div></a>
+    <a class="ad-card" href="https://lin.ee/9jDwxqQ" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">逢甲商圈席位</div><div class="ad-sub">高精準在地導流</div></a>
+    <a class="ad-card" href="https://lin.ee/9jDwxqQ" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">市政美食席位</div><div class="ad-sub">歡迎名店進駐</div></a>
+    <a class="ad-card" href="https://lin.ee/9jDwxqQ" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">中科商圈席位</div><div class="ad-sub">點擊加LINE洽談</div></a>
+    <a class="ad-card" href="https://lin.ee/9jDwxqQ" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">東海商圈席位</div><div class="ad-sub">歡迎名店進駐</div></a>
+  </div>
+  <div class="center-stage">
+    <div class="filter-panel">
+      <label class="filter-label" for="categorySelect">🍽️ 選擇想吃的美食分類：</label>
+      <select id="categorySelect">
         <option value="ALL">🎲 全部美食隨機混搭（精選全題庫）</option>
         <option value="特色小吃">🍢 特色小吃（夜市、麵食、在地經典）</option>
         <option value="台味熱炒">🍲 台味熱炒與合菜（飯類、快炒、湯品）</option>
@@ -284,222 +75,259 @@
         <option value="甜點手搖">🧋 甜點與手搖飲（咖啡、冰品、下午茶）</option>
       </select>
     </div>
-
-    <!-- 三格拉霸機螢幕 -->
-    <div class="slot-machine">
-      <div class="reel" id="reel0">
-        <span class="reel-cat" id="reelCat0">特色小吃</span>
-        <div class="reel-dish" id="reelDish0">蚵仔煎</div>
+    <div class="machine" id="machineBox">
+      <div class="slots">
+        <div class="slot-win"><span class="slot-label" id="slotCat0">特色小吃</span><div class="slot-dish" id="slotDish0">蚵仔煎</div></div>
+        <div class="slot-win"><span class="slot-label" id="slotCat1">特色小吃</span><div class="slot-dish" id="slotDish1">大腸蚵仔麵線</div></div>
+        <div class="slot-win"><span class="slot-label" id="slotCat2">特色小吃</span><div class="slot-dish" id="slotDish2">脆皮臭豆腐</div></div>
       </div>
-      <div class="reel" id="reel1">
-        <span class="reel-cat" id="reelCat1">特色小吃</span>
-        <div class="reel-dish" id="reelDish1">大腸蚵仔麵線</div>
-      </div>
-      <div class="reel" id="reel2">
-        <span class="reel-cat" id="reelCat2">特色小吃</span>
-        <div class="reel-dish" id="reelDish2">脆皮臭豆腐</div>
-      </div>
+      <button class="btn-spin" id="spinBtn" onclick="startSpin()">🎰 西屯美食，開轉！</button>
     </div>
-
-    <!-- 啟動拉桿按鈕 -->
-    <button id="spinBtn" class="spin-btn">🎰 西屯美食，開轉！</button>
-
-    <!-- 三選一 Google 地圖直達區 -->
-    <div id="choicePanel" class="choice-panel">
-      <div class="choice-title">👇 想吃哪一種？讓 Google 地圖幫你找附近正在營業的店家</div>
-      <div id="choiceGrid" class="choice-grid"></div>
+    <div class="result-card" id="resCard">
+      <div class="result-title">👇 想吃哪一種？點擊直接用 Google 地圖幫你找附近店家</div>
+      <div class="act-row" id="resAction"></div>
     </div>
-
-    <!-- 西屯創始席位廣告區 -->
-    <div class="ads-section">
-      <div class="ads-header">👑 西屯創始席位｜在地 9 大商圈好店招租中</div>
-      <div class="ads-grid">
-        <div class="ad-card"><div class="ad-title">逢甲夜市商圈</div><div class="ad-status">✨ 創始席位開放中</div></div>
-        <div class="ad-card"><div class="ad-title">市政路美食圈</div><div class="ad-status">✨ 創始席位開放中</div></div>
-        <div class="ad-card"><div class="ad-title">朝馬轉運站周邊</div><div class="ad-status">✨ 創始席位開放中</div></div>
-        <div class="ad-card"><div class="ad-title">東海別墅美食街</div><div class="ad-status">✨ 創始席位開放中</div></div>
-        <div class="ad-card"><div class="ad-title">中科商圈</div><div class="ad-status">✨ 創始席位開放中</div></div>
-        <div class="ad-card"><div class="ad-title">水湳經貿園區</div><div class="ad-status">✨ 創始席位開放中</div></div>
-        <div class="ad-card"><div class="ad-title">黎明路美食帶</div><div class="ad-status">✨ 創始席位開放中</div></div>
-        <div class="ad-card"><div class="ad-title">青海路商圈</div><div class="ad-status">✨ 創始席位開放中</div></div>
-        <div class="ad-card"><div class="ad-title">福星路商圈</div><div class="ad-status">✨ 創始席位開放中</div></div>
-      </div>
+    <div class="footer-biz">
+      西屯在地好店合作推廣・歡迎 <a href="https://lin.ee/9jDwxqQ" target="_blank">加 LINE 洽談創始席位</a>
     </div>
   </div>
-  <script>
-    // 美食題庫資料（可隨時無痛擴充至 5,000 道）
-    const foodDatabase = [
-      // 1. 特色小吃
-      { cat: "特色小吃", name: "蚵仔煎" },
-      { cat: "特色小吃", name: "大腸蚵仔麵線" },
-      { cat: "特色小吃", name: "脆皮臭豆腐" },
-      { cat: "特色小吃", name: "魯肉飯加半熟蛋" },
-      { cat: "特色小吃", name: "紅燒半筋半肉牛肉麵" },
-      { cat: "特色小吃", name: "現炸鹽酥雞配九層塔" },
-      { cat: "特色小吃", name: "大腸包小腸" },
-      { cat: "特色小吃", name: "彰化肉圓" },
-      { cat: "特色小吃", name: "炒麵配豬血湯" },
-      { cat: "特色小吃", name: "炭烤雞排" },
-
-      // 2. 台味熱炒
-      { cat: "台味熱炒", name: "三杯中卷" },
-      { cat: "台味熱炒", name: "宮保雞丁" },
-      { cat: "台味熱炒", name: "鳳梨蝦球" },
-      { cat: "台味熱炒", name: "客家小炒" },
-      { cat: "台味熱炒", name: "蒜泥白肉" },
-      { cat: "台味熱炒", name: "薑絲大腸" },
-      { cat: "台味熱炒", name: "菜脯蛋" },
-      { cat: "台味熱炒", name: "剝皮辣椒雞湯" },
-      { cat: "台味熱炒", name: "櫻花蝦炒飯" },
-      { cat: "台味熱炒", name: "麻油松阪豬" },
-
-      // 3. 鍋物燒烤
-      { cat: "鍋物燒烤", name: "麻辣鴛鴦火鍋" },
-      { cat: "鍋物燒烤", name: "日式和牛燒肉" },
-      { cat: "鍋物燒烤", name: "石頭小火鍋" },
-      { cat: "鍋物燒烤", name: "炭火串燒拼盤" },
-      { cat: "鍋物燒烤", name: "薑母鴨" },
-      { cat: "鍋物燒烤", name: "酸菜白肉鍋" },
-      { cat: "鍋物燒烤", name: "壽喜燒吃到飽" },
-      { cat: "鍋物燒烤", name: "韓式銅盤烤肉" },
-      { cat: "鍋物燒烤", name: "羊肉爐" },
-      { cat: "鍋物燒烤", name: "泰式酸辣海鮮鍋" },
-
-      // 4. 異國美饌
-      { cat: "異國美饌", name: "豚骨叉燒拉麵" },
-      { cat: "異國美饌", name: "炙燒鮭魚親子丼" },
-      { cat: "異國美饌", name: "韓式炸雞配年糕" },
-      { cat: "異國美饌", name: "青醬蛤蜊義大利麵" },
-      { cat: "異國美饌", name: "瑪格麗特窯烤披薩" },
-      { cat: "異國美饌", name: "泰式打拋豬飯" },
-      { cat: "異國美饌", name: "越南生牛肉河粉" },
-      { cat: "異國美饌", name: "印度烤餅配咖哩雞" },
-      { cat: "異國美饌", name: "厚切炸豬排定食" },
-      { cat: "異國美饌", name: "美式炭烤肋排" },
-
-      // 5. 早午餐輕食
-      { cat: "早午餐輕食", name: "班尼迪克蛋早午餐" },
-      { cat: "早午餐輕食", name: "花生醬培根牛肉堡" },
-      { cat: "早午餐輕食", name: "酥脆蛋餅配豆漿" },
-      { cat: "早午餐輕食", name: "舒肥雞胸健康餐盒" },
-      { cat: "早午餐輕食", name: "燻鮭魚酪梨酸種麵包" },
-      { cat: "早午餐輕食", name: "總匯炭烤三明治" },
-      { cat: "早午餐輕食", name: "日式厚蛋燒吐司" },
-      { cat: "早午餐輕食", name: "凱撒雞肉溫沙拉" },
-      { cat: "早午餐輕食", name: "法式吐司拼盤" },
-      { cat: "早午餐輕食", name: "古早味飯糰加蛋" },
-
-      // 6. 甜點手搖
-      { cat: "甜點手搖", name: "黑糖珍珠鮮奶" },
-      { cat: "甜點手搖", name: "綜合芋圓嫩仙草" },
-      { cat: "甜點手搖", name: "芒果雪花冰" },
-      { cat: "甜點手搖", name: "法式檸檬塔" },
-      { cat: "甜點手搖", name: "日式宇治抹茶千層" },
-      { cat: "甜點手搖", name: "現烤脆皮雞蛋糕" },
-      { cat: "甜點手搖", name: "手沖單品精品咖啡" },
-      { cat: "甜點手搖", name: "傳統花生豆花" },
-      { cat: "甜點手搖", name: "焦糖烤布蕾" },
-      { cat: "甜點手搖", name: "水果茶配鬆餅" }
-    ];
-    const categorySelect = document.getElementById("categorySelect");
-    const spinBtn = document.getElementById("spinBtn");
-    const choicePanel = document.getElementById("choicePanel");
-    const choiceGrid = document.getElementById("choiceGrid");
-
-    const reels = [
-      { box: document.getElementById("reel0"), cat: document.getElementById("reelCat0"), dish: document.getElementById("reelDish0") },
-      { box: document.getElementById("reel1"), cat: document.getElementById("reelCat1"), dish: document.getElementById("reelDish1") },
-      { box: document.getElementById("reel2"), cat: document.getElementById("reelCat2"), dish: document.getElementById("reelDish2") }
-    ];
-
-    let isSpinning = false;
-
-    // 依下拉選單取得過濾後的題庫
-    function getFilteredPool() {
-      const selectedCat = categorySelect.value;
-      if (selectedCat === "ALL") {
-        return foodDatabase;
-      }
-      return foodDatabase.filter(item => item.cat === selectedCat);
+  <div class="ad-column">
+    <a class="ad-card" href="https://lin.ee/9jDwxqQ" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">朝馬轉運站席位</div><div class="ad-sub">點擊加LINE洽談</div></a>
+    <a class="ad-card" href="https://lin.ee/9jDwxqQ" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">水湳經貿席位</div><div class="ad-sub">高精準在地導流</div></a>
+    <a class="ad-card" href="https://lin.ee/9jDwxqQ" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">黎明商圈席位</div><div class="ad-sub">歡迎名店進駐</div></a>
+    <a class="ad-card" href="https://lin.ee/9jDwxqQ" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">青海路美食席位</div><div class="ad-sub">點擊加LINE洽談</div></a>
+    <a class="ad-card" href="https://lin.ee/9jDwxqQ" target="_blank" style="background:linear-gradient(135deg,#2c1e05,#1a1a2e); border:1.5px solid #ffd700; padding:4px;"><div style="background:#ffd700;color:#1a1a2e;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;margin-bottom:3px;line-height:1.15;">🔥 旺鋪<br>招商中</div><div class="ad-title" style="color:#ffd700;">福星路美食席位</div><div class="ad-sub">歡迎名店進駐</div></a>
+  </div>
+</div>
+<script>
+  var foodDatabase = [
+    { cat: "特色小吃", name: "蚵仔煎" },
+    { cat: "特色小吃", name: "大腸蚵仔麵線" },
+    { cat: "特色小吃", name: "脆皮臭豆腐" },
+    { cat: "特色小吃", name: "魯肉飯加半熟蛋" },
+    { cat: "特色小吃", name: "紅燒半筋半肉牛肉麵" },
+    { cat: "特色小吃", name: "現炸鹽酥雞配九層塔" },
+    { cat: "特色小吃", name: "大腸包小腸" },
+    { cat: "特色小吃", name: "彰化肉圓" },
+    { cat: "特色小吃", name: "炒麵配豬血湯" },
+    { cat: "特色小吃", name: "炭烤雞排" },
+    { cat: "台味熱炒", name: "三杯中卷" },
+    { cat: "台味熱炒", name: "宮保雞丁" },
+    { cat: "台味熱炒", name: "鳳梨蝦球" },
+    { cat: "台味熱炒", name: "客家小炒" },
+    { cat: "台味熱炒", name: "蒜泥白肉" },
+    { cat: "台味熱炒", name: "薑絲大腸" },
+    { cat: "台味熱炒", name: "菜脯蛋" },
+    { cat: "台味熱炒", name: "剝皮辣椒雞湯" },
+    { cat: "台味熱炒", name: "櫻花蝦炒飯" },
+    { cat: "台味熱炒", name: "麻油松阪豬" },
+    { cat: "鍋物燒烤", name: "麻辣鴛鴦火鍋" },
+    { cat: "鍋物燒烤", name: "日式和牛燒肉" },
+    { cat: "鍋物燒烤", name: "石頭小火鍋" },
+    { cat: "鍋物燒烤", name: "炭火串燒拼盤" },
+    { cat: "鍋物燒烤", name: "薑母鴨" },
+    { cat: "鍋物燒烤", name: "酸菜白肉鍋" },
+    { cat: "鍋物燒烤", name: "壽喜燒吃到飽" },
+    { cat: "鍋物燒烤", name: "韓式銅盤烤肉" },
+    { cat: "鍋物燒烤", name: "羊肉爐" },
+    { cat: "鍋物燒烤", name: "泰式酸辣海鮮鍋" },
+    { cat: "異國美饌", name: "豚骨叉燒拉麵" },
+    { cat: "異國美饌", name: "炙燒鮭魚親子丼" },
+    { cat: "異國美饌", name: "韓式炸雞配年糕" },
+    { cat: "異國美饌", name: "青醬蛤蜊義大利麵" },
+    { cat: "異國美饌", name: "瑪格麗特窯烤披薩" },
+    { cat: "異國美饌", name: "泰式打拋豬飯" },
+    { cat: "異國美饌", name: "越南生牛肉河粉" },
+    { cat: "異國美饌", name: "印度烤餅配咖哩雞" },
+    { cat: "異國美饌", name: "厚切炸豬排定食" },
+    { cat: "異國美饌", name: "美式炭烤肋排" },
+    { cat: "早午餐輕食", name: "班尼迪克蛋早午餐" },
+    { cat: "早午餐輕食", name: "花生醬培根牛肉堡" },
+    { cat: "早午餐輕食", name: "酥脆蛋餅配豆漿" },
+    { cat: "早午餐輕食", name: "舒肥雞胸健康餐盒" },
+    { cat: "早午餐輕食", name: "燻鮭魚酪梨酸種麵包" },
+    { cat: "早午餐輕食", name: "總匯炭烤三明治" },
+    { cat: "早午餐輕食", name: "日式厚蛋燒吐司" },
+    { cat: "早午餐輕食", name: "凱撒雞肉溫沙拉" },
+    { cat: "早午餐輕食", name: "法式吐司拼盤" },
+    { cat: "早午餐輕食", name: "古早味飯糰加蛋" },
+    { cat: "甜點手搖", name: "黑糖珍珠鮮奶" },
+    { cat: "甜點手搖", name: "綜合芋圓嫩仙草" },
+    { cat: "甜點手搖", name: "芒果雪花冰" },
+    { cat: "甜點手搖", name: "法式檸檬塔" },
+    { cat: "甜點手搖", name: "日式宇治抹茶千層" },
+    { cat: "甜點手搖", name: "現烤脆皮雞蛋糕" },
+    { cat: "甜點手搖", name: "手沖單品精品咖啡" },
+    { cat: "甜點手搖", name: "傳統花生豆花" },
+    { cat: "甜點手搖", name: "焦糖烤布蕾" },
+    { cat: "甜點手搖", name: "水果茶配鬆餅" }
+  ];
+  function updateClock() {
+    var now = new Date();
+    var hh = String(now.getHours()).padStart(2, "0");
+    var mm = String(now.getMinutes()).padStart(2, "0");
+    document.getElementById("liveClock").textContent = "🕒 " + hh + ":" + mm;
+  }
+  updateClock();
+  setInterval(updateClock, 15000);
+  var sndOn = true;
+  var audioCtx = null;
+  function getAudioCtx() {
+    if (!audioCtx) {
+      var AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (AudioContext) audioCtx = new AudioContext();
     }
-
-    // 從題庫中不重複抽出 3 道菜色
-    function pickThreeUnique(pool) {
-      const copy = [...pool];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy.slice(0, 3);
-    }
-
-    // 切換分類時即時更新預設畫面提示
-    categorySelect.addEventListener("change", () => {
-      if (isSpinning) return;
-      const pool = getFilteredPool();
-      const preview = pickThreeUnique(pool);
-      preview.forEach((item, idx) => {
-        reels[idx].cat.textContent = item.cat;
-        reels[idx].dish.textContent = item.name;
-      });
-      choicePanel.style.display = "none";
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+  function togSnd() {
+    sndOn = !sndOn;
+    var btn = document.getElementById("sndBtn");
+    btn.textContent = sndOn ? "🔊 音效開" : "🔇 音效關";
+    if (sndOn) playTick(660, 0.06);
+  }
+  function playTick(freq, dur) {
+    if (!sndOn) return;
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + dur);
+  }
+  function playWinFanfare() {
+    if (!sndOn) return;
+    var notes = [523.25, 659.25, 783.99, 1046.50];
+    notes.forEach(function(n, idx) {
+      setTimeout(function() { playTick(n, 0.22); }, idx * 95);
     });
-    // 動態生成「想吃哪一種？」三個 Google 地圖直達按鈕（防網址自動縮寫破解版）
-    function renderChoiceButtons(selectedItems) {
-      var baseUrl = "https:" + "//www.google.com" + "/maps/search/?api=1&query=";
-      var html = "";
-      for (var i = 0; i < selectedItems.length; i++) {
-        var item = selectedItems[i];
-        var mapUrl = baseUrl + encodeURIComponent(item.name);
-        html += '<a class="map-choice-btn" href="' + mapUrl + '" target="_blank" rel="noopener noreferrer">';
-        html += '<span>📍 ' + item.name + '</span>';
-        html += '<span class="map-choice-sub">點我找附近店家</span>';
-        html += '</a>';
-      }
-      choiceGrid.innerHTML = html;
-      choicePanel.style.display = "block";
-    }
-
-    // 點擊拉霸按鈕開始轉動
-    spinBtn.addEventListener("click", function() {
-      if (isSpinning) return;
-      var pool = getFilteredPool();
-      if (pool.length < 3) {
-        alert("此分類菜色不足 3 道，請選擇其他分類！");
-        return;
-      }
-
-      isSpinning = true;
-      spinBtn.disabled = true;
-      spinBtn.textContent = "🎲 美味篩選轉動中...";
-      choicePanel.style.display = "none";
-
-      var finalThree = pickThreeUnique(pool);
-
-      reels.forEach(function(reel, index) {
-        reel.box.classList.add("spinning");
-        var duration = 900 + index * 350;
-        var interval = setInterval(function() {
-          var randItem = pool[Math.floor(Math.random() * pool.length)];
-          reel.cat.textContent = randItem.cat;
-          reel.dish.textContent = randItem.name;
-        }, 65);
-
-        setTimeout(function() {
-          clearInterval(interval);
-          reel.box.classList.remove("spinning");
-          reel.cat.textContent = finalThree[index].cat;
-          reel.dish.textContent = finalThree[index].name;
-
-          if (index === 2) {
-            isSpinning = false;
-            spinBtn.disabled = false;
-            spinBtn.textContent = "🎰 不滿意？再轉一次！";
-            renderChoiceButtons(finalThree);
-          }
-        }, duration);
+  }
+  function fireConfetti() {
+    var canvas = document.getElementById("confettiCanvas");
+    var ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    var pieces = [];
+    var colors = ["#ffd700", "#ff4757", "#2ed573", "#1e90ff", "#ffa502", "#ffffff"];
+    for (var i = 0; i < 90; i++) {
+      pieces.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 8 + 5,
+        h: Math.random() * 12 + 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 4 + 3,
+        vx: (Math.random() - 0.5) * 3,
+        rot: Math.random() * 360
       });
+    }
+    var frames = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(function(p) {
+        p.y += p.vy;
+        p.x += p.vx;
+        p.rot += 5;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      frames++;
+      if (frames < 110) requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    draw();
+  }
+  var isSpinning = false;
+  function getFilteredPool() {
+    var selectedCat = document.getElementById("categorySelect").value;
+    if (selectedCat === "ALL") return foodDatabase;
+    return foodDatabase.filter(function(item) { return item.cat === selectedCat; });
+  }
+  function pickThreeUnique(pool) {
+    var copy = pool.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy.slice(0, 3);
+  }
+  document.getElementById("categorySelect").addEventListener("change", function() {
+    if (isSpinning) return;
+    var pool = getFilteredPool();
+    var preview = pickThreeUnique(pool);
+    for (var i = 0; i < 3; i++) {
+      document.getElementById("slotCat" + i).textContent = preview[i].cat;
+      document.getElementById("slotDish" + i).textContent = preview[i].name;
+    }
+    document.getElementById("resCard").style.display = "none";
+  });
+  function renderMapActions(selectedItems) {
+    var baseUrl = "https:" + "//www.google.com" + "/maps/search/?api=1&query=";
+    var html = "";
+    for (var i = 0; i < selectedItems.length; i++) {
+      var item = selectedItems[i];
+      var mapUrl = baseUrl + encodeURIComponent(item.name);
+      html += '<a class="btn-map" href="' + mapUrl + '" target="_blank" rel="noopener noreferrer">';
+      html += '<span>📍 ' + item.name + '</span>';
+      html += '<small>找附近好店</small>';
+      html += '</a>';
+    }
+    document.getElementById("resAction").innerHTML = html;
+    document.getElementById("resCard").style.display = "block";
+  }
+  function startSpin() {
+    if (isSpinning) return;
+    var pool = getFilteredPool();
+    if (pool.length < 3) {
+      alert("此分類菜色不足 3 道，請選擇其他分類！");
+      return;
+    }
+    getAudioCtx();
+    isSpinning = true;
+    var spinBtn = document.getElementById("spinBtn");
+    var machineBox = document.getElementById("machineBox");
+    machineBox.classList.remove("win-glow");
+    spinBtn.disabled = true;
+    spinBtn.textContent = "🎲 美味篩選轉動中...";
+    document.getElementById("resCard").style.display = "none";
+    var finalThree = pickThreeUnique(pool);
+    [0, 1, 2].forEach(function(index) {
+      var duration = 900 + index * 380;
+      var interval = setInterval(function() {
+        var randItem = pool[Math.floor(Math.random() * pool.length)];
+        document.getElementById("slotCat" + index).textContent = randItem.cat;
+        document.getElementById("slotDish" + index).textContent = randItem.name;
+        if (index === 0) playTick(420 + Math.random() * 140, 0.04);
+      }, 65);
+      setTimeout(function() {
+        clearInterval(interval);
+        document.getElementById("slotCat" + index).textContent = finalThree[index].cat;
+        document.getElementById("slotDish" + index).textContent = finalThree[index].name;
+        playTick(580 + index * 120, 0.1);
+        if (index === 2) {
+          isSpinning = false;
+          spinBtn.disabled = false;
+          spinBtn.textContent = "🎰 西屯美食，再轉一次！";
+          machineBox.classList.add("win-glow");
+          playWinFanfare();
+          fireConfetti();
+          renderMapActions(finalThree);
+        }
+      }, duration);
     });
-  </script>
+  }
+</script>
 </body>
 </html>
