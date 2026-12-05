@@ -1,46 +1,26 @@
-name: SpinLife 自動生成美食網頁
-
+name: 🧹 一鍵大掃除（僅保留主頁與後台）
 on:
   workflow_dispatch:
-    inputs:
-      city:
-        description: '輸入縣市名稱（測試請維持：桃園市）'
-        required: true
-        default: '桃園市'
-      district:
-        description: '輸入行政區名稱（測試請維持：中壢區）'
-        required: true
-        default: '中壢區'
 
 permissions:
   contents: write
 
 jobs:
-  build-page:
+  clean-repo:
     runs-on: ubuntu-latest
     steps:
-      - name: 1. 讀取倉庫最新檔案
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: 2. 安裝 Python 環境
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: 3. 安裝 Google Gemini 套件
-        run: pip install google-genai
-
-      - name: 4. 執行自動生成工廠
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          TARGET_CITY: ${{ github.event.inputs.city }}
-          TARGET_DIST: ${{ github.event.inputs.district }}
-        run: python auto_factory.py
-
-      - name: 5. 自動存檔並推送回 GitHub
+      - name: Remove all old files except index, admin, config
         run: |
-          git config user.name "SpinLife-Bot"
-          git config user.email "bot@spinlife.tw"
-          git add .
-          git commit -m "🤖 自動生成：${{ github.event.inputs.city }} ${{ github.event.inputs.district }}" || exit 0
+          find . -maxdepth 1 ! -name '.' ! -name '..' ! -name '.git' ! -name '.github' ! -name 'index.html' ! -name 'admin.html' ! -name 'config.js' -exec rm -rf {} +
+          find .github/workflows -maxdepth 1 -type f ! -name 'auto_generate.yml' -exec rm -f {} +
+
+      - name: Commit and push clean state
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@https://github.com"
+          git add -A
+          git commit -m "Clean up old files, keep only index, admin, config" || exit 0
           git push
