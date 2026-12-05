@@ -22,9 +22,13 @@
   .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
   .tab-btn { padding: 8px 4px; background: #1e293b; color: #cbd5e1; border: 1px solid #475569; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; }
   .tab-btn.active { background: #ffd700; color: #1a1a2e; border-color: #ffd700; }
-  .ad-item { background: #1e293b; border: 1px solid #475569; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+  .ad-item { background: #1e293b; border: 1px solid #475569; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
   .ad-item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #ffe066; font-weight: bold; }
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .drop-zone { border: 2px dashed #64748b; border-radius: 10px; padding: 12px; text-align: center; background: rgba(15, 23, 42, 0.6); cursor: pointer; margin-bottom: 8px; transition: border-color 0.2s, background 0.2s; display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .drop-zone:hover, .drop-zone.dragover { border-color: #ffd700; background: rgba(255, 215, 0, 0.08); }
+  .drop-preview { width: 72px; height: 50px; object-fit: cover; border-radius: 6px; border: 1px solid #ffd700; background: #0f172a; }
+  .drop-hint { font-size: 12px; color: #cbd5e1; line-height: 1.4; text-align: left; }
   .action-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
   #adminPanel { display: none; }
 </style>
@@ -32,7 +36,7 @@
 <body>
 <div class="box">
   <h1>🔐 SpinLife 轉生活｜專屬管理後台</h1>
-  <p class="sub">跑馬燈公告修改 ＋ 100 格輪播廠商廣告上下架系統</p>
+  <p class="sub">跑馬燈公告修改 ＋ 100 格拖拉式廠商輪播廣告上下架系統</p>
 
   <!-- 密碼登入區 -->
   <div id="loginBox" class="card" style="max-width: 380px; margin: 20px auto; text-align: center;">
@@ -128,6 +132,40 @@
     renderAdList();
   }
 
+  // 自動壓縮圖片並轉換為輕量 Base64 編碼（免圖床直接隨 config.js 同步上線）
+  function processImageFile(idx, file) {
+    if (!file || !file.type.startsWith("image/")) {
+      alert("請選擇圖片檔案（JPG / PNG / WebP）！");
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = new Image();
+      img.onload = function() {
+        var canvas = document.createElement("canvas");
+        var maxW = 360;
+        var scale = img.width > maxW ? (maxW / img.width) : 1;
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        var compressedDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+        configData.slots[currentSlot][idx].img = compressedDataUrl;
+        renderAdList();
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleDrop(e, idx) {
+    e.preventDefault();
+    e.currentTarget.classList.remove("dragover");
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      processImageFile(idx, e.dataTransfer.files[0]);
+    }
+  }
+
   function renderAdList() {
     var list = configData.slots[currentSlot] || [];
     var sideName = currentSlot < 5 ? "左側第 " + (currentSlot + 1) + " 格" : "右側第 " + (currentSlot + 1) + " 格";
@@ -142,13 +180,21 @@
     var html = "";
     for (var i = 0; i < list.length; i++) {
       var item = list[i];
+      var previewHtml = item.img ? '<img class="drop-preview" src="' + item.img + '">' : '<div class="drop-preview" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:#64748b;">無圖片</div>';
       html += '<div class="ad-item">';
       html += '<div class="ad-item-head"><span>第 ' + (i + 1) + ' 張輪播廣告</span><button class="btn btn-red" onclick="removeAdItem(' + i + ')">🗑️ 刪除</button></div>';
+      
+      // 拖拉或點擊選取圖片區塊
+      html += '<div class="drop-zone" onclick="document.getElementById(\'fileIn_' + i + '\').click()" ondragover="event.preventDefault(); this.classList.add(\'dragover\')" ondragleave="this.classList.remove(\'dragover\')" ondrop="handleDrop(event, ' + i + ')">';
+      html += previewHtml;
+      html += '<div class="drop-hint"><b>📤 點擊選取照片 或 直接拖拉圖片到此處</b><br><span style="color:#94a3b8;font-size:11px;">系統會自動壓縮最佳化並即時預覽（免找圖床）</span></div>';
+      html += '<input type="file" id="fileIn_' + i + '" accept="image/*" style="display:none;" onchange="processImageFile(' + i + ', this.files[0])">';
+      html += '</div>';
+
       html += '<div class="row-2">';
       html += '<input type="text" placeholder="店家標題（如：屋馬燒肉）" value="' + (item.title || '') + '" oninput="updateField(' + i + ', \'title\', this.value)">';
       html += '<input type="text" placeholder="優惠副標（如：訂位贈私房菜）" value="' + (item.sub || '') + '" oninput="updateField(' + i + ', \'sub\', this.value)">';
       html += '</div>';
-      html += '<input type="text" placeholder="圖片檔名或網址（如：VIP1.jpg）" value="' + (item.img || '') + '" oninput="updateField(' + i + ', \'img\', this.value)">';
       html += '<input type="text" placeholder="點擊跳轉網址（如：官網或LINE連結）" value="' + (item.url || '') + '" oninput="updateField(' + i + ', \'url\', this.value)">';
       html += '</div>';
     }
@@ -178,12 +224,14 @@
 
   function syncDataObject() {
     configData.marquee = document.getElementById("marqueeInput").value;
-    localStorage.setItem("spinlife_admin_config", JSON.stringify(configData));
+    try {
+      localStorage.setItem("spinlife_admin_config", JSON.stringify(configData));
+    } catch (e) {}
   }
 
   function saveLocalPreview() {
     syncDataObject();
-    alert("✅ 已儲存！現在打開前台 index.html 即可看到最新輪播廣告與跑馬燈效果。");
+    alert("✅ 已儲存！現在打開或重新整理前台首頁，即可立刻看到最新輪播圖片與跑馬燈效果。");
   }
 
   function downloadConfigJs() {
