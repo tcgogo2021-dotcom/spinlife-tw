@@ -444,33 +444,25 @@
       });
       choicePanel.style.display = "none";
     });
-    // 動態生成「想吃哪一種？」三個 Google 地圖直達按鈕（防縮寫標準地圖語法）
+        // 動態生成「想吃哪一種？」三個 Google 地圖直達按鈕
     function renderChoiceButtons(selectedItems) {
-      choiceGrid.innerHTML = "";
-      selectedItems.forEach(item => {
-        const btn = document.createElement("a");
-        btn.className = "map-choice-btn";
-        const mapUrl = `https://google.com{encodeURIComponent(item.name)}`;
-        btn.href = mapUrl;
-        btn.target = "_blank";
-        btn.rel = "noopener noreferrer";
-        btn.onclick = function(e) {
-          e.preventDefault();
-          window.open(mapUrl, "_blank", "noopener,noreferrer");
-        };
-        btn.innerHTML = `
-          <span>📍 ${item.name}</span>
-          <span class="map-choice-sub">點我找附近店家</span>
-        `;
-        choiceGrid.appendChild(btn);
-      });
+      var html = "";
+      for (var i = 0; i < selectedItems.length; i++) {
+        var item = selectedItems[i];
+        var mapUrl = "https://google.com" + encodeURIComponent(item.name);
+        html += '<a class="map-choice-btn" href="' + mapUrl + '" target="_blank" rel="noopener noreferrer">';
+        html += '<span>📍 ' + item.name + '</span>';
+        html += '<span class="map-choice-sub">點我找附近店家</span>';
+        html += '</a>';
+      }
+      choiceGrid.innerHTML = html;
       choicePanel.style.display = "block";
     }
 
     // 點擊拉霸按鈕開始轉動
-    spinBtn.addEventListener("click", () => {
+    spinBtn.addEventListener("click", function() {
       if (isSpinning) return;
-      const pool = getFilteredPool();
+      var pool = getFilteredPool();
       if (pool.length < 3) {
         alert("此分類菜色不足 3 道，請選擇其他分類！");
         return;
@@ -481,18 +473,18 @@
       spinBtn.textContent = "🎲 美味篩選轉動中...";
       choicePanel.style.display = "none";
 
-      const finalThree = pickThreeUnique(pool);
+      var finalThree = pickThreeUnique(pool);
 
-      reels.forEach((reel, index) => {
+      reels.forEach(function(reel, index) {
         reel.box.classList.add("spinning");
-        const duration = 900 + index * 350; // 左、中、右依序停下
-        const interval = setInterval(() => {
-          const randItem = pool[Math.floor(Math.random() * pool.length)];
+        var duration = 900 + index * 350;
+        var interval = setInterval(function() {
+          var randItem = pool[Math.floor(Math.random() * pool.length)];
           reel.cat.textContent = randItem.cat;
           reel.dish.textContent = randItem.name;
         }, 65);
 
-        setTimeout(() => {
+        setTimeout(function() {
           clearInterval(interval);
           reel.box.classList.remove("spinning");
           reel.cat.textContent = finalThree[index].cat;
@@ -509,4 +501,6 @@
     });
   </script>
 </body>
+</html>
+
 </html>
