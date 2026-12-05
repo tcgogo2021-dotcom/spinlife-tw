@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpinLife 轉生活｜專屬管理後台</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
+  body { margin: 0; padding: 16px; background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+  .box { width: 100%; max-width: 820px; background: #1e293b; border: 1.5px solid #ffd700; border-radius: 18px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  h1 { margin: 0 0 6px; font-size: 20px; color: #ffd700; text-align: center; }
+  .sub { text-align: center; font-size: 12px; color: #94a3b8; margin-bottom: 18px; }
+  .card { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+  .card-title { font-size: 15px; font-weight: bold; color: #ffd700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  input[type="text"], input[type="password"], textarea { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 13px; margin-bottom: 8px; outline: none; }
+  input:focus, textarea:focus { border-color: #ffd700; }
+  .btn { padding: 9px 14px; border: none; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .btn-gold { background: #ffd700; color: #1a1a2e; }
+  .btn-green { background: #10b981; color: #fff; }
+  .btn-blue { background: #3b82f6; color: #fff; }
+  .btn-red { background: #ef4444; color: #fff; padding: 5px 10px; font-size: 12px; }
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
+  .tab-btn { padding: 8px 4px; background: #1e293b; color: #cbd5e1; border: 1px solid #475569; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .tab-btn.active { background: #ffd700; color: #1a1a2e; border-color: #ffd700; }
+  .ad-item { background: #1e293b; border: 1px solid #475569; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+  .ad-item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #ffe066; font-weight: bold; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .action-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+  #adminPanel { display: none; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>🔐 SpinLife 轉生活｜專屬管理後台</h1>
+  <p class="sub">跑馬燈公告修改 ＋ 100 格輪播廠商廣告上下架系統</p>
+
+  <!-- 密碼登入區 -->
+  <div id="loginBox" class="card" style="max-width: 380px; margin: 20px auto; text-align: center;">
+    <div class="card-title" style="justify-content: center;">請輸入管理員密碼</div>
+    <input type="password" id="pwdInput" placeholder="預設密碼：spinlife2026" onkeydown="if(event.key==='Enter') checkLogin()">
+    <button class="btn btn-gold" style="width: 100%;" onclick="checkLogin()">登入後台</button>
+  </div>
+
+  <!-- 管理主面板 -->
+  <div id="adminPanel">
+    <!-- 功能一：跑馬燈修改 -->
+    <div class="card">
+      <div class="card-title">📢 1. 頂部橫條跑馬燈文字設定</div>
+      <textarea id="marqueeInput" rows="2" placeholder="輸入跑馬燈公告文字..."></textarea>
+    </div>
+
+    <!-- 功能二：10 格 × 10 張輪播廣告管理 -->
+    <div class="card">
+      <div class="card-title">
+        <span>🖼️ 2. 廠商輪播廣告管理（每格最多 10 張，共 100 格）</span>
+        <span id="slotCounter" style="font-size: 12px; color: #38bdf8;">目前第 1 格：0 / 10 張</span>
+      </div>
+      
+      <!-- 10 個席位切換按鈕（左1~5、右6~10） -->
+      <div class="tabs" id="slotTabs"></div>
+
+      <!-- 當前席位的輪播廣告清單 -->
+      <div id="adListContainer"></div>
+
+      <button class="btn btn-blue" style="width: 100%; margin-top: 6px;" onclick="addAdItem()">➕ 新增一張輪播廣告到此席位</button>
+    </div>
+
+    <!-- 底部儲存與同步上線按鈕 -->
+    <div class="action-bar">
+      <button class="btn btn-green" onclick="saveLocalPreview()">💾 儲存並本機預覽（立即生效）</button>
+      <button class="btn btn-gold" onclick="downloadConfigJs()">⬇️ 下載 config.js（上傳 GitHub 全網同步）</button>
+      <a href="index.html" target="_blank" class="btn" style="background:#475569; color:#fff; text-decoration:none;">🏠 開啟前台首頁檢視</a>
+    </div>
+  </div>
+</div>
+<script src="config.js"></script>
+<script>
+  var ADMIN_PWD = "spinlife2026";
+  var currentSlot = 0;
+
+  var configData = {
+    marquee: "🎉 歡迎來到 SpinLife 轉生活！不知道吃什麼？轉出 3 道美食，點擊直接導航離你最近的營業好店！🔥 全台 100 格黃金輪播席位熱烈招商中！",
+    slots: [ [], [], [], [], [], [], [], [], [], [] ]
+  };
+
+  if (typeof window.SPINLIFE_CONFIG !== "undefined") {
+    configData = JSON.parse(JSON.stringify(window.SPINLIFE_CONFIG));
+  }
+  try {
+    var localSaved = localStorage.getItem("spinlife_admin_config");
+    if (localSaved) {
+      configData = JSON.parse(localSaved);
+    }
+  } catch (e) {}
+
+  function checkLogin() {
+    var val = document.getElementById("pwdInput").value;
+    if (val === ADMIN_PWD) {
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("adminPanel").style.display = "block";
+      initAdmin();
+    } else {
+      alert("密碼錯誤！");
+    }
+  }
+
+  function initAdmin() {
+    document.getElementById("marqueeInput").value = configData.marquee || "";
+    renderTabs();
+    renderAdList();
+  }
+
+  function renderTabs() {
+    var tabsBox = document.getElementById("slotTabs");
+    var html = "";
+    for (var i = 0; i < 10; i++) {
+      var side = i < 5 ? "左#" + (i + 1) : "右#" + (i + 1);
+      var count = (configData.slots[i] || []).length;
+      var activeCls = (i === currentSlot) ? " active" : "";
+      html += '<button class="tab-btn' + activeCls + '" onclick="switchSlot(' + i + ')">' + side + ' (' + count + '/10)</button>';
+    }
+    tabsBox.innerHTML = html;
+  }
+
+  function switchSlot(idx) {
+    currentSlot = idx;
+    renderTabs();
+    renderAdList();
+  }
+
+  function renderAdList() {
+    var list = configData.slots[currentSlot] || [];
+    var sideName = currentSlot < 5 ? "左側第 " + (currentSlot + 1) + " 格" : "右側第 " + (currentSlot + 1) + " 格";
+    document.getElementById("slotCounter").textContent = "目前編輯：" + sideName + "（已放 " + list.length + " / 10 張）";
+
+    var container = document.getElementById("adListContainer");
+    if (list.length === 0) {
+      container.innerHTML = '<div style="text-align:center; padding:18px; color:#94a3b8; font-size:13px;">此席位目前為空（前台將顯示黃金招商卡），點擊下方按鈕新增輪播廣告。</div>';
+      return;
+    }
+
+    var html = "";
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      html += '<div class="ad-item">';
+      html += '<div class="ad-item-head"><span>第 ' + (i + 1) + ' 張輪播廣告</span><button class="btn btn-red" onclick="removeAdItem(' + i + ')">🗑️ 刪除</button></div>';
+      html += '<div class="row-2">';
+      html += '<input type="text" placeholder="店家標題（如：屋馬燒肉）" value="' + (item.title || '') + '" oninput="updateField(' + i + ', \'title\', this.value)">';
+      html += '<input type="text" placeholder="優惠副標（如：訂位贈私房菜）" value="' + (item.sub || '') + '" oninput="updateField(' + i + ', \'sub\', this.value)">';
+      html += '</div>';
+      html += '<input type="text" placeholder="圖片檔名或網址（如：VIP1.jpg）" value="' + (item.img || '') + '" oninput="updateField(' + i + ', \'img\', this.value)">';
+      html += '<input type="text" placeholder="點擊跳轉網址（如：官網或LINE連結）" value="' + (item.url || '') + '" oninput="updateField(' + i + ', \'url\', this.value)">';
+      html += '</div>';
+    }
+    container.innerHTML = html;
+  }
+
+  function updateField(idx, key, val) {
+    configData.slots[currentSlot][idx][key] = val;
+  }
+
+  function addAdItem() {
+    if (!configData.slots[currentSlot]) configData.slots[currentSlot] = [];
+    if (configData.slots[currentSlot].length >= 10) {
+      alert("單一廣告欄位最多只能放 10 張輪播圖！");
+      return;
+    }
+    configData.slots[currentSlot].push({ title: "", sub: "", img: "", url: "" });
+    renderTabs();
+    renderAdList();
+  }
+
+  function removeAdItem(idx) {
+    configData.slots[currentSlot].splice(idx, 1);
+    renderTabs();
+    renderAdList();
+  }
+
+  function syncDataObject() {
+    configData.marquee = document.getElementById("marqueeInput").value;
+    localStorage.setItem("spinlife_admin_config", JSON.stringify(configData));
+  }
+
+  function saveLocalPreview() {
+    syncDataObject();
+    alert("✅ 已儲存！現在打開前台 index.html 即可看到最新輪播廣告與跑馬燈效果。");
+  }
+
+  function downloadConfigJs() {
+    syncDataObject();
+    var jsContent = "window.SPINLIFE_CONFIG = " + JSON.stringify(configData, null, 2) + ";\n";
+    var blob = new Blob([jsContent], { type: "application/javascript;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "config.js";
+    a.click();
+  }
+</script>
+</body>
+</html>
