@@ -1,4 +1,4 @@
-name: 🧹 一鍵大掃除（僅保留主頁與後台）
+name: 🍜 生成 5000 道美食大題庫
 on:
   workflow_dispatch:
 
@@ -6,21 +6,29 @@ permissions:
   contents: write
 
 jobs:
-  clean-repo:
+  generate-foods:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Remove all old files except index, admin, config
-        run: |
-          find . -maxdepth 1 ! -name '.' ! -name '..' ! -name '.git' ! -name '.github' ! -name 'index.html' ! -name 'admin.html' ! -name 'config.js' -exec rm -rf {} +
-          find .github/workflows -maxdepth 1 -type f ! -name 'auto_generate.yml' -exec rm -f {} +
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
 
-      - name: Commit and push clean state
+      - name: Install dependencies
+        run: pip install google-genai
+
+      - name: Generate 5000 foods.js
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python generate_5000_foods.py
+
+      - name: Commit and push foods.js
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@https://github.com"
-          git add -A
-          git commit -m "Clean up old files, keep only index, admin, config" || exit 0
+          git add foods.js
+          git commit -m "Auto generate 5000 foods database" || exit 0
           git push
