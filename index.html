@@ -179,7 +179,7 @@
   }
 
   // 10格廣告輪播（每5秒僅局部更新有2張以上的席位，零閃爍）
-  var slideIndex =;
+  var slideIndex = new Array(10).fill(0);
   function buildSlotHtml(slotIdx) {
     var list = (activeConfig.slots && activeConfig.slots[slotIdx]) ? activeConfig.slots[slotIdx] : [];
     if (list.length === 0) {
