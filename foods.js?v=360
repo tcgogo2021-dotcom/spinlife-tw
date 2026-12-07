@@ -1,4 +1,4 @@
-window.SPINLIFE_FOODS = (`
+document.write('<textarea id="foodRawBox" style="display:none;">');
 特色小吃|紅燒牛肉麵
 特色小吃|清燉牛肉麵
 特色小吃|半筋半肉牛肉麵
@@ -359,7 +359,9 @@ window.SPINLIFE_FOODS = (`
 甜點手搖|葡式蛋撻
 甜點手搖|手沖單品精品咖啡
 甜點手搖|西西里檸檬氣泡咖啡
-`).trim().split("\n").map(function(line) {
+document.write('</textarea>');
+window.SPINLIFE_FOODS = document.getElementById("foodRawBox").value.trim().split("\n").map(function(line) {
   var parts = line.split("|");
-  return { cat: parts[0].trim(), name: parts[1].trim() };
-});
+  return { cat: (parts[0] || "").trim(), name: (parts[1] || "").trim() };
+}).filter(function(x) { return x.cat && x.name; });
+
