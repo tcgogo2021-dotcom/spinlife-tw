@@ -94,7 +94,7 @@
     <span id="memberZone">
       <button class="line-login-btn" onclick="doLineLogin()">🟢 LINE 登入</button>
     </span>
-    <button class="my-list-btn" onclick="openMySongbook()">📖 我的歌單 (<span id="songCount">0</span>)</button>
+    <button class="my-list-btn" onclick="openMySongbook()">📖 我的菜單 (<span id="songCount">0</span>)</button>
     <span class="clock-badge" id="liveClock">🕒 --:--</span>
     <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
   </div>
@@ -143,7 +143,7 @@
       <button class="btn-spin" id="spinBtn">🎰 開轉！決定今天吃什麼</button>
     </div>
     <div class="result-card" id="resultCard">
-      <div class="result-title">👇 想吃哪一種？點擊找附近好店，或收錄進你的私人美食歌單</div>
+      <div class="result-title">👇 想吃哪一種？點擊找附近好店，或收錄進你的私人美食菜單</div>
       <div class="choice-grid" id="choiceGrid"></div>
     </div>
   </div>
@@ -155,7 +155,7 @@
 <div class="modal-mask" id="rateModal">
   <div class="modal-card">
     <div class="modal-head">
-      <h3>⭐ 收錄到我的私人美食歌單</h3>
+      <h3>⭐ 收錄到我的私人美食菜單</h3>
       <button class="modal-close" onclick="closeModal('rateModal')">✕</button>
     </div>
     <div style="text-align:center; font-size:16px; font-weight:900; color:#fff;" id="rateDishTitle">料理名稱</div>
@@ -168,15 +168,15 @@
       <span class="star-item active" onclick="setStars(5)">★</span>
     </div>
     <input type="text" class="note-input" id="rateNoteInput" placeholder="寫一句私房短評（如：逢甲那家超好吃、下次必點）">
-    <button class="btn-spin" style="margin-top:0; padding:11px; font-size:14px;" onclick="confirmSaveSong()">💾 確認收錄進我的歌單</button>
+    <button class="btn-spin" style="margin-top:0; padding:11px; font-size:14px;" onclick="confirmSaveSong()">💾 確認收錄進我的菜單</button>
   </div>
 </div>
 
-<!-- 彈窗二：我的私人美食歌單列表 -->
+<!-- 彈窗二：我的私人美食歌菜列表 -->
 <div class="modal-mask" id="songbookModal">
   <div class="modal-card">
     <div class="modal-head">
-      <h3>📖 我的私人美食歌單（吃過與評分紀錄）</h3>
+      <h3>📖 我的私人美食菜單（吃過與評分紀錄）</h3>
       <button class="modal-close" onclick="closeModal('songbookModal')">✕</button>
     </div>
     <div id="songbookUserBanner" style="font-size:12px; color:#ffe066; margin-bottom:10px; text-align:center;"></div>
@@ -232,7 +232,7 @@
           };
           var avatarTag = currentMember.pic ? '<img class="user-avatar" src="' + currentMember.pic + '">' : '🟢';
           document.getElementById("memberZone").innerHTML = '<span class="user-pill">' + avatarTag + ' ' + currentMember.name + '</span>';
-          // 若訪客時期有先收錄歌單，自動合併進正式 LINE 會員帳號
+          // 若訪客時期有先收錄菜單，自動合併進正式 LINE 會員帳號
           var guestRaw = localStorage.getItem("spinlife_songbook_guest");
           loadSongbook();
           if (guestRaw) {
@@ -259,7 +259,7 @@
     }
   }
 
-  // 評分與私人歌單彈窗控制
+  // 評分與私人菜單彈窗控制
   var pendingDish = { cat: "", name: "" };
   var selectedStars = 5;
 
@@ -300,7 +300,7 @@
     }
     saveSongbookStorage();
     closeModal("rateModal");
-    alert("✅ 已將「" + pendingDish.name + "（" + selectedStars + "顆星）」收錄進你的私人美食歌單！");
+    alert("✅ 已將「" + pendingDish.name + "（" + selectedStars + "顆星）」收錄進你的私人美食菜單！");
   }
 
   function openMySongbook() {
@@ -312,7 +312,7 @@
 
     var listBox = document.getElementById("songbookList");
     if (mySongbook.length === 0) {
-      listBox.innerHTML = '<div style="text-align:center; padding:24px 10px; color:#94a3b8; font-size:13px;">你的私人美食歌單還是空的喔！<br>快去轉動拉霸機，把吃過的美食「⭐ 收錄並給星評分」吧！</div>';
+      listBox.innerHTML = '<div style="text-align:center; padding:24px 10px; color:#94a3b8; font-size:13px;">你的私人美食菜單還是空的喔！<br>快去轉動拉霸機，把吃過的美食「⭐ 收錄並給星評分」吧！</div>';
     } else {
       var html = "";
       for (var i = 0; i < mySongbook.length; i++) {
@@ -475,7 +475,7 @@
     if (selectedCat === "MY_FAV") {
       var favs = mySongbook.filter(function(s) { return s.stars >= 4; });
       if (favs.length < 3) {
-        alert("你的私人歌單中「4星以上」料理還不足 3 道喔！先去轉盤多收錄幾道美食吧！");
+        alert("你的私人菜單中「4星以上」料理還不足 3 道喔！先去轉盤多收錄幾道美食吧！");
         document.getElementById("categorySelect").value = "ALL";
         return foodDatabase;
       }
