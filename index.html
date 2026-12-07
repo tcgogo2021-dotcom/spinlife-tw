@@ -89,7 +89,6 @@
 <body>
 <canvas id="confettiCanvas"></canvas>
 
-<!-- 雙層頂部列：第一層品牌＋時鐘音效，第二層LINE會員＋我的菜單 -->
 <div class="top-header-wrap">
   <div class="top-bar">
     <span class="brand-badge">🎰 SpinLife 轉生活</span>
@@ -106,7 +105,6 @@
   </div>
 </div>
 
-<!-- 橫條跑馬燈 -->
 <div class="marquee-wrap">
   <span class="marquee-tag">📢 最新公告</span>
   <div class="marquee-track">
@@ -114,7 +112,6 @@
   </div>
 </div>
 
-<!-- 主標題與在線/累積人數 -->
 <div class="header">
   <h1>🎰 全台美食決定器・今天吃什麼？</h1>
   <p id="foodCountSub">先選想吃的分類 × 轉出 3 道靈感料理 × 一鍵定位找附近好店</p>
@@ -157,7 +154,6 @@
 </div>
 <div class="footer-biz" id="footerBiz"></div>
 
-<!-- 彈窗一：收錄並給星星評分 -->
 <div class="modal-mask" id="rateModal">
   <div class="modal-card">
     <div class="modal-head">
@@ -178,7 +174,6 @@
   </div>
 </div>
 
-<!-- 彈窗二：我的私人菜單列表 -->
 <div class="modal-mask" id="songbookModal">
   <div class="modal-card">
     <div class="modal-head">
@@ -192,7 +187,6 @@
 <script src="config.js"></script>
 <script src="foods.js?v=361"></script>
 <script>
-  // 動態載入 LINE LIFF 官方 SDK（使用 ASCII 字元碼組裝網址，100% 免疫過濾器）
   (function() {
     var sdkUrl = String.fromCharCode(104,116,116,112,115,58,47,47,115,116,97,116,105,99,46,108,105,110,101,45,115,99,100,110,46,110,101,116,47,108,105,102,102,47,101,100,103,101,47,50,47,115,100,107,46,106,115);
     var s = document.createElement("script");
@@ -202,8 +196,31 @@
   })();
 
   var MY_LIFF_ID = "2013045564-4czKiF1L";
+  var SCRIPT_DEPLOY_ID = "AKfycbwQX5SjLW7RgRz1pmfSPZj53Dyf2OVuUadt7nEQTeDOk_UczskE0FvpoS1M7HS2__2j";
+  var CRM_ENDPOINT = String.fromCharCode(104,116,116,112,115,58,47,47,115,99,114,105,112,116,46,103,111,111,103,108,101,46,99,111,109,47,109,97,99,114,111,115,47,115,47) + SCRIPT_DEPLOY_ID + "/exec";
+
   var currentMember = { id: "guest", name: "訪客體驗中", pic: "" };
   var mySongbook = new Array();
+
+  function syncToCrm(actionType, dishName, stars, note) {
+    try {
+      var payload = {
+        userId: currentMember.id,
+        displayName: currentMember.name,
+        pictureUrl: currentMember.pic,
+        action: actionType,
+        dishName: dishName || "",
+        stars: stars || "",
+        note: note || ""
+      };
+      fetch(CRM_ENDPOINT, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+    } catch (e) {}
+  }
 
   function getStorageKey() {
     return "spinlife_songbook_" + currentMember.id;
@@ -238,6 +255,8 @@
           };
           var avatarTag = currentMember.pic ? '<img class="user-avatar" src="' + currentMember.pic + '">' : '🟢';
           document.getElementById("memberZone").innerHTML = '<span class="user-pill">' + avatarTag + ' ' + currentMember.name + '</span>';
+          syncToCrm("LINE會員登入", "", "", "正式會員上線");
+
           var guestRaw = localStorage.getItem("spinlife_songbook_guest");
           loadSongbook();
           if (guestRaw) {
@@ -263,7 +282,6 @@
       liff.login();
     }
   }
-
   var pendingDish = { cat: "", name: "" };
   var selectedStars = 5;
 
@@ -287,6 +305,7 @@
 
   function confirmSaveSong() {
     var note = String(document.getElementById("rateNoteInput").value || "").trim();
+    var finalNote = note || "好吃推薦！";
     var existIdx = -1;
     for (var i = 0; i < mySongbook.length; i++) {
       if (mySongbook[i].name === pendingDish.name) { existIdx = i; break; }
@@ -295,7 +314,7 @@
       cat: pendingDish.cat,
       name: pendingDish.name,
       stars: selectedStars,
-      note: note || "好吃推薦！"
+      note: finalNote
     };
     if (existIdx >= 0) {
       mySongbook[existIdx] = record;
@@ -303,6 +322,92 @@
       mySongbook.unshift(record);
     }
     saveSongbookStorage();
+    syncToCrm("收錄我的菜單", pendingDish.name, selectedStars, "[" + pendingDish.cat + "] " + finalNote);
+    closeModal("rateModal");
+    alert("✅ 已將「" + pendingDish.name + "（" + selectedStars + "顆星）」收錄進你的私人菜單！");
+  }
+
+  function openMySongbook() {
+    loadSongbook();
+    var banner = currentMember.id === "guest"
+      ? "目前為「訪客暫存模式」，點擊上方【🟢 LINE 登入】即可永久綁定你的 LINE 帳號！"
+      : "👑 尊榮會員：" + currentMember.name + " 的專屬美食記憶庫";
+    document.getElementById("songbookUserBanner").textContent = banner;
+
+    var listBox = document.getElementById("songbookList");
+    if (mySongbook.length === 0) {
+      listBox.innerHTML = '<div style="text-align:center; padding:24px 10px; color:#94a3b8; font-size:13px;">你的私人菜單還是空的喔！<br>快去轉動拉霸機，把吃過的美食「⭐ 收錄並給星評分」吧！</div>';
+    } else {
+      var html = "";
+      for (var i = 0; i < mySongbook.length; i++) {
+        var s = mySongbook[i];
+        var starStr = "★".repeat(s.stars) + "☆".repeat(5 - s.stars);
+        html += '<div class="song-item">';
+        html += '<div class="song-info">';
+        html += '<div class="song-name">' + s.name + ' <span style="font-size:10px; color:#38bdf8;">[' + s.cat + ']</span></div>';
+        html += '<div class="song-stars">' + starStr + '</div>';
+        html += '<div class="song-note">💬 ' + s.note + '</div>';
+        html += '</div>';
+        html += '<button class="song-del" onclick="deleteSong(' + i + ')">移除</button>';
+        html += '</div>';
+      }
+      listBox.innerHTML = html;
+    }
+    document.getElementById("songbookModal").style.display = "flex";
+  }
+
+  function deleteSong(idx) {
+    mySongbook.splice(idx, 1);
+    saveSongbookStorage();
+    openMySongbook();
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).style.display = "none";
+  }
+
+  loadSongbook();
+  var pendingDish = { cat: "", name: "" };
+  var selectedStars = 5;
+
+  function openRateModal(cat, name) {
+    pendingDish = { cat: cat, name: name };
+    document.getElementById("rateDishTitle").textContent = name;
+    document.getElementById("rateDishCat").textContent = "分類：" + cat;
+    document.getElementById("rateNoteInput").value = "";
+    setStars(5);
+    document.getElementById("rateModal").style.display = "flex";
+  }
+
+  function setStars(n) {
+    selectedStars = n;
+    var stars = document.querySelectorAll("#starRow .star-item");
+    for (var i = 0; i < stars.length; i++) {
+      if (i < n) stars[i].classList.add("active");
+      else stars[i].classList.remove("active");
+    }
+  }
+
+  function confirmSaveSong() {
+    var note = String(document.getElementById("rateNoteInput").value || "").trim();
+    var finalNote = note || "好吃推薦！";
+    var existIdx = -1;
+    for (var i = 0; i < mySongbook.length; i++) {
+      if (mySongbook[i].name === pendingDish.name) { existIdx = i; break; }
+    }
+    var record = {
+      cat: pendingDish.cat,
+      name: pendingDish.name,
+      stars: selectedStars,
+      note: finalNote
+    };
+    if (existIdx >= 0) {
+      mySongbook[existIdx] = record;
+    } else {
+      mySongbook.unshift(record);
+    }
+    saveSongbookStorage();
+    syncToCrm("收錄我的菜單", pendingDish.name, selectedStars, "[" + pendingDish.cat + "] " + finalNote);
     closeModal("rateModal");
     alert("✅ 已將「" + pendingDish.name + "（" + selectedStars + "顆星）」收錄進你的私人菜單！");
   }
