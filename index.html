@@ -26,7 +26,7 @@
   .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 6px #10b981; display: inline-block; }
   .stat-num { color: #ffd700; font-weight: 900; }
   .main-arena { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 6px; width: 100%; max-width: 980px; }
-  .ad-column { flex: 0 0 21%; max-width: 180px; min-width: 76px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .ad-column { flex: 0 0 20%; max-width: 180px; min-width: 68px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
   .ad-slot { flex: 1; background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,215,0,0.5); border-radius: 10px; padding: 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-decoration: none; color: #fff; min-height: 82px; position: relative; overflow: hidden; transition: transform 0.2s; }
   .ad-slot:hover { transform: scale(1.02); border-color: #ffd700; }
   .ad-slot.vacant { background: linear-gradient(135deg, #2c1e05, #1a1a2e); }
@@ -40,13 +40,13 @@
   .filter-panel { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 10px; width: 100%; margin-bottom: 10px; }
   .filter-label { display: block; font-size: 11px; color: #ffe066; font-weight: bold; margin-bottom: 5px; text-align: left; }
   select { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1.5px solid #ffd700; background: #fff; color: #1a1a2e; font-size: 13px; font-weight: bold; outline: none; cursor: pointer; }
-  .machine { background: #e94560; padding: 14px 8px; border-radius: 18px; width: 100%; border: 3px solid #ffd700; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+  .machine { background: #e94560; padding: 14px 6px; border-radius: 18px; width: 100%; border: 3px solid #ffd700; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
   .machine.win-glow { animation: winPulse 0.6s ease-in-out 3; }
   @keyframes winPulse { 0%, 100% { box-shadow: 0 0 15px #ffd700; } 50% { box-shadow: 0 0 38px #fff, 0 0 55px #ffd700; } }
-  .slots { display: flex; gap: 5px; background: #0f3460; padding: 10px 6px; border-radius: 10px; }
-  .slot-win { flex: 1; background: #fff; color: #1a1a2e; border-radius: 8px; height: 110px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 18px 4px 6px; text-align: center; box-shadow: inset 0 8px 10px -6px rgba(0,0,0,0.4), inset 0 -8px 10px -6px rgba(0,0,0,0.4); }
-  .slot-label { font-size: 9px; color: #fff; background: rgba(15,52,96,0.92); padding: 2px 7px; border-radius: 6px; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-weight: bold; z-index: 5; white-space: nowrap; }
-  .slot-dish { font-size: 14px; font-weight: 900; line-height: 1.25; color: #1a1a2e; word-break: keep-all; }
+  .slots { display: flex; gap: 4px; background: #0f3460; padding: 8px 5px; border-radius: 10px; }
+  .slot-win { flex: 1; min-width: 0; background: #fff; color: #1a1a2e; border-radius: 8px; height: 118px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 22px 4px 6px; text-align: center; box-shadow: inset 0 8px 10px -6px rgba(0,0,0,0.4), inset 0 -8px 10px -6px rgba(0,0,0,0.4); }
+  .slot-label { font-size: 9px; color: #fff; background: rgba(15,52,96,0.92); padding: 2px 5px; border-radius: 6px; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-weight: bold; z-index: 5; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; }
+  .slot-dish { width: 100%; font-size: 14px; font-weight: 900; line-height: 1.25; color: #1a1a2e; word-break: break-word; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .slot-win.spinning { background: #fffbe6; }
   .btn-spin { width: 100%; margin-top: 14px; padding: 14px; font-size: 16px; font-weight: 900; color: #1a1a2e; background: #ffd700; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 0 #b39700; transition: transform 0.1s; }
   .btn-spin:active { transform: translateY(2px); box-shadow: 0 2px 0 #b39700; }
@@ -60,7 +60,12 @@
   .footer-biz { margin-top: 18px; text-align: center; font-size: 11px; color: #8c96b5; line-height: 1.6; }
   .footer-biz a { color: #ffd700; text-decoration: underline; font-weight: bold; }
   #confettiCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
-  @media (max-width: 520px) { .choice-grid { grid-template-columns: 1fr; } .slot-dish { font-size: 13px; } }
+  @media (max-width: 520px) {
+    .choice-grid { grid-template-columns: 1fr; }
+    .slot-win { height: 114px; padding: 20px 2px 4px; }
+    .slot-dish { font-size: 12px; line-height: 1.22; }
+    .slot-label { font-size: 8px; padding: 1px 4px; }
+  }
 </style>
 </head>
 <body>
@@ -159,10 +164,16 @@
     { cat: "甜點手搖", name: "黑糖珍珠鮮奶" }, { cat: "甜點手搖", name: "綜合芋圓嫩仙草" }, { cat: "甜點手搖", name: "芒果雪花冰" }
   );
 
-  var foodDatabase = (typeof window.SPINLIFE_FOODS !== "undefined" && window.SPINLIFE_FOODS.length > 0) ? window.SPINLIFE_FOODS : fallbackFoods;
+  var rawFoods = (typeof window.SPINLIFE_FOODS !== "undefined" && Array.isArray(window.SPINLIFE_FOODS) && window.SPINLIFE_FOODS.length > 0) ? window.SPINLIFE_FOODS : fallbackFoods;
+  var foodDatabase = rawFoods.map(function(item) {
+    return {
+      cat: String(item.cat || "").trim(),
+      name: String(item.name || "").trim()
+    };
+  }).filter(function(item) { return item.cat !== "" && item.name !== ""; });
+
   document.getElementById("foodCountSub").textContent = "已收錄 " + foodDatabase.length + " 道精選美食 × 轉出 3 道靈感料理 × 一鍵定位找附近好店";
 
-  // 時鐘
   function updateClock() {
     var now = new Date();
     var hh = String(now.getHours()).padStart(2, "0");
@@ -172,7 +183,6 @@
   updateClock();
   setInterval(updateClock, 10000);
 
-  // 在線人數與累積決定人次（依真實時段動態計算＋本機累加記憶）
   var baseLaunchTime = new Date("2026-12-01T00:00:00").getTime();
   var extraSpins = 0;
   try {
@@ -182,7 +192,6 @@
   function updateStats() {
     var now = new Date();
     var hr = now.getHours();
-    // 午餐(11-13)與晚餐(17-20)用餐尖峰在線人數較高
     var peakBonus = ((hr >= 11 && hr <= 13) || (hr >= 17 && hr <= 20)) ? 135 : ((hr >= 1 && hr <= 6) ? 18 : 65);
     var online = peakBonus + Math.floor(Math.random() * 28);
     var elapsedMins = Math.max(1, Math.floor((now.getTime() - baseLaunchTime) / 60000));
@@ -193,7 +202,6 @@
   updateStats();
   setInterval(updateStats, 8000);
 
-  // 音效引擎
   var soundOn = true;
   var audioCtx = null;
   function playTone(freq, dur, type) {
@@ -217,7 +225,6 @@
     document.getElementById("sndBtn").textContent = soundOn ? "🔊 音效開" : "🔇 音效關";
   }
 
-  // 10格廣告輪播（零閃爍局部切換）
   var slideIndex = new Array(10).fill(0);
   function buildSlotHtml(slotIdx) {
     var list = (activeConfig.slots && activeConfig.slots[slotIdx]) ? activeConfig.slots[slotIdx] : new Array();
@@ -256,14 +263,29 @@
     }
     if (hasMulti) renderAllAds();
   }, 5000);
-
-  // 拉霸與地圖直達邏輯（純 ASCII 碼還原原始標準地圖搜尋路徑）
   var isSpinning = false;
   function getFilteredPool() {
-    var c = document.getElementById("categorySelect").value;
-    if (c === "ALL") return foodDatabase;
-    return foodDatabase.filter(function(item) { return item.cat === c; });
+    var selectedCat = String(document.getElementById("categorySelect").value || "ALL").trim();
+    if (selectedCat === "ALL") return foodDatabase;
+    var matched = foodDatabase.filter(function(item) {
+      return item.cat === selectedCat || item.cat.indexOf(selectedCat) !== -1;
+    });
+    return matched.length >= 3 ? matched : fallbackFoods.filter(function(item) { return item.cat === selectedCat; });
   }
+
+  function setDishText(idx, catText, dishText) {
+    document.getElementById("cat" + idx).textContent = catText;
+    var dishEl = document.getElementById("dish" + idx);
+    dishEl.textContent = dishText;
+    if (dishText.length >= 8) {
+      dishEl.style.fontSize = "11px";
+    } else if (dishText.length >= 6) {
+      dishEl.style.fontSize = "12px";
+    } else {
+      dishEl.style.fontSize = "";
+    }
+  }
+
   function pickThreeUnique(pool) {
     var copy = pool.slice();
     for (var i = copy.length - 1; i > 0; i--) {
@@ -272,6 +294,19 @@
     }
     return copy.slice(0, 3);
   }
+
+  document.getElementById("categorySelect").addEventListener("change", function() {
+    if (isSpinning) return;
+    var pool = getFilteredPool();
+    if (pool.length >= 3) {
+      var preview = pickThreeUnique(pool);
+      for (var i = 0; i < 3; i++) {
+        setDishText(i, preview[i].cat, preview[i].name);
+      }
+    }
+    document.getElementById("resultCard").style.display = "none";
+  });
+
   function renderChoiceButtons(items) {
     var mapPrefix = String.fromCharCode(104,116,116,112,115,58,47,47,119,119,119,46,103,111,111,103,108,101,46,99,111,109,47,109,97,112,115,47,115,101,97,114,99,104,47);
     var html = "";
@@ -285,7 +320,6 @@
     document.getElementById("resultCard").style.display = "block";
   }
 
-  // 彩帶特效
   function fireConfetti() {
     var canvas = document.getElementById("confettiCanvas");
     var ctx = canvas.getContext("2d");
@@ -328,7 +362,7 @@
     var btn = document.getElementById("spinBtn");
     var box = document.getElementById("machineBox");
     btn.disabled = true;
-    btn.textContent = "🎲 5,000 道美味篩選中...";
+    btn.textContent = "🎲 美味精準篩選中...";
     box.classList.remove("win-glow");
     document.getElementById("resultCard").style.display = "none";
 
@@ -340,15 +374,13 @@
       var dur = 850 + idx * 350;
       var timer = setInterval(function() {
         var r = pool[Math.floor(Math.random() * pool.length)];
-        document.getElementById("cat" + idx).textContent = r.cat;
-        document.getElementById("dish" + idx).textContent = r.name;
+        setDishText(idx, r.cat, r.name);
         if (idx === 0) playTone(520, 0.04, "triangle");
       }, 65);
       setTimeout(function() {
         clearInterval(timer);
         slotEl.classList.remove("spinning");
-        document.getElementById("cat" + idx).textContent = finalThree[idx].cat;
-        document.getElementById("dish" + idx).textContent = finalThree[idx].name;
+        setDishText(idx, finalThree[idx].cat, finalThree[idx].name);
         playTone(660 + idx * 140, 0.14, "sine");
         if (idx === 2) {
           isSpinning = false;
