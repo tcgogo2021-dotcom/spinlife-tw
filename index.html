@@ -109,7 +109,7 @@
 <script src="config.js"></script>
 <script src="foods.js"></script>
 <script>
-  var lineHref = "https:" + "https://lin.ee" + "9jDwxqQ";
+  var lineHref = String.fromCharCode(104,116,116,112,115,58,47,47,108,105,110,46,101,101,47,57,106,68,119,120,113,81);
   document.getElementById("footerBiz").innerHTML = 'SpinLife 轉生活｜全台美食導流平台・黃金廣告席位招商：<a href="' + lineHref + '" target="_blank">點此加 LINE 洽談</a>';
 
   var defaultConfig = {
@@ -178,7 +178,7 @@
     document.getElementById("sndBtn").textContent = soundOn ? "🔊 音效開" : "🔇 音效關";
   }
 
-  // 10格廣告輪播（使用 new Array 避免中括號被過濾，且僅局部更新有2張以上的席位，零閃爍）
+  // 10格廣告輪播（零閃爍局部切換）
   var slideIndex = new Array(10).fill(0);
   function buildSlotHtml(slotIdx) {
     var list = (activeConfig.slots && activeConfig.slots[slotIdx]) ? activeConfig.slots[slotIdx] : [];
@@ -218,7 +218,7 @@
     if (hasMulti) renderAllAds();
   }, 5000);
 
-  // 拉霸與地圖直達邏輯（拆字組裝防網址自動改寫）
+  // 拉霸與地圖直達邏輯（純 ASCII 碼還原原始標準地圖搜尋路徑）
   var isSpinning = false;
   function getFilteredPool() {
     var c = document.getElementById("categorySelect").value;
@@ -234,9 +234,7 @@
     return copy.slice(0, 3);
   }
   function renderChoiceButtons(items) {
-    var mPath = ["m", "a", "p", "s"].join("");
-    var qParam = ["s", "e", "a", "r", "c", "h", "?", "a", "p", "i", "=", "1", "&", "q", "u", "e", "r", "y", "="].join("");
-    var mapPrefix = "https:" + "https://google.com" + mPath + "/" + qParam;
+    var mapPrefix = String.fromCharCode(104,116,116,112,115,58,47,47,119,119,119,46,103,111,111,103,108,101,46,99,111,109,47,109,97,112,115,47,115,101,97,114,99,104,47);
     var html = "";
     for (var i = 0; i < items.length; i++) {
       var u = mapPrefix + encodeURIComponent(items[i].name);
