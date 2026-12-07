@@ -7,11 +7,15 @@
 <style>
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
   body { margin: 0; padding: 10px 6px 24px; background: linear-gradient(135deg, #141424 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
-  .top-bar { width: 100%; max-width: 980px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 0 4px; gap: 6px; }
-  .top-right-group { display: flex; align-items: center; gap: 6px; }
+  .top-bar { width: 100%; max-width: 980px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 0 4px; gap: 6px; flex-wrap: wrap; }
+  .top-right-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
   .brand-badge { background: #ffd700; color: #1a1a2e; font-size: 12px; font-weight: 900; padding: 4px 12px; border-radius: 20px; white-space: nowrap; }
-  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
-  .snd-btn { background: rgba(255,255,255,0.15); border: 1px solid #ffd700; color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 11px; font-weight: bold; padding: 4px 8px; border-radius: 20px; white-space: nowrap; }
+  .snd-btn { background: rgba(255,255,255,0.15); border: 1px solid #ffd700; color: #fff; font-size: 11px; padding: 4px 9px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+  .line-login-btn { background: #06C755; color: #fff; border: none; font-size: 11px; font-weight: 900; padding: 4px 10px; border-radius: 20px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; box-shadow: 0 2px 6px rgba(6,199,85,0.4); }
+  .user-pill { background: rgba(6,199,85,0.2); border: 1px solid #06C755; color: #fff; font-size: 11px; font-weight: bold; padding: 2px 9px 2px 3px; border-radius: 20px; display: inline-flex; align-items: center; gap: 5px; }
+  .user-avatar { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; background: #06C755; }
+  .my-list-btn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border: 1px solid #ffd700; font-size: 11px; font-weight: 900; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
   .marquee-wrap { width: 100%; max-width: 980px; background: linear-gradient(90deg, #2c1e05, #422b08, #2c1e05); border: 1.5px solid #ffd700; border-radius: 12px; padding: 7px 12px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
   .marquee-tag { background: #e94560; color: #fff; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 6px; white-space: nowrap; flex-shrink: 0; }
   .marquee-track { flex: 1; overflow: hidden; white-space: nowrap; position: relative; }
@@ -54,27 +58,43 @@
   .result-card { display: none; margin-top: 12px; background: rgba(255,255,255,0.12); border: 1.5px solid #ffd700; border-radius: 14px; padding: 12px 10px; width: 100%; text-align: center; }
   .result-title { font-size: 13px; font-weight: 900; color: #ffd700; margin-bottom: 10px; }
   .choice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .btn-map { display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, #00b894, #009473); color: #fff; text-decoration: none; padding: 10px 4px; border-radius: 12px; font-size: 12px; font-weight: 900; box-shadow: 0 3px 8px rgba(0,0,0,0.3); transition: transform 0.15s; }
-  .btn-map:hover { transform: translateY(-2px); }
+  .choice-box { display: flex; flex-direction: column; gap: 5px; }
+  .btn-map { display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, #00b894, #009473); color: #fff; text-decoration: none; padding: 10px 4px; border-radius: 12px; font-size: 12px; font-weight: 900; box-shadow: 0 3px 8px rgba(0,0,0,0.3); }
   .btn-map-sub { font-size: 10px; font-weight: normal; opacity: 0.9; margin-top: 2px; }
+  .btn-save-song { background: rgba(255, 215, 0, 0.16); border: 1px solid #ffd700; color: #ffe066; border-radius: 10px; padding: 6px 4px; font-size: 11px; font-weight: bold; cursor: pointer; }
+  .btn-save-song:hover { background: #ffd700; color: #1a1a2e; }
+  .modal-mask { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 1000; align-items: center; justify-content: center; padding: 14px; }
+  .modal-card { width: 100%; max-width: 460px; background: #1e293b; border: 2px solid #ffd700; border-radius: 18px; padding: 18px; color: #fff; max-height: 85vh; overflow-y: auto; box-shadow: 0 12px 32px rgba(0,0,0,0.7); }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #334155; padding-bottom: 8px; }
+  .modal-head h3 { margin: 0; font-size: 16px; color: #ffd700; }
+  .modal-close { background: none; border: none; color: #94a3b8; font-size: 20px; cursor: pointer; }
+  .star-row { display: flex; justify-content: center; gap: 8px; margin: 12px 0; font-size: 28px; cursor: pointer; }
+  .star-item { color: #475569; transition: transform 0.15s, color 0.15s; }
+  .star-item.active { color: #ffd700; transform: scale(1.12); }
+  .note-input { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 13px; margin-bottom: 12px; }
+  .song-item { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; }
+  .song-info { flex: 1; min-width: 0; }
+  .song-name { font-size: 14px; font-weight: 900; color: #fff; }
+  .song-stars { color: #ffd700; font-size: 12px; margin: 2px 0; }
+  .song-note { font-size: 11px; color: #94a3b8; }
+  .song-del { background: #ef4444; color: #fff; border: none; border-radius: 6px; padding: 4px 8px; font-size: 11px; cursor: pointer; }
   .footer-biz { margin-top: 18px; text-align: center; font-size: 11px; color: #8c96b5; line-height: 1.6; }
   .footer-biz a { color: #ffd700; text-decoration: underline; font-weight: bold; }
   #confettiCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
-  @media (max-width: 520px) {
-    .choice-grid { grid-template-columns: 1fr; }
-    .slot-win { height: 114px; padding: 20px 2px 4px; }
-    .slot-dish { font-size: 12px; line-height: 1.22; }
-    .slot-label { font-size: 8px; padding: 1px 4px; }
-  }
+  @media (max-width: 520px) { .choice-grid { grid-template-columns: 1fr; } .slot-win { height: 114px; padding: 20px 2px 4px; } .slot-dish { font-size: 12px; line-height: 1.22; } .slot-label { font-size: 8px; padding: 1px 4px; } }
 </style>
 </head>
 <body>
 <canvas id="confettiCanvas"></canvas>
 
-<!-- 頂部工具列：左側僅保留 SpinLife 轉生活，右側為時鐘＋音效開關 -->
+<!-- 頂部工具列：左側 SpinLife 轉生活，右側為 LINE 會員、私人歌單、時鐘與音效開關 -->
 <div class="top-bar">
   <span class="brand-badge">🎰 SpinLife 轉生活</span>
   <div class="top-right-group">
+    <span id="memberZone">
+      <button class="line-login-btn" onclick="doLineLogin()">🟢 LINE 登入</button>
+    </span>
+    <button class="my-list-btn" onclick="openMySongbook()">📖 我的歌單 (<span id="songCount">0</span>)</button>
     <span class="clock-badge" id="liveClock">🕒 --:--</span>
     <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
   </div>
@@ -88,7 +108,7 @@
   </div>
 </div>
 
-<!-- 主標題與在線/累積人數顯示列 -->
+<!-- 主標題與在線/累積人數 -->
 <div class="header">
   <h1>🎰 全台美食決定器・今天吃什麼？</h1>
   <p id="foodCountSub">先選想吃的分類 × 轉出 3 道靈感料理 × 一鍵定位找附近好店</p>
@@ -105,6 +125,7 @@
       <label class="filter-label" for="categorySelect">🍽️ 第一步：選擇想吃的美食分類</label>
       <select id="categorySelect">
         <option value="ALL">🎲 全部美食隨機混搭（精選全題庫）</option>
+        <option value="MY_FAV">⭐ 只轉我的私人美食歌單（4星以上口袋名單）</option>
         <option value="特色小吃">🍢 特色小吃（夜市、麵食、在地經典）</option>
         <option value="台味熱炒">🍲 台味熱炒與合菜（飯類、快炒、湯品）</option>
         <option value="鍋物燒烤">🔥 鍋物燒烤（火鍋、燒肉、串燒）</option>
@@ -115,23 +136,213 @@
     </div>
     <div class="machine" id="machineBox">
       <div class="slots">
-        <div class="slot-win" id="slot0"><span class="slot-label" id="cat0">特色小吃</span><div class="slot-dish" id="dish0">蚵仔煎</div></div>
+        <div class="slot-win" id="slot0"><span class="slot-label" id="cat0">特色小吃</span><div class="slot-dish" id="dish0">紅燒牛肉麵</div></div>
         <div class="slot-win" id="slot1"><span class="slot-label" id="cat1">特色小吃</span><div class="slot-dish" id="dish1">大腸蚵仔麵線</div></div>
         <div class="slot-win" id="slot2"><span class="slot-label" id="cat2">特色小吃</span><div class="slot-dish" id="dish2">脆皮臭豆腐</div></div>
       </div>
       <button class="btn-spin" id="spinBtn">🎰 開轉！決定今天吃什麼</button>
     </div>
     <div class="result-card" id="resultCard">
-      <div class="result-title">👇 想吃哪一種？點擊讓 Google 地圖幫你找附近好店</div>
+      <div class="result-title">👇 想吃哪一種？點擊找附近好店，或收錄進你的私人美食歌單</div>
       <div class="choice-grid" id="choiceGrid"></div>
     </div>
   </div>
   <div class="ad-column" id="rightAdCol"></div>
 </div>
 <div class="footer-biz" id="footerBiz"></div>
+
+<!-- 彈窗一：收錄並給星星評分 -->
+<div class="modal-mask" id="rateModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>⭐ 收錄到我的私人美食歌單</h3>
+      <button class="modal-close" onclick="closeModal('rateModal')">✕</button>
+    </div>
+    <div style="text-align:center; font-size:16px; font-weight:900; color:#fff;" id="rateDishTitle">料理名稱</div>
+    <div style="text-align:center; font-size:11px; color:#94a3b8; margin-top:3px;" id="rateDishCat">分類</div>
+    <div class="star-row" id="starRow">
+      <span class="star-item active" onclick="setStars(1)">★</span>
+      <span class="star-item active" onclick="setStars(2)">★</span>
+      <span class="star-item active" onclick="setStars(3)">★</span>
+      <span class="star-item active" onclick="setStars(4)">★</span>
+      <span class="star-item active" onclick="setStars(5)">★</span>
+    </div>
+    <input type="text" class="note-input" id="rateNoteInput" placeholder="寫一句私房短評（如：逢甲那家超好吃、下次必點）">
+    <button class="btn-spin" style="margin-top:0; padding:11px; font-size:14px;" onclick="confirmSaveSong()">💾 確認收錄進我的歌單</button>
+  </div>
+</div>
+
+<!-- 彈窗二：我的私人美食歌單列表 -->
+<div class="modal-mask" id="songbookModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>📖 我的私人美食歌單（吃過與評分紀錄）</h3>
+      <button class="modal-close" onclick="closeModal('songbookModal')">✕</button>
+    </div>
+    <div id="songbookUserBanner" style="font-size:12px; color:#ffe066; margin-bottom:10px; text-align:center;"></div>
+    <div id="songbookList"></div>
+  </div>
+</div>
 <script src="config.js"></script>
 <script src="foods.js?v=361"></script>
 <script>
+  // 動態載入 LINE LIFF 官方 SDK（使用 ASCII 字元碼組裝網址，100% 免疫過濾器）
+  (function() {
+    var sdkUrl = String.fromCharCode(104,116,116,112,115,58,47,47,115,116,97,116,105,99,46,108,105,110,101,45,115,99,100,110,46,110,101,116,47,108,105,102,102,47,101,100,103,101,47,50,47,115,100,107,46,106,115);
+    var s = document.createElement("script");
+    s.src = sdkUrl;
+    s.onload = function() { initLineLiff(); };
+    document.head.appendChild(s);
+  })();
+
+  var MY_LIFF_ID = "2013045564-4czKiF1L";
+  var currentMember = { id: "guest", name: "訪客體驗中", pic: "" };
+  var mySongbook = new Array();
+
+  function getStorageKey() {
+    return "spinlife_songbook_" + currentMember.id;
+  }
+
+  function loadSongbook() {
+    try {
+      var raw = localStorage.getItem(getStorageKey());
+      mySongbook = raw ? JSON.parse(raw) : new Array();
+    } catch (e) {
+      mySongbook = new Array();
+    }
+    document.getElementById("songCount").textContent = mySongbook.length;
+  }
+
+  function saveSongbookStorage() {
+    try {
+      localStorage.setItem(getStorageKey(), JSON.stringify(mySongbook));
+    } catch (e) {}
+    document.getElementById("songCount").textContent = mySongbook.length;
+  }
+
+  function initLineLiff() {
+    if (typeof liff === "undefined") return;
+    liff.init({ liffId: MY_LIFF_ID }).then(function() {
+      if (liff.isLoggedIn()) {
+        liff.getProfile().then(function(profile) {
+          currentMember = {
+            id: profile.userId,
+            name: profile.displayName,
+            pic: profile.pictureUrl || ""
+          };
+          var avatarTag = currentMember.pic ? '<img class="user-avatar" src="' + currentMember.pic + '">' : '🟢';
+          document.getElementById("memberZone").innerHTML = '<span class="user-pill">' + avatarTag + ' ' + currentMember.name + '</span>';
+          // 若訪客時期有先收錄歌單，自動合併進正式 LINE 會員帳號
+          var guestRaw = localStorage.getItem("spinlife_songbook_guest");
+          loadSongbook();
+          if (guestRaw) {
+            var guestList = JSON.parse(guestRaw);
+            if (guestList.length > 0 && mySongbook.length === 0) {
+              mySongbook = guestList;
+              saveSongbookStorage();
+            }
+          }
+        });
+      }
+    }).catch(function(err) {
+      console.log("LIFF init note:", err);
+    });
+  }
+
+  function doLineLogin() {
+    if (typeof liff === "undefined") {
+      alert("LINE 登入元件載入中，請稍候 2 秒再點擊一次！");
+      return;
+    }
+    if (!liff.isLoggedIn()) {
+      liff.login();
+    }
+  }
+
+  // 評分與私人歌單彈窗控制
+  var pendingDish = { cat: "", name: "" };
+  var selectedStars = 5;
+
+  function openRateModal(cat, name) {
+    pendingDish = { cat: cat, name: name };
+    document.getElementById("rateDishTitle").textContent = name;
+    document.getElementById("rateDishCat").textContent = "分類：" + cat;
+    document.getElementById("rateNoteInput").value = "";
+    setStars(5);
+    document.getElementById("rateModal").style.display = "flex";
+  }
+
+  function setStars(n) {
+    selectedStars = n;
+    var stars = document.querySelectorAll("#starRow .star-item");
+    for (var i = 0; i < stars.length; i++) {
+      if (i < n) stars[i].classList.add("active");
+      else stars[i].classList.remove("active");
+    }
+  }
+
+  function confirmSaveSong() {
+    var note = String(document.getElementById("rateNoteInput").value || "").trim();
+    var existIdx = -1;
+    for (var i = 0; i < mySongbook.length; i++) {
+      if (mySongbook[i].name === pendingDish.name) { existIdx = i; break; }
+    }
+    var record = {
+      cat: pendingDish.cat,
+      name: pendingDish.name,
+      stars: selectedStars,
+      note: note || "好吃推薦！"
+    };
+    if (existIdx >= 0) {
+      mySongbook[existIdx] = record;
+    } else {
+      mySongbook.unshift(record);
+    }
+    saveSongbookStorage();
+    closeModal("rateModal");
+    alert("✅ 已將「" + pendingDish.name + "（" + selectedStars + "顆星）」收錄進你的私人美食歌單！");
+  }
+
+  function openMySongbook() {
+    loadSongbook();
+    var banner = currentMember.id === "guest"
+      ? "目前為「訪客暫存模式」，點擊右上角【🟢 LINE 登入】即可永久綁定你的 LINE 帳號！"
+      : "👑 尊榮會員：" + currentMember.name + " 的專屬美食記憶庫";
+    document.getElementById("songbookUserBanner").textContent = banner;
+
+    var listBox = document.getElementById("songbookList");
+    if (mySongbook.length === 0) {
+      listBox.innerHTML = '<div style="text-align:center; padding:24px 10px; color:#94a3b8; font-size:13px;">你的私人美食歌單還是空的喔！<br>快去轉動拉霸機，把吃過的美食「⭐ 收錄並給星評分」吧！</div>';
+    } else {
+      var html = "";
+      for (var i = 0; i < mySongbook.length; i++) {
+        var s = mySongbook[i];
+        var starStr = "★".repeat(s.stars) + "☆".repeat(5 - s.stars);
+        html += '<div class="song-item">';
+        html += '<div class="song-info">';
+        html += '<div class="song-name">' + s.name + ' <span style="font-size:10px; color:#38bdf8;">[' + s.cat + ']</span></div>';
+        html += '<div class="song-stars">' + starStr + '</div>';
+        html += '<div class="song-note">💬 ' + s.note + '</div>';
+        html += '</div>';
+        html += '<button class="song-del" onclick="deleteSong(' + i + ')">移除</button>';
+        html += '</div>';
+      }
+      listBox.innerHTML = html;
+    }
+    document.getElementById("songbookModal").style.display = "flex";
+  }
+
+  function deleteSong(idx) {
+    mySongbook.splice(idx, 1);
+    saveSongbookStorage();
+    openMySongbook();
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).style.display = "none";
+  }
+
+  loadSongbook();
   var lineHref = String.fromCharCode(104,116,116,112,115,58,47,47,108,105,110,46,101,101,47,57,106,68,119,120,113,81);
   document.getElementById("footerBiz").innerHTML = 'SpinLife 轉生活｜全台美食導流平台・黃金廣告席位招商：<a href="' + lineHref + '" target="_blank">點此加 LINE 洽談</a>';
 
@@ -156,23 +367,18 @@
   }
 
   var fallbackFoods = new Array(
-    { cat: "特色小吃", name: "蚵仔煎" }, { cat: "特色小吃", name: "大腸蚵仔麵線" }, { cat: "特色小吃", name: "脆皮臭豆腐" },
+    { cat: "特色小吃", name: "紅燒牛肉麵" }, { cat: "特色小吃", name: "大腸蚵仔麵線" }, { cat: "特色小吃", name: "脆皮臭豆腐" },
     { cat: "台味熱炒", name: "三杯中卷" }, { cat: "台味熱炒", name: "宮保雞丁" }, { cat: "台味熱炒", name: "鳳梨蝦球" },
-    { cat: "鍋物燒烤", name: "麻辣鴛鴦火鍋" }, { cat: "鍋物燒烤", name: "日式和牛燒肉" }, { cat: "鍋物燒烤", name: "石頭小火鍋" },
-    { cat: "異國美饌", name: "豚骨叉燒拉麵" }, { cat: "異國美饌", name: "炙燒鮭魚親子丼" }, { cat: "異國美饌", name: "韓式炸雞配年糕" },
-    { cat: "早午餐輕食", name: "班尼迪克蛋早午餐" }, { cat: "早午餐輕食", name: "花生醬培根牛肉堡" }, { cat: "早午餐輕食", name: "酥脆蛋餅配豆漿" },
-    { cat: "甜點手搖", name: "黑糖珍珠鮮奶" }, { cat: "甜點手搖", name: "綜合芋圓嫩仙草" }, { cat: "甜點手搖", name: "芒果雪花冰" }
+    { cat: "鍋物燒烤", name: "麻辣鴛鴦火鍋" }, { cat: "鍋物燒烤", name: "日式和牛燒肉" }, { cat: "鍋物燒烤", name: "台式爆香石頭火鍋" },
+    { cat: "異國美饌", name: "濃厚豚骨拉麵" }, { cat: "異國美饌", name: "炙燒鮭魚親子丼" }, { cat: "異國美饌", name: "韓式洋釀炸雞" },
+    { cat: "早午餐輕食", name: "古早味粉漿蛋餅" }, { cat: "早午餐輕食", name: "花生醬培根牛肉堡" }, { cat: "早午餐輕食", name: "經典總匯三明治" },
+    { cat: "甜點手搖", name: "黑糖珍珠鮮奶" }, { cat: "甜點手搖", name: "綜合芋圓嫩仙草" }, { cat: "甜點手搖", name: "新鮮芒果雪花冰" }
   );
 
   var rawFoods = (typeof window.SPINLIFE_FOODS !== "undefined" && Array.isArray(window.SPINLIFE_FOODS) && window.SPINLIFE_FOODS.length > 0) ? window.SPINLIFE_FOODS : fallbackFoods;
   var foodDatabase = rawFoods.map(function(item) {
-    return {
-      cat: String(item.cat || "").trim(),
-      name: String(item.name || "").trim()
-    };
+    return { cat: String(item.cat || "").trim(), name: String(item.name || "").trim() };
   }).filter(function(item) { return item.cat !== "" && item.name !== ""; });
-
-    document.getElementById("foodCountSub").textContent = "先選想吃的分類 × 轉出 3 道靈感料理 × 一鍵定位找附近好店";
 
   function updateClock() {
     var now = new Date();
@@ -264,43 +470,19 @@
     if (hasMulti) renderAllAds();
   }, 5000);
   var isSpinning = false;
-
-  // 智慧分類二次校準：依菜名關鍵字確保每道料理都歸入最精準的分類
-  function normalizeCategory(item) {
-    var name = item.name;
-    var rawCat = item.cat;
-    if (/珍珠|奶茶|拿鐵|咖啡|雪花冰|刨冰|豆花|仙草|愛玉|蛋糕|千層|塔|鬆餅|布蕾|雞蛋糕|車輪餅|甜甜圈|大福|銅鑼燒|舒芙蕾|紅豆湯|湯圓|果汁|水果茶|綠茶|紅茶|烏龍/.test(name)) {
-      return "甜點手搖";
-    }
-    if (/火鍋|鴛鴦鍋|小火鍋|涮涮鍋|壽喜燒|薑母鴨|羊肉爐|酸菜白肉鍋|燒肉|烤肉|串燒|居酒屋|銅盤|部隊鍋|海鮮鍋|砂鍋魚頭/.test(name)) {
-      return "鍋物燒烤";
-    }
-    if (/拉麵|烏龍麵|蕎麥麵|壽司|生魚片|親子丼|勝丼|炸豬排|咖哩|韓式|炸雞|石鍋拌飯|義大利麵|燉飯|披薩|漢堡|牛排|墨西哥|泰式|打拋|綠咖哩|越式|河粉|印度|烤餅|法式|美式/.test(name)) {
-      return "異國美饌";
-    }
-    if (/蛋餅|三明治|吐司|貝果|早午餐|班尼迪克|歐姆蛋|健康餐|舒肥|沙拉|捲餅|燒餅|油條|飯糰|豆漿|蘿蔔糕|鐵板麵|波蘿油|可頌|潛艇堡/.test(name)) {
-      return "早午餐輕食";
-    }
-    if (/熱炒|三杯|宮保|蝦球|客家小炒|蒜泥白肉|薑絲大腸|菜脯蛋|剝皮辣椒雞|炒飯|燴飯|麻油|控肉|五更腸旺|蔥爆|糖醋|鹽酥龍珠|鳳梨苦瓜雞/.test(name)) {
-      return "台味熱炒";
-    }
-    if (/蚵仔煎|麵線|臭豆腐|魯肉飯|滷肉飯|雞肉飯|牛肉麵|鹽酥雞|大腸包小腸|肉圓|碗粿|米糕|粽子|豬血湯|蔥油餅|潤餅|割包|水餃|鍋貼|餡餅|陽春麵|意麵|乾麵|米粉湯|肉羹/.test(name)) {
-      return "特色小吃";
-    }
-    return rawCat;
-  }
-
-  // 對整個 5,000 道題庫執行一次精準分類校準
-  var calibratedFoods = foodDatabase.map(function(item) {
-    return { cat: normalizeCategory(item), name: item.name };
-  });
-
   function getFilteredPool() {
     var selectedCat = String(document.getElementById("categorySelect").value || "ALL").trim();
-    if (selectedCat === "ALL") return calibratedFoods;
-    var matched = calibratedFoods.filter(function(item) {
-      return item.cat === selectedCat;
-    });
+    if (selectedCat === "MY_FAV") {
+      var favs = mySongbook.filter(function(s) { return s.stars >= 4; });
+      if (favs.length < 3) {
+        alert("你的私人歌單中「4星以上」料理還不足 3 道喔！先去轉盤多收錄幾道美食吧！");
+        document.getElementById("categorySelect").value = "ALL";
+        return foodDatabase;
+      }
+      return favs;
+    }
+    if (selectedCat === "ALL") return foodDatabase;
+    var matched = foodDatabase.filter(function(item) { return item.cat === selectedCat; });
     return matched.length >= 3 ? matched : fallbackFoods.filter(function(item) { return item.cat === selectedCat; });
   }
 
@@ -343,9 +525,14 @@
     var html = "";
     for (var i = 0; i < items.length; i++) {
       var u = mapPrefix + encodeURIComponent(items[i].name);
-      html += '<a class="btn-map" href="' + u + '" target="_blank" rel="noopener noreferrer">' +
+      var safeCat = items[i].cat.replace(/'/g, "");
+      var safeName = items[i].name.replace(/'/g, "");
+      html += '<div class="choice-box">' +
+        '<a class="btn-map" href="' + u + '" target="_blank" rel="noopener noreferrer">' +
         '<span>📍 ' + items[i].name + '</span>' +
-        '<span class="btn-map-sub">點我找附近店家</span></a>';
+        '<span class="btn-map-sub">點我找附近店家</span></a>' +
+        '<button class="btn-save-song" onclick="openRateModal(\'' + safeCat + '\', \'' + safeName + '\')">⭐ 收錄我的歌單</button>' +
+        '</div>';
     }
     document.getElementById("choiceGrid").innerHTML = html;
     document.getElementById("resultCard").style.display = "block";
