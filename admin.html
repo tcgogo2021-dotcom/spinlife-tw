@@ -7,14 +7,15 @@
 <style>
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
   body { margin: 0; padding: 16px; background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
-  .box { width: 100%; max-width: 820px; background: #1e293b; border: 1.5px solid #ffd700; border-radius: 18px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  .box { width: 100%; max-width: 860px; background: #1e293b; border: 1.5px solid #ffd700; border-radius: 18px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
   h1 { margin: 0 0 6px; font-size: 20px; color: #ffd700; text-align: center; }
   .sub { text-align: center; font-size: 12px; color: #94a3b8; margin-bottom: 18px; }
   .card { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 14px; margin-bottom: 16px; }
-  .card-title { font-size: 15px; font-weight: bold; color: #ffd700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .card-title { font-size: 15px; font-weight: bold; color: #ffd700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
   input[type="text"], input[type="password"], textarea { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 13px; margin-bottom: 8px; outline: none; }
   input:focus, textarea:focus { border-color: #ffd700; }
   .btn { padding: 9px 14px; border: none; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
   .btn-gold { background: #ffd700; color: #1a1a2e; }
   .btn-green { background: #10b981; color: #fff; }
   .btn-blue { background: #3b82f6; color: #fff; }
@@ -29,6 +30,15 @@
   .drop-zone:hover, .drop-zone.dragover { border-color: #ffd700; background: rgba(255, 215, 0, 0.08); }
   .drop-preview { width: 72px; height: 50px; object-fit: cover; border-radius: 6px; border: 1px solid #ffd700; background: #0f172a; }
   .drop-hint { font-size: 12px; color: #cbd5e1; line-height: 1.4; text-align: left; }
+  .crm-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .crm-stat-box { background: #1e293b; border: 1px solid #475569; border-radius: 10px; padding: 10px; text-align: center; }
+  .crm-stat-num { font-size: 18px; font-weight: 900; color: #ffd700; }
+  .crm-stat-label { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .table-wrap { width: 100%; overflow-x: auto; max-height: 340px; border: 1px solid #334155; border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+  th { background: #1e293b; color: #ffd700; padding: 8px; position: sticky; top: 0; white-space: nowrap; }
+  td { padding: 8px; border-top: 1px solid #334155; color: #e2e8f0; vertical-align: middle; }
+  .crm-avatar { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 6px; background: #06C755; }
   .action-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
   #adminPanel { display: none; }
 </style>
@@ -36,7 +46,7 @@
 <body>
 <div class="box">
   <h1>🔐 SpinLife 轉生活｜專屬管理後台</h1>
-  <p class="sub">跑馬燈公告修改 ＋ 100 格拖拉式廠商輪播廣告上下架系統</p>
+  <p class="sub">跑馬燈公告 ＋ 100 格輪播廣告 ＋ LINE 會員商業轉化戰情室</p>
 
   <!-- 密碼登入區 -->
   <div id="loginBox" class="card" style="max-width: 380px; margin: 20px auto; text-align: center;">
@@ -59,21 +69,60 @@
         <span>🖼️ 2. 廠商輪播廣告管理（每格最多 10 張，共 100 格）</span>
         <span id="slotCounter" style="font-size: 12px; color: #38bdf8;">目前第 1 格：0 / 10 張</span>
       </div>
-      
-      <!-- 10 個席位切換按鈕（左1~5、右6~10） -->
       <div class="tabs" id="slotTabs"></div>
-
-      <!-- 當前席位的輪播廣告清單 -->
       <div id="adListContainer"></div>
-
       <button class="btn btn-blue" style="width: 100%; margin-top: 6px;" onclick="addAdItem()">➕ 新增一張輪播廣告到此席位</button>
     </div>
 
-    <!-- 底部儲存與同步上線按鈕 -->
-    <div class="action-bar">
+    <!-- 底部廣告與跑馬燈儲存同步按鈕 -->
+    <div class="action-bar" style="margin-bottom: 20px;">
       <button class="btn btn-green" onclick="saveLocalPreview()">💾 儲存並本機預覽（立即生效）</button>
       <button class="btn btn-gold" onclick="downloadConfigJs()">⬇️ 下載 config.js（上傳 GitHub 全網同步）</button>
       <a href="index.html" target="_blank" class="btn" style="background:#475569; color:#fff; text-decoration:none;">🏠 開啟前台首頁檢視</a>
+    </div>
+
+    <!-- 功能三：LINE 會員名單與飲食偏好戰情室 -->
+    <div class="card" style="border-color: #06C755;">
+      <div class="card-title">
+        <span style="color: #4ade80;">👑 3. LINE 會員名單與飲食偏好戰情室（商業轉化 CRM）</span>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-blue btn-sm" onclick="fetchCrmMembers()">🔄 重新整理名單</button>
+          <button class="btn btn-gold btn-sm" onclick="exportMembersCsv()">📥 匯出 Excel (CSV)</button>
+        </div>
+      </div>
+
+      <div class="crm-stats">
+        <div class="crm-stat-box">
+          <div class="crm-stat-num" id="crmTotalUsers">--</div>
+          <div class="crm-stat-label">累積 LINE 獨立會員數</div>
+        </div>
+        <div class="crm-stat-box">
+          <div class="crm-stat-num" id="crmTotalLogs">--</div>
+          <div class="crm-stat-label">累積互動與評分筆數</div>
+        </div>
+        <div class="crm-stat-box">
+          <div class="crm-stat-num" id="crmTopDish">--</div>
+          <div class="crm-stat-label">會員最愛熱搜料理</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>時間</th>
+              <th>LINE 會員</th>
+              <th>動作</th>
+              <th>收錄料理</th>
+              <th>星等</th>
+              <th>短評備註</th>
+            </tr>
+          </thead>
+          <tbody id="crmTableBody">
+            <tr><td colspan="6" style="text-align:center; padding:18px; color:#94a3b8;">正在連線讀取雲端會員資料庫...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
@@ -81,10 +130,14 @@
 <script>
   var ADMIN_PWD = "spinlife2026";
   var currentSlot = 0;
+  var crmRawRows = new Array();
+
+  var SCRIPT_DEPLOY_ID = "AKfycbwQX5SjLW7RgRz1pmfSPZj53Dyf2OVuUadt7nEQTeDOk_UczskE0FvpoS1M7HS2__2j";
+  var CRM_ENDPOINT = String.fromCharCode(104,116,116,112,115,58,47,47,115,99,114,105,112,116,46,103,111,111,103,108,101,46,99,111,109,47,109,97,99,114,111,115,47,115,47) + SCRIPT_DEPLOY_ID + "/exec";
 
   var configData = {
     marquee: "🎉 歡迎來到 SpinLife 轉生活！不知道吃什麼？轉出 3 道美食，點擊直接導航離你最近的營業好店！🔥 全台 100 格黃金輪播席位熱烈招商中！",
-    slots: [ [], [], [], [], [], [], [], [], [], [] ]
+    slots: new Array(10).fill(0).map(function() { return new Array(); })
   };
 
   if (typeof window.SPINLIFE_CONFIG !== "undefined") {
@@ -112,6 +165,7 @@
     document.getElementById("marqueeInput").value = configData.marquee || "";
     renderTabs();
     renderAdList();
+    fetchCrmMembers();
   }
 
   function renderTabs() {
@@ -119,7 +173,7 @@
     var html = "";
     for (var i = 0; i < 10; i++) {
       var side = i < 5 ? "左#" + (i + 1) : "右#" + (i + 1);
-      var count = (configData.slots[i] || []).length;
+      var count = (configData.slots[i] || new Array()).length;
       var activeCls = (i === currentSlot) ? " active" : "";
       html += '<button class="tab-btn' + activeCls + '" onclick="switchSlot(' + i + ')">' + side + ' (' + count + '/10)</button>';
     }
@@ -132,7 +186,6 @@
     renderAdList();
   }
 
-  // 自動壓縮圖片並轉換為輕量 Base64 編碼（免圖床直接隨 config.js 同步上線）
   function processImageFile(idx, file) {
     if (!file || !file.type.startsWith("image/")) {
       alert("請選擇圖片檔案（JPG / PNG / WebP）！");
@@ -167,7 +220,7 @@
   }
 
   function renderAdList() {
-    var list = configData.slots[currentSlot] || [];
+    var list = configData.slots[currentSlot] || new Array();
     var sideName = currentSlot < 5 ? "左側第 " + (currentSlot + 1) + " 格" : "右側第 " + (currentSlot + 1) + " 格";
     document.getElementById("slotCounter").textContent = "目前編輯：" + sideName + "（已放 " + list.length + " / 10 張）";
 
@@ -183,14 +236,11 @@
       var previewHtml = item.img ? '<img class="drop-preview" src="' + item.img + '">' : '<div class="drop-preview" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:#64748b;">無圖片</div>';
       html += '<div class="ad-item">';
       html += '<div class="ad-item-head"><span>第 ' + (i + 1) + ' 張輪播廣告</span><button class="btn btn-red" onclick="removeAdItem(' + i + ')">🗑️ 刪除</button></div>';
-      
-      // 拖拉或點擊選取圖片區塊
       html += '<div class="drop-zone" onclick="document.getElementById(\'fileIn_' + i + '\').click()" ondragover="event.preventDefault(); this.classList.add(\'dragover\')" ondragleave="this.classList.remove(\'dragover\')" ondrop="handleDrop(event, ' + i + ')">';
       html += previewHtml;
       html += '<div class="drop-hint"><b>📤 點擊選取照片 或 直接拖拉圖片到此處</b><br><span style="color:#94a3b8;font-size:11px;">系統會自動壓縮最佳化並即時預覽（免找圖床）</span></div>';
       html += '<input type="file" id="fileIn_' + i + '" accept="image/*" style="display:none;" onchange="processImageFile(' + i + ', this.files[0])">';
       html += '</div>';
-
       html += '<div class="row-2">';
       html += '<input type="text" placeholder="店家標題（如：屋馬燒肉）" value="' + (item.title || '') + '" oninput="updateField(' + i + ', \'title\', this.value)">';
       html += '<input type="text" placeholder="優惠副標（如：訂位贈私房菜）" value="' + (item.sub || '') + '" oninput="updateField(' + i + ', \'sub\', this.value)">';
@@ -206,7 +256,7 @@
   }
 
   function addAdItem() {
-    if (!configData.slots[currentSlot]) configData.slots[currentSlot] = [];
+    if (!configData.slots[currentSlot]) configData.slots[currentSlot] = new Array();
     if (configData.slots[currentSlot].length >= 10) {
       alert("單一廣告欄位最多只能放 10 張輪播圖！");
       return;
@@ -241,6 +291,79 @@
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "config.js";
+    a.click();
+  }
+  function fetchCrmMembers() {
+    var tbody = document.getElementById("crmTableBody");
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:18px; color:#38bdf8;">⏳ 正在同步最新會員名單...</td></tr>';
+    fetch(CRM_ENDPOINT)
+      .then(function(res) { return res.json(); })
+      .then(function(rows) {
+        crmRawRows = rows || new Array();
+        if (crmRawRows.length <= 1) {
+          document.getElementById("crmTotalUsers").textContent = "0";
+          document.getElementById("crmTotalLogs").textContent = "0";
+          document.getElementById("crmTopDish").textContent = "尚無紀錄";
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:18px; color:#94a3b8;">目前尚無會員登入或收藏紀錄，等前台第一位會員登入後就會自動出現在這裡！</td></tr>';
+          return;
+        }
+        var dataRows = crmRawRows.slice(1).reverse();
+        var userSet = {};
+        var dishCount = {};
+        var html = "";
+        for (var i = 0; i < dataRows.length; i++) {
+          var r = dataRows[i];
+          var uid = r[1] || "guest";
+          var uname = r[2] || "訪客";
+          var upic = r[3] || "";
+          var act = r[4] || "";
+          var dish = r[5] || "-";
+          var stars = r[6] ? ("★".repeat(Number(r[6]))) : "-";
+          var note = r[7] || "-";
+          if (uid && uid !== "guest") userSet[uid] = true;
+          if (dish && dish !== "-") dishCount[dish] = (dishCount[dish] || 0) + 1;
+
+          var avatarHtml = upic ? '<img class="crm-avatar" src="' + upic + '">' : '🟢 ';
+          html += '<tr>';
+          html += '<td style="white-space:nowrap; font-size:11px; color:#94a3b8;">' + (r[0] || '') + '</td>';
+          html += '<td>' + avatarHtml + '<b>' + uname + '</b><br><span style="font-size:10px; color:#64748b;">' + uid.slice(0, 12) + '...</span></td>';
+          html += '<td><span style="background:#334155; padding:2px 6px; border-radius:4px; font-size:11px;">' + act + '</span></td>';
+          html += '<td style="font-weight:bold; color:#ffe066;">' + dish + '</td>';
+          html += '<td style="color:#ffd700;">' + stars + '</td>';
+          html += '<td style="font-size:11px;">' + note + '</td>';
+          html += '</tr>';
+        }
+        var topDishName = "尚無";
+        var maxCnt = 0;
+        for (var k in dishCount) {
+          if (dishCount[k] > maxCnt) { maxCnt = dishCount[k]; topDishName = k; }
+        }
+        document.getElementById("crmTotalUsers").textContent = Object.keys(userSet).length;
+        document.getElementById("crmTotalLogs").textContent = dataRows.length;
+        document.getElementById("crmTopDish").textContent = topDishName;
+        tbody.innerHTML = html;
+      })
+      .catch(function(err) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:18px; color:#f87171;">讀取失敗，請確認 Google Apps Script 部署權限已設為「所有人」。</td></tr>';
+      });
+  }
+
+  function exportMembersCsv() {
+    if (!crmRawRows || crmRawRows.length <= 1) {
+      alert("目前還沒有會員資料可以匯出喔！");
+      return;
+    }
+    var csvContent = "\uFEFF";
+    for (var i = 0; i < crmRawRows.length; i++) {
+      var rowStr = crmRawRows[i].map(function(cell) {
+        return '"' + String(cell || "").replace(/"/g, '""') + '"';
+      }).join(",");
+      csvContent += rowStr + "\r\n";
+    }
+    var blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "SpinLife_LINE會員名單.csv";
     a.click();
   }
 </script>
