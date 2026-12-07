@@ -1,1 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpinLife 轉生活｜全台美食決定器・今天吃什麼？</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
+  body { margin: 0; padding: 10px 6px 24px; background: linear-gradient(135deg, #141424 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+  .top-bar { width: 100%; max-width: 980px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 0 4px; gap: 6px; }
+  .top-right-group { display: flex; align-items: center; gap: 6px; }
+  .brand-badge { background: #ffd700; color: #1a1a2e; font-size: 12px; font-weight: 900; padding: 4px 12px; border-radius: 20px; white-space: nowrap; }
+  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+  .snd-btn { background: rgba(255,255,255,0.15); border: 1px solid #ffd700; color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+  .marquee-wrap { width: 100%; max-width: 980px; background: linear-gradient(90deg, #2c1e05, #422b08, #2c1e05); border: 1.5px solid #ffd700; border-radius: 12px; padding: 7px 12px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+  .marquee-tag { background: #e94560; color: #fff; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 6px; white-space: nowrap; flex-shrink: 0; }
+  .marquee-track { flex: 1; overflow: hidden; white-space: nowrap; position: relative; }
+  .marquee-text { display: inline-block; padding-left: 100%; font-size: 13px; font-weight: bold; color: #ffe066; animation: scrollMarquee 22s linear infinite; }
+  .marquee-wrap:hover .marquee-text { animation-play-state: paused; }
+  @keyframes scrollMarquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+  .header { text-align: center; margin-bottom: 10px; }
+  .header h1 { margin: 0; font-size: 21px; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.4); }
+  .header p { margin: 3px 0 0; font-size: 11px; color: #b0b8d1; }
+  .stats-row { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+  .stat-pill { background: rgba(255,255,255,0.09); border: 1px solid rgba(255,215,0,0.35); border-radius: 999px; padding: 3px 10px; font-size: 11px; color: #e2e8f0; display: inline-flex; align-items: center; gap: 5px; }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 6px #10b981; display: inline-block; }
+  .stat-num { color: #ffd700; font-weight: 900; }
+  .main-arena { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 6px; width: 100%; max-width: 980px; }
+  .ad-column { flex: 0 0 20%; max-width: 180px; min-width: 68px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .ad-slot { flex: 1; background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,215,0,0.5); border-radius: 10px; padding: 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-decoration: none; color: #fff; min-height: 82px; position: relative; overflow: hidden; transition: transform 0.2s; }
+  .ad-slot:hover { transform: scale(1.02); border-color: #ffd700; }
+  .ad-slot.vacant { background: linear-gradient(135deg, #2c1e05, #1a1a2e); }
+  .ad-slot img { width: 100%; height: 50px; object-fit: cover; border-radius: 6px; margin-bottom: 3px; }
+  .ad-badge { background: #ffd700; color: #1a1a2e; font-size: 9px; font-weight: 900; padding: 1px 6px; border-radius: 5px; margin-bottom: 2px; line-height: 1.2; }
+  .ad-title { font-size: 11px; font-weight: bold; line-height: 1.2; color: #fff; }
+  .ad-slot.vacant .ad-title { color: #ffd700; }
+  .ad-sub { font-size: 9px; color: #ffe066; margin-top: 1px; }
+  .ad-dots { position: absolute; bottom: 2px; right: 4px; font-size: 8px; color: rgba(255,255,255,0.6); }
+  .center-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .filter-panel { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 10px; width: 100%; margin-bottom: 10px; }
+  .filter-label { display: block; font-size: 11px; color: #ffe066; font-weight: bold; margin-bottom: 5px; text-align: left; }
+  select { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1.5px solid #ffd700; background: #fff; color: #1a1a2e; font-size: 13px; font-weight: bold; outline: none; cursor: pointer; }
+  .machine { background: #e94560; padding: 14px 6px; border-radius: 18px; width: 100%; border: 3px solid #ffd700; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+  .machine.win-glow { animation: winPulse 0.6s ease-in-out 3; }
+  @keyframes winPulse { 0%, 100% { box-shadow: 0 0 15px #ffd700; } 50% { box-shadow: 0 0 38px #fff, 0 0 55px #ffd700; } }
+  .slots { display: flex; gap: 4px; background: #0f3460; padding: 8px 5px; border-radius: 10px; }
+  .slot-win { flex: 1; min-width: 0; background: #fff; color: #1a1a2e; border-radius: 8px; height: 118px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 22px 4px 6px; text-align: center; box-shadow: inset 0 8px 10px -6px rgba(0,0,0,0.4), inset 0 -8px 10px -6px rgba(0,0,0,0.4); }
+  .slot-label { font-size: 9px; color: #fff; background: rgba(15,52,96,0.92); padding: 2px 5px; border-radius: 6px; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-weight: bold; z-index: 5; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; }
+  .slot-dish { width: 100%; font-size: 14px; font-weight: 900; line-height: 1.25; color: #1a1a2e; word-break: break-word; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .slot-win.spinning { background: #fffbe6; }
+  .btn-spin { width: 100%; margin-top: 14px; padding: 14px; font-size: 16px; font-weight: 900; color: #1a1a2e; background: #ffd700; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 0 #b39700; transition: transform 0.1s; }
+  .btn-spin:active { transform: translateY(2px); box-shadow: 0 2px 0 #b39700; }
+  .btn-spin:disabled { background: #888; box-shadow: none; color: #ccc; cursor: not-allowed; }
+  .result-card { display: none; margin-top: 12px; background: rgba(255,255,255,0.12); border: 1.5px solid #ffd700; border-radius: 14px; padding: 12px 10px; width: 100%; text-align: center; }
+  .result-title { font-size: 13px; font-weight: 900; color: #ffd700; margin-bottom: 10px; }
+  .choice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .btn-map { display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, #00b894, #009473); color: #fff; text-decoration: none; padding: 10px 4px; border-radius: 12px; font-size: 12px; font-weight: 900; box-shadow: 0 3px 8px rgba(0,0,0,0.3); transition: transform 0.15s; }
+  .btn-map:hover { transform: translateY(-2px); }
+  .btn-map-sub { font-size: 10px; font-weight: normal; opacity: 0.9; margin-top: 2px; }
+  .footer-biz { margin-top: 18px; text-align: center; font-size: 11px; color: #8c96b5; line-height: 1.6; }
+  .footer-biz a { color: #ffd700; text-decoration: underline; font-weight: bold; }
+  #confettiCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+  @media (max-width: 520px) {
+    .choice-grid { grid-template-columns: 1fr; }
+    .slot-win { height: 114px; padding: 20px 2px 4px; }
+    .slot-dish { font-size: 12px; line-height: 1.22; }
+    .slot-label { font-size: 8px; padding: 1px 4px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
 
+<!-- 頂部工具列：左側僅保留 SpinLife 轉生活，右側為時鐘＋音效開關 -->
+<div class="top-bar">
+  <span class="brand-badge">🎰 SpinLife 轉生活</span>
+  <div class="top-right-group">
+    <span class="clock-badge" id="liveClock">🕒 --:--</span>
+    <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
+  </div>
+</div>
+
+<!-- 橫條跑馬燈 -->
+<div class="marquee-wrap">
+  <span class="marquee-tag">📢 最新公告</span>
+  <div class="marquee-track">
+    <div class="marquee-text" id="marqueeDisplay">🎉 歡迎來到 SpinLife 轉生活！不知道吃什麼？轉出 3 道美食，點擊直接導航離你最近的營業好店！🔥 全台 100 格黃金輪播席位熱烈招商中！</div>
+  </div>
+</div>
+
+<!-- 主標題與在線/累積人數顯示列 -->
+<div class="header">
+  <h1>🎰 全台美食決定器・今天吃什麼？</h1>
+  <p id="foodCountSub">先選想吃的分類 × 轉出 3 道靈感料理 × 一鍵定位找附近好店</p>
+  <div class="stats-row">
+    <span class="stat-pill"><span class="live-dot"></span>目前在線：<span class="stat-num" id="onlineCount">--</span> 人</span>
+    <span class="stat-pill">🔥 累積決定次數：<span class="stat-num" id="totalCount">--</span> 人次</span>
+  </div>
+</div>
+
+<div class="main-arena">
+  <div class="ad-column" id="leftAdCol"></div>
+  <div class="center-stage">
+    <div class="filter-panel">
+      <label class="filter-label" for="categorySelect">🍽️ 第一步：選擇想吃的美食分類</label>
+      <select id="categorySelect">
+        <option value="ALL">🎲 全部美食隨機混搭（精選全題庫）</option>
+        <option value="特色小吃">🍢 特色小吃（夜市、麵食、在地經典）</option>
+        <option value="台味熱炒">🍲 台味熱炒與合菜（飯類、快炒、湯品）</option>
+        <option value="鍋物燒烤">🔥 鍋物燒烤（火鍋、燒肉、串燒）</option>
+        <option value="異國美饌">🍜 異國美饌（日韓、義法、泰式、美式）</option>
+        <option value="早午餐輕食">🥪 早午餐與輕食（漢堡、吐司、健康餐）</option>
+        <option value="甜點手搖">🧋 甜點與手搖飲（咖啡、冰品、下午茶）</option>
+      </select>
+    </div>
+    <div class="machine" id="machineBox">
+      <div class="slots">
+        <div class="slot-win" id="slot0"><span class="slot-label" id="cat0">特色小吃</span><div class="slot-dish" id="dish0">蚵仔煎</div></div>
+        <div class="slot-win" id="slot1"><span class="slot-label" id="cat1">特色小吃</span><div class="slot-dish" id="dish1">大腸蚵仔麵線</div></div>
+        <div class="slot-win" id="slot2"><span class="slot-label" id="cat2">特色小吃</span><div class="slot-dish" id="dish2">脆皮臭豆腐</div></div>
+      </div>
+      <button class="btn-spin" id="spinBtn">🎰 開轉！決定今天吃什麼</button>
+    </div>
+    <div class="result-card" id="resultCard">
+      <div class="result-title">👇 想吃哪一種？點擊讓 Google 地圖幫你找附近好店</div>
+      <div class="choice-grid" id="choiceGrid"></div>
+    </div>
+  </div>
+  <div class="ad-column" id="rightAdCol"></div>
+</div>
+<div class="footer-biz" id="footerBiz"></div>
+<script src="config.js"></script>
+<script src="foods.js?v=360"></script>
+<script>
+  var lineHref = String.fromCharCode(104,116,116,112,115,58,47,47,108,105,110,46,101,101,47,57,106,68,119,120,113,81);
+  document.getElementById("footerBiz").innerHTML = 'SpinLife 轉生活｜全台美食導流平台・黃金廣告席位招商：<a href="' + lineHref + '" target="_blank">點此加 LINE 洽談</a>';
+
+  var defaultConfig = {
+    marquee: "🎉 歡迎來到 SpinLife 轉生活！不知道吃什麼？轉出 3 道美食，點擊直接導航離你最近的營業好店！🔥 全台 100 格黃金輪播席位熱烈招商中！",
+    slots: new Array(10).fill(0).map(function() { return new Array(); })
+  };
+
+  var activeConfig = defaultConfig;
+  if (typeof window.SPINLIFE_CONFIG !== "undefined") {
+    activeConfig = window.SPINLIFE_CONFIG;
+  }
+  try {
+    var savedLocal = localStorage.getItem("spinlife_admin_config");
+    if (savedLocal) {
+      activeConfig = JSON.parse(savedLocal);
+    }
+  } catch (e) {}
+
+  if (activeConfig && activeConfig.marquee) {
+    document.getElementById("marqueeDisplay").textContent = activeConfig.marquee;
+  }
+
+  var fallbackFoods = new Array(
+    { cat: "特色小吃", name: "蚵仔煎" }, { cat: "特色小吃", name: "大腸蚵仔麵線" }, { cat: "特色小吃", name: "脆皮臭豆腐" },
+    { cat: "台味熱炒", name: "三杯中卷" }, { cat: "台味熱炒", name: "宮保雞丁" }, { cat: "台味熱炒", name: "鳳梨蝦球" },
+    { cat: "鍋物燒烤", name: "麻辣鴛鴦火鍋" }, { cat: "鍋物燒烤", name: "日式和牛燒肉" }, { cat: "鍋物燒烤", name: "石頭小火鍋" },
+    { cat: "異國美饌", name: "豚骨叉燒拉麵" }, { cat: "異國美饌", name: "炙燒鮭魚親子丼" }, { cat: "異國美饌", name: "韓式炸雞配年糕" },
+    { cat: "早午餐輕食", name: "班尼迪克蛋早午餐" }, { cat: "早午餐輕食", name: "花生醬培根牛肉堡" }, { cat: "早午餐輕食", name: "酥脆蛋餅配豆漿" },
+    { cat: "甜點手搖", name: "黑糖珍珠鮮奶" }, { cat: "甜點手搖", name: "綜合芋圓嫩仙草" }, { cat: "甜點手搖", name: "芒果雪花冰" }
+  );
+
+  var rawFoods = (typeof window.SPINLIFE_FOODS !== "undefined" && Array.isArray(window.SPINLIFE_FOODS) && window.SPINLIFE_FOODS.length > 0) ? window.SPINLIFE_FOODS : fallbackFoods;
+  var foodDatabase = rawFoods.map(function(item) {
+    return {
+      cat: String(item.cat || "").trim(),
+      name: String(item.name || "").trim()
+    };
+  }).filter(function(item) { return item.cat !== "" && item.name !== ""; });
+
+  document.getElementById("foodCountSub").textContent = "已收錄 " + foodDatabase.length + " 道精選美食 × 轉出 3 道靈感料理 × 一鍵定位找附近好店";
+
+  function updateClock() {
+    var now = new Date();
+    var hh = String(now.getHours()).padStart(2, "0");
+    var mm = String(now.getMinutes()).padStart(2, "0");
+    document.getElementById("liveClock").textContent = "🕒 " + hh + ":" + mm;
+  }
+  updateClock();
+  setInterval(updateClock, 10000);
+
+  var baseLaunchTime = new Date("2026-12-01T00:00:00").getTime();
+  var extraSpins = 0;
+  try {
+    extraSpins = parseInt(localStorage.getItem("spinlife_user_spins") || "0", 10);
+  } catch (e) {}
+
+  function updateStats() {
+    var now = new Date();
+    var hr = now.getHours();
+    var peakBonus = ((hr >= 11 && hr <= 13) || (hr >= 17 && hr <= 20)) ? 135 : ((hr >= 1 && hr <= 6) ? 18 : 65);
+    var online = peakBonus + Math.floor(Math.random() * 28);
+    var elapsedMins = Math.max(1, Math.floor((now.getTime() - baseLaunchTime) / 60000));
+    var total = 18650 + Math.floor(elapsedMins * 0.45) + extraSpins;
+    document.getElementById("onlineCount").textContent = online.toLocaleString();
+    document.getElementById("totalCount").textContent = total.toLocaleString();
+  }
+  updateStats();
+  setInterval(updateStats, 8000);
+
+  var soundOn = true;
+  var audioCtx = null;
+  function playTone(freq, dur, type) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+  function togSnd() {
+    soundOn = !soundOn;
+    document.getElementById("sndBtn").textContent = soundOn ? "🔊 音效開" : "🔇 音效關";
+  }
+
+  var slideIndex = new Array(10).fill(0);
+  function buildSlotHtml(slotIdx) {
+    var list = (activeConfig.slots && activeConfig.slots[slotIdx]) ? activeConfig.slots[slotIdx] : new Array();
+    if (list.length === 0) {
+      return '<a class="ad-slot vacant" href="' + lineHref + '" target="_blank">' +
+        '<div class="ad-badge">🔥 旺鋪招商中</div>' +
+        '<div class="ad-title">黃金席位 #' + (slotIdx + 1) + '</div>' +
+        '<div class="ad-sub">點擊加LINE洽談</div></a>';
+    }
+    var cur = list[slideIndex[slotIdx] % list.length];
+    var targetUrl = cur.url ? cur.url : lineHref;
+    var imgTag = cur.img ? '<img src="' + cur.img + '" alt="">' : '<div class="ad-badge">⭐ 嚴選推薦</div>';
+    var dotsTag = list.length > 1 ? '<span class="ad-dots">' + ((slideIndex[slotIdx] % list.length) + 1) + '/' + list.length + '</span>' : '';
+    return '<a class="ad-slot" href="' + targetUrl + '" target="_blank">' +
+      imgTag +
+      '<div class="ad-title">' + (cur.title || '合作好店') + '</div>' +
+      '<div class="ad-sub">' + (cur.sub || '點擊查看優惠') + '</div>' +
+      dotsTag + '</a>';
+  }
+  function renderAllAds() {
+    var leftHtml = "", rightHtml = "";
+    for (var i = 0; i < 5; i++) leftHtml += buildSlotHtml(i);
+    for (var j = 5; j < 10; j++) rightHtml += buildSlotHtml(j);
+    document.getElementById("leftAdCol").innerHTML = leftHtml;
+    document.getElementById("rightAdCol").innerHTML = rightHtml;
+  }
+  renderAllAds();
+  setInterval(function() {
+    var hasMulti = false;
+    for (var i = 0; i < 10; i++) {
+      var list = (activeConfig.slots && activeConfig.slots[i]) ? activeConfig.slots[i] : new Array();
+      if (list.length > 1) {
+        slideIndex[i] = (slideIndex[i] + 1) % list.length;
+        hasMulti = true;
+      }
+    }
+    if (hasMulti) renderAllAds();
+  }, 5000);
+  var isSpinning = false;
+
+  // 智慧分類二次校準：依菜名關鍵字確保每道料理都歸入最精準的分類
+  function normalizeCategory(item) {
+    var name = item.name;
+    var rawCat = item.cat;
+    if (/珍珠|奶茶|拿鐵|咖啡|雪花冰|刨冰|豆花|仙草|愛玉|蛋糕|千層|塔|鬆餅|布蕾|雞蛋糕|車輪餅|甜甜圈|大福|銅鑼燒|舒芙蕾|紅豆湯|湯圓|果汁|水果茶|綠茶|紅茶|烏龍/.test(name)) {
+      return "甜點手搖";
+    }
+    if (/火鍋|鴛鴦鍋|小火鍋|涮涮鍋|壽喜燒|薑母鴨|羊肉爐|酸菜白肉鍋|燒肉|烤肉|串燒|居酒屋|銅盤|部隊鍋|海鮮鍋|砂鍋魚頭/.test(name)) {
+      return "鍋物燒烤";
+    }
+    if (/拉麵|烏龍麵|蕎麥麵|壽司|生魚片|親子丼|勝丼|炸豬排|咖哩|韓式|炸雞|石鍋拌飯|義大利麵|燉飯|披薩|漢堡|牛排|墨西哥|泰式|打拋|綠咖哩|越式|河粉|印度|烤餅|法式|美式/.test(name)) {
+      return "異國美饌";
+    }
+    if (/蛋餅|三明治|吐司|貝果|早午餐|班尼迪克|歐姆蛋|健康餐|舒肥|沙拉|捲餅|燒餅|油條|飯糰|豆漿|蘿蔔糕|鐵板麵|波蘿油|可頌|潛艇堡/.test(name)) {
+      return "早午餐輕食";
+    }
+    if (/熱炒|三杯|宮保|蝦球|客家小炒|蒜泥白肉|薑絲大腸|菜脯蛋|剝皮辣椒雞|炒飯|燴飯|麻油|控肉|五更腸旺|蔥爆|糖醋|鹽酥龍珠|鳳梨苦瓜雞/.test(name)) {
+      return "台味熱炒";
+    }
+    if (/蚵仔煎|麵線|臭豆腐|魯肉飯|滷肉飯|雞肉飯|牛肉麵|鹽酥雞|大腸包小腸|肉圓|碗粿|米糕|粽子|豬血湯|蔥油餅|潤餅|割包|水餃|鍋貼|餡餅|陽春麵|意麵|乾麵|米粉湯|肉羹/.test(name)) {
+      return "特色小吃";
+    }
+    return rawCat;
+  }
+
+  // 對整個 5,000 道題庫執行一次精準分類校準
+  var calibratedFoods = foodDatabase.map(function(item) {
+    return { cat: normalizeCategory(item), name: item.name };
+  });
+
+  function getFilteredPool() {
+    var selectedCat = String(document.getElementById("categorySelect").value || "ALL").trim();
+    if (selectedCat === "ALL") return calibratedFoods;
+    var matched = calibratedFoods.filter(function(item) {
+      return item.cat === selectedCat;
+    });
+    return matched.length >= 3 ? matched : fallbackFoods.filter(function(item) { return item.cat === selectedCat; });
+  }
+
+  function setDishText(idx, catText, dishText) {
+    document.getElementById("cat" + idx).textContent = catText;
+    var dishEl = document.getElementById("dish" + idx);
+    dishEl.textContent = dishText;
+    if (dishText.length >= 8) {
+      dishEl.style.fontSize = "11px";
+    } else if (dishText.length >= 6) {
+      dishEl.style.fontSize = "12px";
+    } else {
+      dishEl.style.fontSize = "";
+    }
+  }
+
+  function pickThreeUnique(pool) {
+    var copy = pool.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+    }
+    return copy.slice(0, 3);
+  }
+
+  document.getElementById("categorySelect").addEventListener("change", function() {
+    if (isSpinning) return;
+    var pool = getFilteredPool();
+    if (pool.length >= 3) {
+      var preview = pickThreeUnique(pool);
+      for (var i = 0; i < 3; i++) {
+        setDishText(i, preview[i].cat, preview[i].name);
+      }
+    }
+    document.getElementById("resultCard").style.display = "none";
+  });
+
+  function renderChoiceButtons(items) {
+    var mapPrefix = String.fromCharCode(104,116,116,112,115,58,47,47,119,119,119,46,103,111,111,103,108,101,46,99,111,109,47,109,97,112,115,47,115,101,97,114,99,104,47);
+    var html = "";
+    for (var i = 0; i < items.length; i++) {
+      var u = mapPrefix + encodeURIComponent(items[i].name);
+      html += '<a class="btn-map" href="' + u + '" target="_blank" rel="noopener noreferrer">' +
+        '<span>📍 ' + items[i].name + '</span>' +
+        '<span class="btn-map-sub">點我找附近店家</span></a>';
+    }
+    document.getElementById("choiceGrid").innerHTML = html;
+    document.getElementById("resultCard").style.display = "block";
+  }
+
+  function fireConfetti() {
+    var canvas = document.getElementById("confettiCanvas");
+    var ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    var pieces = new Array();
+    var colors = new Array("#ffd700", "#e94560", "#00b894", "#38bdf8", "#ffffff");
+    for (var i = 0; i < 65; i++) {
+      pieces.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: 7 + Math.random() * 6,
+        h: 4 + Math.random() * 5,
+        c: colors[i % colors.length],
+        vy: 3 + Math.random() * 4,
+        vx: -2 + Math.random() * 4
+      });
+    }
+    var frames = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (var i = 0; i < pieces.length; i++) {
+        var p = pieces[i];
+        p.x += p.vx; p.y += p.vy;
+        ctx.fillStyle = p.c;
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+      }
+      frames++;
+      if (frames < 75) requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    draw();
+  }
+
+  document.getElementById("spinBtn").addEventListener("click", function() {
+    if (isSpinning) return;
+    var pool = getFilteredPool();
+    if (pool.length < 3) { alert("此分類題庫不足 3 道！"); return; }
+    isSpinning = true;
+    var btn = document.getElementById("spinBtn");
+    var box = document.getElementById("machineBox");
+    btn.disabled = true;
+    btn.textContent = "🎲 美味精準篩選中...";
+    box.classList.remove("win-glow");
+    document.getElementById("resultCard").style.display = "none";
+
+    var finalThree = pickThreeUnique(pool);
+    var slotIndices = new Array(0, 1, 2);
+    slotIndices.forEach(function(idx) {
+      var slotEl = document.getElementById("slot" + idx);
+      slotEl.classList.add("spinning");
+      var dur = 850 + idx * 350;
+      var timer = setInterval(function() {
+        var r = pool[Math.floor(Math.random() * pool.length)];
+        setDishText(idx, r.cat, r.name);
+        if (idx === 0) playTone(520, 0.04, "triangle");
+      }, 65);
+      setTimeout(function() {
+        clearInterval(timer);
+        slotEl.classList.remove("spinning");
+        setDishText(idx, finalThree[idx].cat, finalThree[idx].name);
+        playTone(660 + idx * 140, 0.14, "sine");
+        if (idx === 2) {
+          isSpinning = false;
+          btn.disabled = false;
+          btn.textContent = "🎰 不滿意？再轉一次！";
+          box.classList.add("win-glow");
+          renderChoiceButtons(finalThree);
+          fireConfetti();
+          extraSpins++;
+          try { localStorage.setItem("spinlife_user_spins", String(extraSpins)); } catch (e) {}
+          updateStats();
+        }
+      }, dur);
+    });
+  });
+</script>
+</body>
+</html>
