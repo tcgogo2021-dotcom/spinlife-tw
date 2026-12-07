@@ -7,15 +7,17 @@
 <style>
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
   body { margin: 0; padding: 10px 6px 24px; background: linear-gradient(135deg, #141424 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
-  .top-bar { width: 100%; max-width: 980px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 0 4px; gap: 6px; flex-wrap: wrap; }
-  .top-right-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-  .brand-badge { background: #ffd700; color: #1a1a2e; font-size: 12px; font-weight: 900; padding: 4px 12px; border-radius: 20px; white-space: nowrap; }
-  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 11px; font-weight: bold; padding: 4px 8px; border-radius: 20px; white-space: nowrap; }
+  .top-header-wrap { width: 100%; max-width: 980px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; padding: 0 4px; }
+  .top-bar { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .member-bar { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 6px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,215,0,0.28); border-radius: 12px; padding: 5px 8px; }
+  .top-right-group { display: flex; align-items: center; gap: 5px; }
+  .brand-badge { background: #ffd700; color: #1a1a2e; font-size: 13px; font-weight: 900; padding: 4px 12px; border-radius: 20px; white-space: nowrap; }
+  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 11px; font-weight: bold; padding: 4px 9px; border-radius: 20px; white-space: nowrap; }
   .snd-btn { background: rgba(255,255,255,0.15); border: 1px solid #ffd700; color: #fff; font-size: 11px; padding: 4px 9px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
-  .line-login-btn { background: #06C755; color: #fff; border: none; font-size: 11px; font-weight: 900; padding: 4px 10px; border-radius: 20px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; box-shadow: 0 2px 6px rgba(6,199,85,0.4); }
-  .user-pill { background: rgba(6,199,85,0.2); border: 1px solid #06C755; color: #fff; font-size: 11px; font-weight: bold; padding: 2px 9px 2px 3px; border-radius: 20px; display: inline-flex; align-items: center; gap: 5px; }
-  .user-avatar { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; background: #06C755; }
-  .my-list-btn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border: 1px solid #ffd700; font-size: 11px; font-weight: 900; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+  .line-login-btn { background: #06C755; color: #fff; border: none; font-size: 12px; font-weight: 900; padding: 5px 12px; border-radius: 20px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; box-shadow: 0 2px 6px rgba(6,199,85,0.4); }
+  .user-pill { background: rgba(6,199,85,0.2); border: 1px solid #06C755; color: #fff; font-size: 12px; font-weight: bold; padding: 3px 10px 3px 4px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .user-avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; background: #06C755; flex-shrink: 0; }
+  .my-list-btn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border: 1px solid #ffd700; font-size: 12px; font-weight: 900; padding: 5px 12px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
   .marquee-wrap { width: 100%; max-width: 980px; background: linear-gradient(90deg, #2c1e05, #422b08, #2c1e05); border: 1.5px solid #ffd700; border-radius: 12px; padding: 7px 12px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
   .marquee-tag { background: #e94560; color: #fff; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 6px; white-space: nowrap; flex-shrink: 0; }
   .marquee-track { flex: 1; overflow: hidden; white-space: nowrap; position: relative; }
@@ -87,16 +89,20 @@
 <body>
 <canvas id="confettiCanvas"></canvas>
 
-<!-- 頂部工具列：左側 SpinLife 轉生活，右側為 LINE 會員、私人歌單、時鐘與音效開關 -->
-<div class="top-bar">
-  <span class="brand-badge">🎰 SpinLife 轉生活</span>
-  <div class="top-right-group">
+<!-- 雙層頂部列：第一層品牌＋時鐘音效，第二層LINE會員＋我的菜單 -->
+<div class="top-header-wrap">
+  <div class="top-bar">
+    <span class="brand-badge">🎰 SpinLife 轉生活</span>
+    <div class="top-right-group">
+      <span class="clock-badge" id="liveClock">🕒 --:--</span>
+      <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
+    </div>
+  </div>
+  <div class="member-bar">
     <span id="memberZone">
       <button class="line-login-btn" onclick="doLineLogin()">🟢 LINE 登入</button>
     </span>
     <button class="my-list-btn" onclick="openMySongbook()">📖 我的菜單 (<span id="songCount">0</span>)</button>
-    <span class="clock-badge" id="liveClock">🕒 --:--</span>
-    <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
   </div>
 </div>
 
@@ -125,7 +131,7 @@
       <label class="filter-label" for="categorySelect">🍽️ 第一步：選擇想吃的美食分類</label>
       <select id="categorySelect">
         <option value="ALL">🎲 全部美食隨機混搭（精選全題庫）</option>
-        <option value="MY_FAV">⭐ 只轉我的私人美食歌單（4星以上口袋名單）</option>
+        <option value="MY_FAV">⭐ 只轉我的私人菜單（4星以上口袋名單）</option>
         <option value="特色小吃">🍢 特色小吃（夜市、麵食、在地經典）</option>
         <option value="台味熱炒">🍲 台味熱炒與合菜（飯類、快炒、湯品）</option>
         <option value="鍋物燒烤">🔥 鍋物燒烤（火鍋、燒肉、串燒）</option>
@@ -143,7 +149,7 @@
       <button class="btn-spin" id="spinBtn">🎰 開轉！決定今天吃什麼</button>
     </div>
     <div class="result-card" id="resultCard">
-      <div class="result-title">👇 想吃哪一種？點擊找附近好店，或收錄進你的私人美食菜單</div>
+      <div class="result-title">👇 想吃哪一種？點擊找附近好店，或收錄進你的私人菜單</div>
       <div class="choice-grid" id="choiceGrid"></div>
     </div>
   </div>
@@ -155,7 +161,7 @@
 <div class="modal-mask" id="rateModal">
   <div class="modal-card">
     <div class="modal-head">
-      <h3>⭐ 收錄到我的私人美食菜單</h3>
+      <h3>⭐ 收錄到我的私人菜單</h3>
       <button class="modal-close" onclick="closeModal('rateModal')">✕</button>
     </div>
     <div style="text-align:center; font-size:16px; font-weight:900; color:#fff;" id="rateDishTitle">料理名稱</div>
@@ -172,11 +178,11 @@
   </div>
 </div>
 
-<!-- 彈窗二：我的私人美食歌菜列表 -->
+<!-- 彈窗二：我的私人菜單列表 -->
 <div class="modal-mask" id="songbookModal">
   <div class="modal-card">
     <div class="modal-head">
-      <h3>📖 我的私人美食菜單（吃過與評分紀錄）</h3>
+      <h3>📖 我的私人菜單（吃過與評分紀錄）</h3>
       <button class="modal-close" onclick="closeModal('songbookModal')">✕</button>
     </div>
     <div id="songbookUserBanner" style="font-size:12px; color:#ffe066; margin-bottom:10px; text-align:center;"></div>
@@ -232,7 +238,6 @@
           };
           var avatarTag = currentMember.pic ? '<img class="user-avatar" src="' + currentMember.pic + '">' : '🟢';
           document.getElementById("memberZone").innerHTML = '<span class="user-pill">' + avatarTag + ' ' + currentMember.name + '</span>';
-          // 若訪客時期有先收錄菜單，自動合併進正式 LINE 會員帳號
           var guestRaw = localStorage.getItem("spinlife_songbook_guest");
           loadSongbook();
           if (guestRaw) {
@@ -259,7 +264,6 @@
     }
   }
 
-  // 評分與私人菜單彈窗控制
   var pendingDish = { cat: "", name: "" };
   var selectedStars = 5;
 
@@ -300,19 +304,19 @@
     }
     saveSongbookStorage();
     closeModal("rateModal");
-    alert("✅ 已將「" + pendingDish.name + "（" + selectedStars + "顆星）」收錄進你的私人美食菜單！");
+    alert("✅ 已將「" + pendingDish.name + "（" + selectedStars + "顆星）」收錄進你的私人菜單！");
   }
 
   function openMySongbook() {
     loadSongbook();
     var banner = currentMember.id === "guest"
-      ? "目前為「訪客暫存模式」，點擊右上角【🟢 LINE 登入】即可永久綁定你的 LINE 帳號！"
+      ? "目前為「訪客暫存模式」，點擊上方【🟢 LINE 登入】即可永久綁定你的 LINE 帳號！"
       : "👑 尊榮會員：" + currentMember.name + " 的專屬美食記憶庫";
     document.getElementById("songbookUserBanner").textContent = banner;
 
     var listBox = document.getElementById("songbookList");
     if (mySongbook.length === 0) {
-      listBox.innerHTML = '<div style="text-align:center; padding:24px 10px; color:#94a3b8; font-size:13px;">你的私人美食菜單還是空的喔！<br>快去轉動拉霸機，把吃過的美食「⭐ 收錄並給星評分」吧！</div>';
+      listBox.innerHTML = '<div style="text-align:center; padding:24px 10px; color:#94a3b8; font-size:13px;">你的私人菜單還是空的喔！<br>快去轉動拉霸機，把吃過的美食「⭐ 收錄並給星評分」吧！</div>';
     } else {
       var html = "";
       for (var i = 0; i < mySongbook.length; i++) {
@@ -531,7 +535,7 @@
         '<a class="btn-map" href="' + u + '" target="_blank" rel="noopener noreferrer">' +
         '<span>📍 ' + items[i].name + '</span>' +
         '<span class="btn-map-sub">點我找附近店家</span></a>' +
-        '<button class="btn-save-song" onclick="openRateModal(\'' + safeCat + '\', \'' + safeName + '\')">⭐ 收錄我的歌單</button>' +
+        '<button class="btn-save-song" onclick="openRateModal(\'' + safeCat + '\', \'' + safeName + '\')">⭐ 收錄我的菜單</button>' +
         '</div>';
     }
     document.getElementById("choiceGrid").innerHTML = html;
