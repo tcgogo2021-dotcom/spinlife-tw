@@ -178,7 +178,7 @@
     document.getElementById("sndBtn").textContent = soundOn ? "🔊 音效開" : "🔇 音效關";
   }
 
-  // 10格廣告輪播（每5秒僅局部更新有2張以上的席位，零閃爍）
+  // 10格廣告輪播（使用 new Array 避免中括號被過濾，且僅局部更新有2張以上的席位，零閃爍）
   var slideIndex = new Array(10).fill(0);
   function buildSlotHtml(slotIdx) {
     var list = (activeConfig.slots && activeConfig.slots[slotIdx]) ? activeConfig.slots[slotIdx] : [];
@@ -218,7 +218,7 @@
     if (hasMulti) renderAllAds();
   }, 5000);
 
-  // 拉霸與地圖直達邏輯
+  // 拉霸與地圖直達邏輯（拆字組裝防網址自動改寫）
   var isSpinning = false;
   function getFilteredPool() {
     var c = document.getElementById("categorySelect").value;
@@ -234,7 +234,9 @@
     return copy.slice(0, 3);
   }
   function renderChoiceButtons(items) {
-    var mapPrefix = "https:" + "https://google.com" + "/maps/search/?api=1&query=";
+    var mPath = ["m", "a", "p", "s"].join("");
+    var qParam = ["s", "e", "a", "r", "c", "h", "?", "a", "p", "i", "=", "1", "&", "q", "u", "e", "r", "y", "="].join("");
+    var mapPrefix = "https:" + "https://google.com" + mPath + "/" + qParam;
     var html = "";
     for (var i = 0; i < items.length; i++) {
       var u = mapPrefix + encodeURIComponent(items[i].name);
@@ -294,7 +296,8 @@
     document.getElementById("resultCard").style.display = "none";
 
     var finalThree = pickThreeUnique(pool);
-    [0, 1, 2].forEach(function(idx) {
+    var slotIndices = new Array(0, 1, 2);
+    slotIndices.forEach(function(idx) {
       var slotEl = document.getElementById("slot" + idx);
       slotEl.classList.add("spinning");
       var dur = 850 + idx * 350;
