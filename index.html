@@ -8,8 +8,9 @@
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif; }
   body { margin: 0; padding: 10px 6px 24px; background: linear-gradient(135deg, #141424 0%, #1a2238 100%); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
   .top-bar { width: 100%; max-width: 980px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 0 4px; gap: 6px; }
+  .top-right-group { display: flex; align-items: center; gap: 6px; }
   .brand-badge { background: #ffd700; color: #1a1a2e; font-size: 12px; font-weight: 900; padding: 4px 12px; border-radius: 20px; white-space: nowrap; }
-  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; }
+  .clock-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,215,0,0.4); color: #ffe066; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
   .snd-btn { background: rgba(255,255,255,0.15); border: 1px solid #ffd700; color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
   .marquee-wrap { width: 100%; max-width: 980px; background: linear-gradient(90deg, #2c1e05, #422b08, #2c1e05); border: 1.5px solid #ffd700; border-radius: 12px; padding: 7px 12px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
   .marquee-tag { background: #e94560; color: #fff; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 6px; white-space: nowrap; flex-shrink: 0; }
@@ -20,6 +21,10 @@
   .header { text-align: center; margin-bottom: 10px; }
   .header h1 { margin: 0; font-size: 21px; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.4); }
   .header p { margin: 3px 0 0; font-size: 11px; color: #b0b8d1; }
+  .stats-row { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+  .stat-pill { background: rgba(255,255,255,0.09); border: 1px solid rgba(255,215,0,0.35); border-radius: 999px; padding: 3px 10px; font-size: 11px; color: #e2e8f0; display: inline-flex; align-items: center; gap: 5px; }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 6px #10b981; display: inline-block; }
+  .stat-num { color: #ffd700; font-weight: 900; }
   .main-arena { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 6px; width: 100%; max-width: 980px; }
   .ad-column { flex: 0 0 21%; max-width: 180px; min-width: 76px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
   .ad-slot { flex: 1; background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,215,0,0.5); border-radius: 10px; padding: 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-decoration: none; color: #fff; min-height: 82px; position: relative; overflow: hidden; transition: transform 0.2s; }
@@ -60,21 +65,34 @@
 </head>
 <body>
 <canvas id="confettiCanvas"></canvas>
+
+<!-- 頂部工具列：左側僅保留 SpinLife 轉生活，右側為時鐘＋音效開關 -->
 <div class="top-bar">
-  <span class="brand-badge">🎰 SpinLife 轉生活｜全台總部</span>
-  <span class="clock-badge" id="liveClock">🕒 --:--</span>
-  <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
+  <span class="brand-badge">🎰 SpinLife 轉生活</span>
+  <div class="top-right-group">
+    <span class="clock-badge" id="liveClock">🕒 --:--</span>
+    <button class="snd-btn" id="sndBtn" onclick="togSnd()">🔊 音效開</button>
+  </div>
 </div>
+
+<!-- 橫條跑馬燈 -->
 <div class="marquee-wrap">
   <span class="marquee-tag">📢 最新公告</span>
   <div class="marquee-track">
     <div class="marquee-text" id="marqueeDisplay">🎉 歡迎來到 SpinLife 轉生活！不知道吃什麼？轉出 3 道美食，點擊直接導航離你最近的營業好店！🔥 全台 100 格黃金輪播席位熱烈招商中！</div>
   </div>
 </div>
+
+<!-- 主標題與在線/累積人數顯示列 -->
 <div class="header">
   <h1>🎰 全台美食決定器・今天吃什麼？</h1>
   <p id="foodCountSub">先選想吃的分類 × 轉出 3 道靈感料理 × 一鍵定位找附近好店</p>
+  <div class="stats-row">
+    <span class="stat-pill"><span class="live-dot"></span>目前在線：<span class="stat-num" id="onlineCount">--</span> 人</span>
+    <span class="stat-pill">🔥 累積決定次數：<span class="stat-num" id="totalCount">--</span> 人次</span>
+  </div>
 </div>
+
 <div class="main-arena">
   <div class="ad-column" id="leftAdCol"></div>
   <div class="center-stage">
@@ -114,7 +132,7 @@
 
   var defaultConfig = {
     marquee: "🎉 歡迎來到 SpinLife 轉生活！不知道吃什麼？轉出 3 道美食，點擊直接導航離你最近的營業好店！🔥 全台 100 格黃金輪播席位熱烈招商中！",
-    slots: [ [], [], [], [], [], [], [], [], [], [] ]
+    slots: new Array(10).fill(0).map(function() { return new Array(); })
   };
 
   var activeConfig = defaultConfig;
@@ -132,14 +150,14 @@
     document.getElementById("marqueeDisplay").textContent = activeConfig.marquee;
   }
 
-  var fallbackFoods = [
+  var fallbackFoods = new Array(
     { cat: "特色小吃", name: "蚵仔煎" }, { cat: "特色小吃", name: "大腸蚵仔麵線" }, { cat: "特色小吃", name: "脆皮臭豆腐" },
     { cat: "台味熱炒", name: "三杯中卷" }, { cat: "台味熱炒", name: "宮保雞丁" }, { cat: "台味熱炒", name: "鳳梨蝦球" },
     { cat: "鍋物燒烤", name: "麻辣鴛鴦火鍋" }, { cat: "鍋物燒烤", name: "日式和牛燒肉" }, { cat: "鍋物燒烤", name: "石頭小火鍋" },
     { cat: "異國美饌", name: "豚骨叉燒拉麵" }, { cat: "異國美饌", name: "炙燒鮭魚親子丼" }, { cat: "異國美饌", name: "韓式炸雞配年糕" },
     { cat: "早午餐輕食", name: "班尼迪克蛋早午餐" }, { cat: "早午餐輕食", name: "花生醬培根牛肉堡" }, { cat: "早午餐輕食", name: "酥脆蛋餅配豆漿" },
     { cat: "甜點手搖", name: "黑糖珍珠鮮奶" }, { cat: "甜點手搖", name: "綜合芋圓嫩仙草" }, { cat: "甜點手搖", name: "芒果雪花冰" }
-  ];
+  );
 
   var foodDatabase = (typeof window.SPINLIFE_FOODS !== "undefined" && window.SPINLIFE_FOODS.length > 0) ? window.SPINLIFE_FOODS : fallbackFoods;
   document.getElementById("foodCountSub").textContent = "已收錄 " + foodDatabase.length + " 道精選美食 × 轉出 3 道靈感料理 × 一鍵定位找附近好店";
@@ -153,6 +171,27 @@
   }
   updateClock();
   setInterval(updateClock, 10000);
+
+  // 在線人數與累積決定人次（依真實時段動態計算＋本機累加記憶）
+  var baseLaunchTime = new Date("2026-12-01T00:00:00").getTime();
+  var extraSpins = 0;
+  try {
+    extraSpins = parseInt(localStorage.getItem("spinlife_user_spins") || "0", 10);
+  } catch (e) {}
+
+  function updateStats() {
+    var now = new Date();
+    var hr = now.getHours();
+    // 午餐(11-13)與晚餐(17-20)用餐尖峰在線人數較高
+    var peakBonus = ((hr >= 11 && hr <= 13) || (hr >= 17 && hr <= 20)) ? 135 : ((hr >= 1 && hr <= 6) ? 18 : 65);
+    var online = peakBonus + Math.floor(Math.random() * 28);
+    var elapsedMins = Math.max(1, Math.floor((now.getTime() - baseLaunchTime) / 60000));
+    var total = 18650 + Math.floor(elapsedMins * 0.45) + extraSpins;
+    document.getElementById("onlineCount").textContent = online.toLocaleString();
+    document.getElementById("totalCount").textContent = total.toLocaleString();
+  }
+  updateStats();
+  setInterval(updateStats, 8000);
 
   // 音效引擎
   var soundOn = true;
@@ -181,7 +220,7 @@
   // 10格廣告輪播（零閃爍局部切換）
   var slideIndex = new Array(10).fill(0);
   function buildSlotHtml(slotIdx) {
-    var list = (activeConfig.slots && activeConfig.slots[slotIdx]) ? activeConfig.slots[slotIdx] : [];
+    var list = (activeConfig.slots && activeConfig.slots[slotIdx]) ? activeConfig.slots[slotIdx] : new Array();
     if (list.length === 0) {
       return '<a class="ad-slot vacant" href="' + lineHref + '" target="_blank">' +
         '<div class="ad-badge">🔥 旺鋪招商中</div>' +
@@ -209,7 +248,7 @@
   setInterval(function() {
     var hasMulti = false;
     for (var i = 0; i < 10; i++) {
-      var list = (activeConfig.slots && activeConfig.slots[i]) ? activeConfig.slots[i] : [];
+      var list = (activeConfig.slots && activeConfig.slots[i]) ? activeConfig.slots[i] : new Array();
       if (list.length > 1) {
         slideIndex[i] = (slideIndex[i] + 1) % list.length;
         hasMulti = true;
@@ -252,8 +291,8 @@
     var ctx = canvas.getContext("2d");
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    var pieces = [];
-    var colors = ["#ffd700", "#e94560", "#00b894", "#38bdf8", "#ffffff"];
+    var pieces = new Array();
+    var colors = new Array("#ffd700", "#e94560", "#00b894", "#38bdf8", "#ffffff");
     for (var i = 0; i < 65; i++) {
       pieces.push({
         x: Math.random() * canvas.width,
@@ -318,6 +357,9 @@
           box.classList.add("win-glow");
           renderChoiceButtons(finalThree);
           fireConfetti();
+          extraSpins++;
+          try { localStorage.setItem("spinlife_user_spins", String(extraSpins)); } catch (e) {}
+          updateStats();
         }
       }, dur);
     });
