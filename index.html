@@ -265,10 +265,43 @@
   }, 5000);
   var isSpinning = false;
   function getFilteredPool() {
+  var isSpinning = false;
+
+  // 智慧分類二次校準：依菜名關鍵字確保每道料理都歸入最精準的分類
+  function normalizeCategory(item) {
+    var name = item.name;
+    var rawCat = item.cat;
+    if (/珍珠|奶茶|拿鐵|咖啡|雪花冰|刨冰|豆花|仙草|愛玉|蛋糕|千層|塔|鬆餅|布蕾|雞蛋糕|車輪餅|甜甜圈|大福|銅鑼燒|舒芙蕾|紅豆湯|湯圓|果汁|水果茶|綠茶|紅茶|烏龍/.test(name)) {
+      return "甜點手搖";
+    }
+    if (/火鍋|鴛鴦鍋|小火鍋|涮涮鍋|壽喜燒|薑母鴨|羊肉爐|酸菜白肉鍋|燒肉|烤肉|串燒|居酒屋|銅盤|部隊鍋|海鮮鍋|砂鍋魚頭/.test(name)) {
+      return "鍋物燒烤";
+    }
+    if (/拉麵|烏龍麵|蕎麥麵|壽司|生魚片|親子丼|勝丼|炸豬排|咖哩|韓式|炸雞|石鍋拌飯|義大利麵|燉飯|披薩|漢堡|牛排|墨西哥|泰式|打拋|綠咖哩|越式|河粉|印度|烤餅|法式|美式/.test(name)) {
+      return "異國美饌";
+    }
+    if (/蛋餅|三明治|吐司|貝果|早午餐|班尼迪克|歐姆蛋|健康餐|舒肥|沙拉|捲餅|燒餅|油條|飯糰|豆漿|蘿蔔糕|鐵板麵|波蘿油|可頌|潛艇堡/.test(name)) {
+      return "早午餐輕食";
+    }
+    if (/熱炒|三杯|宮保|蝦球|客家小炒|蒜泥白肉|薑絲大腸|菜脯蛋|剝皮辣椒雞|炒飯|燴飯|麻油|控肉|五更腸旺|蔥爆|糖醋|鹽酥龍珠|鳳梨苦瓜雞/.test(name)) {
+      return "台味熱炒";
+    }
+    if (/蚵仔煎|麵線|臭豆腐|魯肉飯|滷肉飯|雞肉飯|牛肉麵|鹽酥雞|大腸包小腸|肉圓|碗粿|米糕|粽子|豬血湯|蔥油餅|潤餅|割包|水餃|鍋貼|餡餅|陽春麵|意麵|乾麵|米粉湯|肉羹/.test(name)) {
+      return "特色小吃";
+    }
+    return rawCat;
+  }
+
+  // 對整個 5,000 道題庫執行一次精準分類校準
+  var calibratedFoods = foodDatabase.map(function(item) {
+    return { cat: normalizeCategory(item), name: item.name };
+  });
+
+  function getFilteredPool() {
     var selectedCat = String(document.getElementById("categorySelect").value || "ALL").trim();
-    if (selectedCat === "ALL") return foodDatabase;
-    var matched = foodDatabase.filter(function(item) {
-      return item.cat === selectedCat || item.cat.indexOf(selectedCat) !== -1;
+    if (selectedCat === "ALL") return calibratedFoods;
+    var matched = calibratedFoods.filter(function(item) {
+      return item.cat === selectedCat;
     });
     return matched.length >= 3 ? matched : fallbackFoods.filter(function(item) { return item.cat === selectedCat; });
   }
